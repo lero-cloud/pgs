@@ -1,2 +1,2 @@
 # pgs
-PGS Schul Projekt
+PGS Schul-Projekt
