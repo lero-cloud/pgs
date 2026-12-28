@@ -58,6 +58,16 @@
       .start-copy ol { padding-left: 22px; margin-bottom: 0; }
       .start-copy li + li { margin-top: 10px; }
       .start-copy a { color: var(--red); }
+      .timeline { max-width: 760px; margin: 0 0 0 6px; padding: 0 0 0 30px; border-left: 2px solid #b9cac2; list-style: none; }
+      .timeline li { position: relative; padding: 0 0 34px; }
+      .timeline li:last-child { padding-bottom: 0; }
+      .timeline li::before { content: ""; position: absolute; top: 5px; left: -38px; width: 14px; height: 14px; border: 2px solid var(--paper); border-radius: 50%; background: var(--red); }
+      .timeline time { color: var(--red); font-size: 13px; font-weight: 700; }
+      .timeline h2 { margin: 7px 0 8px; font-family: "Fraunces", Georgia, serif; font-size: 23px; line-height: 1.25; }
+      .timeline p { margin: 0; color: #52635f; line-height: 1.7; }
+      .timeline-sources { max-width: 760px; margin-top: 36px; padding-top: 20px; border-top: 1px solid #cdd7d3; color: #52635f; font-size: 13px; line-height: 1.6; }
+      .timeline-sources a { color: var(--red); }
+      #biography-view h1, .timeline h2 { overflow-wrap: anywhere; }
       [hidden] { display: none !important; }
       .quiz-layout { display: grid; grid-template-columns: minmax(0, 660px) minmax(220px, 1fr); gap: 48px; align-items: start; }
       .quiz { min-width: 0; }
@@ -136,6 +146,7 @@
     <main>
       <nav class="games-nav" aria-label="Bereich auswählen">
         <button type="button" data-view="start-view" aria-pressed="true">Start</button>
+        <button type="button" data-view="biography-view" aria-pressed="false">Lebenslauf</button>
         <button type="button" data-view="puzzle-view" aria-pressed="false">Briefmarken-Puzzle</button>
         <button type="button" data-view="quiz-view" aria-pressed="false">Entscheidungsquiz</button>
         <button type="button" data-view="memory-view" aria-pressed="false">Memory</button>
@@ -157,6 +168,7 @@
           <section aria-labelledby="games-heading">
             <h2 id="games-heading">So funktioniert die Website</h2>
             <ol>
+              <li><strong>Lebenslauf:</strong> Entdecke die wichtigsten Stationen aus Hannie Schafts Leben auf einem Zeitstrahl.</li>
               <li><strong>Briefmarken-Puzzle:</strong> Setze das Bild zusammen, indem du zwei Teile nacheinander anklickst oder antippst. Du kannst die Anzahl der Teile auswählen und das Puzzle neu mischen.</li>
               <li><strong>Entscheidungsquiz:</strong> Wähle bei jeder Situation eine Antwort. Danach erfährst du mehr über den historischen Hintergrund und mögliche Folgen. Die Fragen sind hypothetisch; es gibt keine Punkte und keine einfache Musterlösung.</li>
               <li><strong>Memory:</strong> Decke jeweils zwei Karten auf und finde die passenden Begriffe und Zusammenhänge aus Hannies Leben. Die Anzahl der Paare kannst du selbst wählen.</li>
@@ -164,6 +176,22 @@
             </ol>
           </section>
         </div>
+      </div>
+      <div id="biography-view" hidden>
+        <div class="intro"><div class="eyebrow">1920–1945</div><h1>Hannie Schafts Lebensweg.</h1><p>Eine junge Frau, ihr Einsatz gegen Verfolgung und die Erinnerung an ihren Widerstand.</p></div>
+        <ol class="timeline" aria-label="Zeitstrahl von Hannie Schafts Leben">
+          <li><time datetime="1920-09-16">16. September 1920</time><h2>Geburt in Haarlem</h2><p>Jannetje Johanna Schaft wird in Haarlem in den Niederlanden geboren. Ihre Familie nennt sie Jo. Sie wächst mit Vorstellungen von Gerechtigkeit und Gleichheit auf.</p></li>
+          <li><time datetime="1938">1938</time><h2>Jurastudium in Amsterdam</h2><p>Sie beginnt an der Universität Amsterdam Rechtswissenschaften zu studieren. Dort freundet sie sich unter anderem mit den jüdischen Studentinnen Philine Polak und Sonja Frenk an.</p></li>
+          <li><time datetime="1940">1940</time><h2>Besatzung der Niederlande</h2><p>Deutschland besetzt die Niederlande. Die nationalsozialistischen Behörden schränken die Rechte jüdischer Menschen zunehmend ein und beginnen mit ihrer Verfolgung.</p></li>
+          <li><time datetime="1942">1942</time><h2>Hilfe für Verfolgte</h2><p>Schaft beschafft Ausweispapiere für jüdische Menschen und andere Personen im Untergrund. Gemeinsam mit weiteren Studierenden hilft sie ihren Freundinnen, Verstecke zu finden.</p></li>
+          <li><time datetime="1943">Frühjahr 1943</time><h2>Eine Unterschrift verweigert</h2><p>Studierende sollen eine Loyalitätserklärung gegenüber den deutschen Besatzern unterschreiben. Schaft verweigert die Unterschrift und kehrt nach Haarlem zurück. Dort hilft sie Philine und Sonja, bei ihren Eltern unterzutauchen.</p></li>
+          <li><time datetime="1943-06">Juni 1943</time><h2>Anschluss an den Widerstand</h2><p>In Haarlem schließt sie sich dem Raad van Verzet, einer Widerstandsorganisation, an. Sie übernimmt unter anderem gefährliche Kurierdienste und beteiligt sich später auch an bewaffneten Aktionen.</p></li>
+          <li><time datetime="1944">1944</time><h2>Arbeit im Untergrund</h2><p>Nach dem Tod ihres Widerstandskameraden Jan Bonekamp setzt Schaft ihre Arbeit im Untergrund fort. Sie arbeitet auch mit den Widerstandskämpferinnen Truus und Freddie Oversteegen zusammen.</p></li>
+          <li><time datetime="1945-03-21">21. März 1945</time><h2>Festnahme in Haarlem</h2><p>Bei einer Kontrolle wird Schaft von den deutschen Besatzern festgenommen. Sie wird inhaftiert und verhört.</p></li>
+          <li><time datetime="1945-04-17">17. April 1945</time><h2>Ermordung bei Overveen</h2><p>Wenige Wochen vor der Befreiung der Niederlande wird Hannie Schaft in den Dünen bei Overveen auf Befehl der nationalsozialistischen Besatzer erschossen. Sie ist 24 Jahre alt.</p></li>
+          <li><time datetime="1945-11-27">27. November 1945</time><h2>Beisetzung und Erinnerung</h2><p>Nach dem Krieg wird Hannie Schaft auf dem Ehrenfriedhof Bloemendaal beigesetzt. Seit 1982 erinnert auch ein von Truus Menger-Oversteegen gestaltetes Denkmal im Kenaupark in Haarlem an sie.</p></li>
+        </ol>
+        <p class="timeline-sources">Quellen und mehr über ihr Leben: <a href="https://resources.huygens.knaw.nl/vrouwenlexicon/lemmata/data/Schaft" target="_blank" rel="noopener noreferrer">Biografie des Huygens-Instituts</a> und <a href="https://hannieschaft.nl/biografie/" target="_blank" rel="noopener noreferrer">Nationale Hannie Schaft Stiftung</a> (beide Niederländisch).</p>
       </div>
       <div id="puzzle-view" hidden>
       <div class="intro"><div class="eyebrow">Geschichte, Stück für Stück</div><h1>Ein Bild setzt sich zusammen.</h1><p>Jannetje Johanna Schaft auf einer Briefmarke der DDR.</p></div>
