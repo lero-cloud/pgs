@@ -149,6 +149,46 @@
       .mission-side a { color: var(--red); }
       #mission-view h1 { overflow-wrap: anywhere; }
       @media (max-width: 700px) { .mission-layout { grid-template-columns: 1fr; } .mission-side img { max-width: 180px; } .mission-overlay { padding: 8px; } .mission-overlay h2 { font-size: 18px; margin-bottom: 4px; } .mission-overlay p { font-size: 12px; line-height: 1.3; margin: 4px 0 8px; } .mission-overlay .mission-action { padding: 7px 10px; } }
+      #tactic-view { --tactic-ink: #292a29; --tactic-red: #963b3b; --tactic-paper: #eceae4; color: var(--tactic-ink); }
+      #tactic-view h1 { overflow-wrap: anywhere; }
+      .tactic-intro { max-width: 760px; margin-bottom: 25px; }
+      .tactic-intro p, .tactic-note { color: #595a57; line-height: 1.6; }
+      .tactic-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); gap: 30px; align-items: start; }
+      .tactic-layout > section { min-width: 0; }
+      .tactic-map { position: relative; width: 100%; height: 370px; overflow-x: auto; overflow-y: hidden; border: 2px solid #474845; background: #eceae4; }
+      .tactic-map-background { position: absolute; top: 0; left: 0; width: max(100%, 600px); height: 100%; pointer-events: none; }
+      .tactic-map-canvas { position: relative; width: max(100%, 600px); height: 100%; }
+      .tactic-map-fallback { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: #595a57; line-height: 1.6; }
+      .tactic-map-caption { margin: 8px 0 20px; font-size: 12px; color: #595a57; line-height: 1.5; }
+      .tactic-panel { min-width: 0; border-top: 3px solid var(--tactic-red); padding-top: 16px; }
+      .tactic-panel h2, .tactic-content h2 { font-family: "Fraunces", Georgia, serif; font-size: 23px; line-height: 1.25; margin: 0 0 10px; }
+      .tactic-panel h3, .tactic-content h3 { font-family: "Fraunces", Georgia, serif; font-size: 18px; margin: 20px 0 8px; }
+      .tactic-panel p, .tactic-content p { line-height: 1.6; }
+      .tactic-panel fieldset { border: 0; border-top: 1px solid #bcbcb5; margin: 17px 0 0; padding: 12px 0 0; }
+      .tactic-panel legend { padding: 0 8px 0 0; font-size: 13px; font-weight: 700; }
+      .tactic-panel label { display: block; margin: 8px 0; font-size: 14px; line-height: 1.4; }
+      .tactic-panel input { accent-color: var(--tactic-red); margin-right: 7px; }
+      .tactic-panel select { width: 100%; margin: 4px 0 0; }
+      .tactic-action { border: 1px solid #393a38; border-radius: 3px; background: #30312f; color: white; padding: 10px 13px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+      .tactic-action.secondary { background: transparent; color: #30312f; }
+      .tactic-action:disabled { opacity: .45; cursor: not-allowed; }
+      .tactic-action:focus-visible, .tactic-choice:focus-visible { outline: 3px solid var(--tactic-red); outline-offset: 3px; }
+      .tactic-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+      .tactic-options { display: flex; flex-wrap: wrap; gap: 8px; }
+      .tactic-choice { border: 1px solid #a9aaa4; border-radius: 3px; background: #f9f8f4; color: #30312f; padding: 10px 12px; font: inherit; font-size: 13px; line-height: 1.4; cursor: pointer; }
+      .tactic-choice:hover { border-color: var(--tactic-red); }
+      .tactic-dialog .tactic-options { display: grid; }
+      .tactic-dialog .tactic-choice { text-align: left; }
+      .tactic-content { margin: 20px 0; }
+      .tactic-status { display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 12px 0; border-bottom: 1px solid #bcbcb5; font-size: 13px; font-weight: 700; }
+      .tactic-status strong { color: var(--tactic-red); }
+      .tactic-risk { width: 100%; height: 7px; accent-color: var(--tactic-red); }
+      .tactic-feedback { margin: 14px 0; padding: 10px 14px; border-left: 3px solid var(--tactic-red); background: #e6e3dc; }
+      .tactic-feedback p { margin: 4px 0; }
+      .tactic-timer { font-size: 13px; font-weight: 700; color: var(--tactic-red); }
+      .tactic-source { margin-top: 24px; font-size: 13px; line-height: 1.6; color: #595a57; }
+      .tactic-source a { color: var(--tactic-red); }
+      @media (max-width: 760px) { .tactic-layout { grid-template-columns: 1fr; gap: 15px; } .tactic-map { height: 310px; } .tactic-panel { order: -1; } }
       .memory-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 0 0 20px; border-bottom: 1px solid #cdd7d3; }
       .memory-toolbar label, .memory-counter { font-size: 13px; font-weight: 700; }
       .memory-toolbar .restart { margin-left: auto; }
@@ -198,6 +238,7 @@
     <script id="leaflet-script" src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
     <script src="adventure.js" defer></script>
     <script src="mission.js" defer></script>
+    <script src="tarnung.js" defer></script>
   </head>
   <body>
     <header><div class="header-inner"><div class="brand">Hannie Schaft</div><div class="edition">Ein Schulprojekt</div></div></header>
@@ -209,6 +250,7 @@
         <button type="button" data-view="quiz-view" aria-pressed="false">Entscheidungsquiz</button>
         <button type="button" data-view="adventure-view" aria-pressed="false">Adventure</button>
         <button type="button" data-view="mission-view" aria-pressed="false">Flugblatt-Mission</button>
+        <button type="button" data-view="tactic-view" aria-pressed="false">Unter falschem Namen</button>
         <button type="button" data-view="memory-view" aria-pressed="false">Memory</button>
         <button type="button" data-view="map-view" aria-pressed="false">Lebensorte</button>
       </nav>
@@ -233,6 +275,7 @@
               <li><strong>Entscheidungsquiz:</strong> Wähle bei jeder Situation eine Antwort. Danach erfährst du mehr über den historischen Hintergrund und mögliche Folgen. Die Fragen sind hypothetisch; es gibt keine Punkte und keine einfache Musterlösung.</li>
               <li><strong>Adventure:</strong> Erkunde Stationen aus Hannie Schafts Geschichte, sammle Hinweise und denke über Entscheidungen im Widerstand nach.</li>
               <li><strong>Flugblatt-Mission:</strong> Verteile Flugblätter und weiche dem beweglichen Suchlicht aus.</li>
+              <li><strong>Unter falschem Namen:</strong> Bereite eine fiktive Mission vor und plane eine Route zwischen Haarlem und Amsterdam.</li>
               <li><strong>Memory:</strong> Decke jeweils zwei Karten auf und finde die passenden Begriffe und Zusammenhänge aus Hannies Leben. Die Anzahl der Paare kannst du selbst wählen.</li>
               <li><strong>Lebensorte:</strong> Wähle einen Ort auf der Karte oder in der Liste, um mehr über diese Station in Hannies Leben zu erfahren.</li>
             </ol>
@@ -346,6 +389,39 @@
             <p class="mission-note">Steuerung: Pfeiltasten oder Richtungstasten gedrückt halten. Am markierten Ort die Leertaste oder „Flugblatt abgeben“ drücken.</p>
           </section>
           <aside class="mission-side"><img src="images/comic.jpg" alt="Comic-Illustration von Hannie Schaft"><h2>Geschichte &amp; Spiel</h2><p>Hannie Schaft transportierte im Widerstand unter anderem illegale Zeitungen. Die Straße, das Suchlicht und diese Mission sind erfunden und bilden keine dokumentierte Aktion nach.</p><p>Mehr über ihr Leben: <a href="https://hannieschaft.nl/biografie/" target="_blank" rel="noopener noreferrer">Nationale Hannie Schaft Stiftung</a> (Niederländisch).</p></aside>
+        </div>
+      </div>
+      <div id="tactic-view" hidden>
+        <div class="tactic-intro"><div class="eyebrow">Ein historisch eingeordnetes Taktikspiel</div><h1>Unter falschem Namen.</h1><p>Bereite eine Mission vor und plane ihren Weg. Hannie Schaft veränderte im Untergrund ihr Aussehen und nutzte einen anderen Namen. Diese Missionen, Begegnungen und Spielregeln sind erfunden.</p></div>
+        <div class="tactic-layout">
+          <section aria-label="Schematischer Stadtplan und Mission">
+            <div class="tactic-map" aria-label="Schematischer Stadtplan von Haarlem und Amsterdam">
+              <svg class="tactic-map-background" viewBox="0 0 800 420" preserveAspectRatio="none" aria-hidden="true">
+                <rect width="800" height="420" fill="#eceae4"/>
+                <path d="M0 55 L145 38 L245 75 L335 30 M0 185 L115 150 L240 180 L350 140 M10 355 L140 325 L245 355 L340 300 M460 45 L560 80 L680 42 L800 65 M460 145 L550 180 L690 145 L800 185 M455 310 L555 350 L675 315 L800 360" fill="none" stroke="#d5d3ca" stroke-width="12"/>
+                <path d="M105 0 L85 130 L120 255 L85 420 M255 0 L230 125 L270 250 L245 420 M555 0 L535 125 L570 255 L540 420 M695 0 L675 130 L710 260 L680 420" fill="none" stroke="#f8f7f2" stroke-width="8"/>
+                <path d="M375 -10 C360 95 410 120 392 220 S423 340 402 430" fill="none" stroke="#c5c6c1" stroke-width="20"/>
+                <path d="M375 -10 C360 95 410 120 392 220 S423 340 402 430" fill="none" stroke="#f2f1eb" stroke-width="2" stroke-dasharray="5 8"/>
+                <g fill="#d9d7cf" stroke="#c6c4bc" stroke-width="2"><rect x="25" y="78" width="42" height="26"/><rect x="147" y="30" width="55" height="25"/><rect x="272" y="85" width="44" height="30"/><rect x="32" y="250" width="48" height="31"/><rect x="140" y="260" width="36" height="24"/><rect x="285" y="360" width="44" height="28"/><rect x="472" y="83" width="39" height="28"/><rect x="592" y="30" width="52" height="26"/><rect x="730" y="100" width="40" height="31"/><rect x="475" y="255" width="45" height="25"/><rect x="605" y="255" width="38" height="32"/><rect x="730" y="375" width="45" height="24"/></g>
+                <text x="55" y="400" fill="#8a8983" font-family="Georgia, serif" font-size="19">HAARLEM</text><text x="610" y="400" fill="#8a8983" font-family="Georgia, serif" font-size="19">AMSTERDAM</text>
+              </svg>
+              <div class="tactic-map-canvas" id="tactic-map"></div><div class="tactic-map-fallback" id="tactic-map-fallback">Der Stadtplan wird geladen.</div>
+            </div>
+            <p class="tactic-map-caption">Schematische Karte: Die Orte und Wege sind keine maßstabsgetreuen historischen Routen. Auf schmalen Bildschirmen kann die Karte seitlich verschoben werden.</p>
+            <div class="tactic-status"><span id="tactic-location">Ort: Zuhause</span><span id="tactic-risk-label">Spielrisiko: 0 / 100</span><span id="tactic-supplies">Gegenstände: 0</span></div>
+            <progress class="tactic-risk" id="tactic-risk" max="100" value="0" aria-label="Fiktives Spielrisiko"></progress>
+            <div class="tactic-content" id="tactic-content" aria-live="polite"></div>
+            <p class="tactic-source">Die Spielregeln sind keine Darstellung tatsächlicher Sicherheitsmaßnahmen. Historischer Hintergrund: <a href="https://hannieschaft.nl/biografie/" target="_blank" rel="noopener noreferrer">Nationale Hannie Schaft Stiftung</a> und <a href="https://resources.huygens.knaw.nl/vrouwenlexicon/lemmata/data/Schaft" target="_blank" rel="noopener noreferrer">Huygens-Institut</a> (Niederländisch).</p>
+          </section>
+          <aside class="tactic-panel" id="tactic-setup" aria-label="Mission vorbereiten">
+            <h2>Vorbereitung</h2><p class="tactic-note">Wähle Auftrag und Ausstattung. Ihre Wirkung ist eine fiktive Spielregel.</p>
+            <label for="tactic-mission">Auftrag</label><select id="tactic-mission"></select>
+            <fieldset><legend>Kleidung</legend><div id="tactic-clothes"></div></fieldset>
+            <fieldset><legend>Legende</legend><div id="tactic-cover"></div></fieldset>
+            <fieldset><legend>Gegenstände · höchstens zwei</legend><div id="tactic-items"></div></fieldset>
+            <p class="tactic-note" id="tactic-prep-feedback" aria-live="polite"></p>
+            <div class="tactic-actions"><button class="tactic-action" id="tactic-plan" type="button">Route planen</button><button class="tactic-action secondary" id="tactic-randomize" type="button">Auswahl mischen</button></div>
+          </aside>
         </div>
       </div>
       <div id="memory-view" hidden>
