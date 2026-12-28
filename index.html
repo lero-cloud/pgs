@@ -7,6 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <style>
       :root { color-scheme: light; --ink: #202c32; --muted: #647278; --red: #993d4b; --paper: #f5f7f5; }
       * { box-sizing: border-box; }
@@ -82,10 +83,28 @@
       .quiz-aside a { color: var(--red); overflow-wrap: anywhere; }
       .quiz-end ol { padding-left: 22px; }
       .quiz-end li { margin-bottom: 14px; line-height: 1.5; }
+      .places-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr); gap: 30px; align-items: start; }
+      .places-map { height: 480px; width: 100%; background: #e4ece8; border: 1px solid #c5cfcb; z-index: 0; }
+      .places-map[hidden] { display: none; }
+      .map-unavailable { min-height: 120px; padding: 20px; background: #e8efeb; color: #52635f; line-height: 1.6; }
+      .places-note, .places-source { color: #52635f; font-size: 13px; line-height: 1.6; }
+      .places-source a { color: var(--red); }
+      .places-list { display: grid; gap: 8px; }
+      .place-button { width: 100%; padding: 12px 14px; border: 1px solid #c5cfcb; border-radius: 4px; background: #fff; color: var(--ink); text-align: left; font: inherit; line-height: 1.4; cursor: pointer; }
+      .place-button[aria-pressed="true"] { border-color: var(--red); background: #f9eeec; box-shadow: inset 4px 0 var(--red); }
+      .place-button:focus-visible { outline: 3px solid #bd7d3f; outline-offset: 3px; }
+      .place-button strong { color: var(--red); margin-right: 9px; }
+      .place-detail { margin-top: 24px; padding-top: 18px; border-top: 3px solid var(--red); }
+      .place-detail h2 { margin: 0 0 8px; font-family: "Fraunces", Georgia, serif; font-size: 24px; }
+      .place-detail p { color: #52635f; line-height: 1.6; }
+      .map-pin { display: grid; place-items: center; border: 2px solid white; border-radius: 50%; background: var(--red); color: white; font: 700 14px "DM Sans", sans-serif; box-shadow: 0 2px 6px #0006; }
+      .map-pin.selected { background: var(--ink); outline: 3px solid #efc96b; }
+      @media (max-width: 700px) { .places-layout { grid-template-columns: 1fr; gap: 18px; } .places-map { height: 380px; } }
       @media (max-width: 700px) { .quiz-layout { grid-template-columns: 1fr; gap: 40px; } .quiz h2 { font-size: 26px; } .games-nav { margin-bottom: 28px; } }
       @media (max-width: 700px) { .header-inner { padding: 18px 20px; } main { padding: 35px 20px 50px; } h1 { font-size: 36px; } .workspace { grid-template-columns: 1fr; gap: 22px; } aside { padding-top: 0; } .reference { margin-left: 0; width: 150px; } .caption { margin-left: 0; } }
     </style>
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.complete.min.js"></script>
+    <script id="leaflet-script" src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
   </head>
   <body>
     <header><div class="header-inner"><div class="brand">Hannie Schaft</div><div class="edition">Ein Schulprojekt</div></div></header>
@@ -94,6 +113,7 @@
         <button type="button" data-view="start-view" aria-pressed="true">Start</button>
         <button type="button" data-view="puzzle-view" aria-pressed="false">Briefmarken-Puzzle</button>
         <button type="button" data-view="quiz-view" aria-pressed="false">Entscheidungsquiz</button>
+        <button type="button" data-view="map-view" aria-pressed="false">Lebensorte</button>
       </nav>
       <div id="start-view">
         <div class="intro"><div class="eyebrow">Ein Schulprojekt der 10. Klasse</div><h1>Hannie Schaft: Leben und Entscheidungen.</h1><p>Erinnern, verstehen und über Verantwortung nachdenken.</p></div>
@@ -113,6 +133,7 @@
             <ol>
               <li><strong>Briefmarken-Puzzle:</strong> Setze das Bild zusammen, indem du zwei Teile nacheinander anklickst oder antippst. Du kannst die Anzahl der Teile auswählen und das Puzzle neu mischen.</li>
               <li><strong>Entscheidungsquiz:</strong> Wähle bei jeder Situation eine Antwort. Danach erfährst du mehr über den historischen Hintergrund und mögliche Folgen. Die Fragen sind hypothetisch; es gibt keine Punkte und keine einfache Musterlösung.</li>
+              <li><strong>Lebensorte:</strong> Wähle einen Ort auf der Karte oder in der Liste, um mehr über diese Station in Hannies Leben zu erfahren.</li>
             </ol>
           </section>
         </div>
@@ -158,6 +179,21 @@
             </div>
           </section>
           <aside class="quiz-aside"><h2>Geschichte &amp; Perspektive</h2><p>Die Fragen sind hypothetische Denkanstöße, keine Nachstellung belegter Gespräche. Es gibt keine Punkte und keine einfache Musterlösung.</p><p>Die historischen Angaben beruhen auf dem <a href="https://resources.huygens.knaw.nl/vrouwenlexicon/lemmata/data/Schaft" target="_blank" rel="noopener noreferrer">Biografieeintrag des Huygens-Instituts</a> (Niederländisch).</p><p>Weitere Informationen: <a href="https://hannieschaft.nl/biografie/" target="_blank" rel="noopener noreferrer">Nationale Hannie Schaft Stiftung</a> (Niederländisch).</p></aside>
+        </div>
+      </div>
+      <div id="map-view" hidden>
+        <div class="intro"><div class="eyebrow">Spuren in den Niederlanden</div><h1>Orte ihres Lebens.</h1><p>Von ihrer Kindheit in Haarlem bis zu den Orten ihres Widerstands: Diese Stationen verbinden Hannie Schafts Lebensgeschichte mit der niederländischen Landschaft.</p></div>
+        <div class="places-layout">
+          <div>
+            <div class="places-map" id="places-map" aria-label="Karte der Lebensorte von Hannie Schaft" hidden></div>
+            <div class="map-unavailable" id="map-unavailable" role="status">Die Karte wird geladen. Die Stationen sind auch über die Ortsliste erreichbar.</div>
+            <p class="places-note">Die Marker zeigen die ungefähre Lage der Orte, nicht die genauen Schauplätze der Ereignisse.</p>
+            <p class="places-source">Quellen: <a href="https://resources.huygens.knaw.nl/vrouwenlexicon/lemmata/data/Schaft" target="_blank" rel="noopener noreferrer">Huygens-Institut</a> und <a href="https://hannieschaft.nl/biografie/" target="_blank" rel="noopener noreferrer">Nationale Hannie Schaft Stiftung</a> (beide Niederländisch).</p>
+          </div>
+          <section aria-label="Lebensstationen">
+            <div class="places-list" id="places-list"></div>
+            <div class="place-detail" aria-live="polite"><div class="eyebrow" id="place-year"></div><h2 id="place-title"></h2><p id="place-description"></p></div>
+          </section>
         </div>
       </div>
     </main>
@@ -260,7 +296,80 @@
             viewButton.setAttribute('aria-pressed', String(active));
             document.getElementById(viewButton.dataset.view).hidden = !active;
           });
+          if (button.dataset.view === 'map-view') initializeMap();
         });
+      });
+
+      const places = [
+        { name: 'Haarlem', year: '1920–1945', coordinates: [52.3874, 4.6462], description: 'Hannie Schaft wurde 1920 in Haarlem geboren und wuchs hier auf. 1943 half sie zwei jüdischen Mitstudentinnen, bei ihren Eltern unterzutauchen, und schloss sich dem Widerstand in Haarlem an. Im März 1945 wurde sie in Haarlem festgenommen.' },
+        { name: 'Amsterdam', year: '1938–1943', coordinates: [52.3676, 4.9041], description: 'Ab 1938 studierte Schaft Rechtswissenschaften an der Universität Amsterdam. Hier lernte sie jüdische Mitstudentinnen kennen. 1943 verweigerte sie die Loyalitätserklärung gegenüber den deutschen Besatzern und kehrte nach Haarlem zurück.' },
+        { name: 'Velsen', year: '1944–1945', coordinates: [52.4595, 4.6503], description: 'Im Widerstand übernahm Schaft auch Aufgaben für die Widerstandsbewegung in Velsen und Umgebung. Dazu gehörten gefährliche Kurierdienste.' },
+        { name: 'Overveen', year: '17. April 1945', coordinates: [52.3911, 4.6256], description: 'Am 17. April 1945 wurde Hannie Schaft in den Dünen bei Overveen erschossen. Der Marker zeigt den Ort Overveen, nicht die genaue Stelle in den Dünen.' }
+      ];
+      const placesList = document.getElementById('places-list');
+      const mapContainer = document.getElementById('places-map');
+      const mapUnavailable = document.getElementById('map-unavailable');
+      const placeMarkers = [];
+      let placesMap = null;
+      let selectedPlace = 0;
+
+      function selectPlace(index, moveMap) {
+        selectedPlace = index;
+        const place = places[index];
+        document.getElementById('place-year').textContent = place.year;
+        document.getElementById('place-title').textContent = place.name;
+        document.getElementById('place-description').textContent = place.description;
+        placesList.querySelectorAll('button').forEach((button, buttonIndex) => button.setAttribute('aria-pressed', String(index === buttonIndex)));
+        placeMarkers.forEach((marker, markerIndex) => {
+          const element = marker.getElement();
+          if (element) element.classList.toggle('selected', index === markerIndex);
+        });
+        if (placesMap && moveMap) placesMap.setView(place.coordinates, Math.max(placesMap.getZoom(), 12));
+      }
+
+      places.forEach((place, index) => {
+        const button = document.createElement('button');
+        const number = document.createElement('strong');
+        button.type = 'button';
+        button.className = 'place-button';
+        number.textContent = String(index + 1).padStart(2, '0');
+        button.append(number, document.createTextNode(place.name));
+        button.addEventListener('click', () => selectPlace(index, true));
+        placesList.append(button);
+      });
+      selectPlace(0, false);
+
+      function initializeMap() {
+        if (placesMap) {
+          placesMap.invalidateSize();
+          return;
+        }
+        if (!window.L) {
+          mapUnavailable.textContent = 'Die Karte konnte nicht geladen werden. Die Stationen sind über die Ortsliste erreichbar.';
+          return;
+        }
+        mapUnavailable.hidden = true;
+        mapContainer.hidden = false;
+        placesMap = L.map(mapContainer, { scrollWheelZoom: false });
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende'
+        }).addTo(placesMap);
+        places.forEach((place, index) => {
+          const anchorX = index === 0 ? 0 : index === 3 ? 28 : 14;
+          const icon = L.divIcon({ className: 'map-pin', html: String(index + 1), iconSize: [28, 28], iconAnchor: [anchorX, 14] });
+          const marker = L.marker(place.coordinates, { icon, title: place.name, alt: place.name }).addTo(placesMap);
+          marker.bindTooltip(place.name);
+          marker.on('click', () => selectPlace(index, false));
+          placeMarkers.push(marker);
+        });
+        placesMap.fitBounds(L.latLngBounds(places.map((place) => place.coordinates)), { padding: [35, 35] });
+        placeMarkers.forEach((marker, index) => marker.getElement().setAttribute('aria-label', places[index].name));
+        selectPlace(selectedPlace, false);
+      }
+
+      document.getElementById('leaflet-script').addEventListener('load', () => {
+        if (!document.getElementById('map-view').hidden) initializeMap();
       });
 
       const situations = [
