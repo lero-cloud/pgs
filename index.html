@@ -94,11 +94,18 @@
       .place-button[aria-pressed="true"] { border-color: var(--red); background: #f9eeec; box-shadow: inset 4px 0 var(--red); }
       .place-button:focus-visible { outline: 3px solid #bd7d3f; outline-offset: 3px; }
       .place-button strong { color: var(--red); margin-right: 9px; }
+      .place-subpoints { display: grid; gap: 4px; padding: 6px 0 6px 18px; }
+      .place-subpoint { padding: 9px 10px; border: 0; border-left: 2px solid #c5cfcb; background: transparent; color: var(--ink); text-align: left; font: inherit; font-size: 14px; line-height: 1.4; cursor: pointer; }
+      .place-subpoint[aria-pressed="true"] { border-color: var(--red); background: #f9eeec; font-weight: 700; }
+      .place-subpoint:focus-visible { outline: 3px solid #bd7d3f; outline-offset: 2px; }
       .place-detail { margin-top: 24px; padding-top: 18px; border-top: 3px solid var(--red); }
       .place-detail h2 { margin: 0 0 8px; font-family: "Fraunces", Georgia, serif; font-size: 24px; }
       .place-detail p { color: #52635f; line-height: 1.6; }
+      .place-detail a { color: var(--red); }
       .map-pin { display: grid; place-items: center; border: 2px solid white; border-radius: 50%; background: var(--red); color: white; font: 700 14px "DM Sans", sans-serif; box-shadow: 0 2px 6px #0006; }
       .map-pin.selected { background: var(--ink); outline: 3px solid #efc96b; }
+      .map-subpin { display: grid; place-items: center; border: 2px solid white; border-radius: 50%; background: #245c55; color: white; font: 700 13px "DM Sans", sans-serif; box-shadow: 0 2px 6px #0006; }
+      .map-subpin.selected { background: var(--ink); outline: 3px solid #efc96b; }
       @media (max-width: 700px) { .places-layout { grid-template-columns: 1fr; gap: 18px; } .places-map { height: 380px; } }
       @media (max-width: 700px) { .quiz-layout { grid-template-columns: 1fr; gap: 40px; } .quiz h2 { font-size: 26px; } .games-nav { margin-bottom: 28px; } }
       @media (max-width: 700px) { .header-inner { padding: 18px 20px; } main { padding: 35px 20px 50px; } h1 { font-size: 36px; } .workspace { grid-template-columns: 1fr; gap: 22px; } aside { padding-top: 0; } .reference { margin-left: 0; width: 150px; } .caption { margin-left: 0; } }
@@ -187,12 +194,12 @@
           <div>
             <div class="places-map" id="places-map" aria-label="Karte der Lebensorte von Hannie Schaft" hidden></div>
             <div class="map-unavailable" id="map-unavailable" role="status">Die Karte wird geladen. Die Stationen sind auch über die Ortsliste erreichbar.</div>
-            <p class="places-note">Die Marker zeigen die ungefähre Lage der Orte, nicht die genauen Schauplätze der Ereignisse.</p>
+            <p class="places-note">Wähle eine Stadt, um ihre Detailmarker auf der Karte zu sehen. Stadtmarker zeigen die ungefähre Ortsmitte; die Genauigkeit der Detailmarker steht beim jeweiligen Ort.</p>
             <p class="places-source">Quellen: <a href="https://resources.huygens.knaw.nl/vrouwenlexicon/lemmata/data/Schaft" target="_blank" rel="noopener noreferrer">Huygens-Institut</a> und <a href="https://hannieschaft.nl/biografie/" target="_blank" rel="noopener noreferrer">Nationale Hannie Schaft Stiftung</a> (beide Niederländisch).</p>
           </div>
           <section aria-label="Lebensstationen">
             <div class="places-list" id="places-list"></div>
-            <div class="place-detail" aria-live="polite"><div class="eyebrow" id="place-year"></div><h2 id="place-title"></h2><p id="place-description"></p></div>
+            <div class="place-detail" aria-live="polite"><div class="eyebrow" id="place-year"></div><h2 id="place-title"></h2><p id="place-description"></p><p class="places-note" id="place-location" hidden></p><p id="place-source" hidden><a id="place-source-link" href="" target="_blank" rel="noopener noreferrer">Quelle zum Ort</a> (Niederländisch)</p></div>
           </section>
         </div>
       </div>
@@ -301,30 +308,69 @@
       });
 
       const places = [
-        { name: 'Haarlem', year: '1920–1945', coordinates: [52.3874, 4.6462], description: 'Hannie Schaft wurde 1920 in Haarlem geboren und wuchs hier auf. 1943 half sie zwei jüdischen Mitstudentinnen, bei ihren Eltern unterzutauchen, und schloss sich dem Widerstand in Haarlem an. Im März 1945 wurde sie in Haarlem festgenommen.' },
-        { name: 'Amsterdam', year: '1938–1943', coordinates: [52.3676, 4.9041], description: 'Ab 1938 studierte Schaft Rechtswissenschaften an der Universität Amsterdam. Hier lernte sie jüdische Mitstudentinnen kennen. 1943 verweigerte sie die Loyalitätserklärung gegenüber den deutschen Besatzern und kehrte nach Haarlem zurück.' },
-        { name: 'Velsen', year: '1944–1945', coordinates: [52.4595, 4.6503], description: 'Im Widerstand übernahm Schaft auch Aufgaben für die Widerstandsbewegung in Velsen und Umgebung. Dazu gehörten gefährliche Kurierdienste.' },
-        { name: 'Overveen', year: '17. April 1945', coordinates: [52.3911, 4.6256], description: 'Am 17. April 1945 wurde Hannie Schaft in den Dünen bei Overveen erschossen. Der Marker zeigt den Ort Overveen, nicht die genaue Stelle in den Dünen.' }
+        { name: 'Haarlem', year: '1920–1945', coordinates: [52.3874, 4.6462], description: 'Hannie Schaft wurde 1920 in Haarlem geboren und wuchs hier auf. 1943 half sie zwei jüdischen Mitstudentinnen, bei ihren Eltern unterzutauchen, und schloss sich dem Widerstand in Haarlem an. Im März 1945 wurde sie in Haarlem festgenommen.', subpoints: [
+          { name: 'Kuppelgefängnis De Koepel', year: '1945 · Haarlem', coordinates: [52.383503, 4.645983], locationNote: 'Marker: ehemaliges Gefängnisgebäude, nicht die einzelne Zelle.', description: 'Die Nationale Hannie Schaft Stiftung bezeichnet Zelle 55 im ehemaligen Kuppelgefängnis als Hannie-Schaft-Zelle und berichtet, dass sie dort während ihrer Haft festgehalten wurde. Heute erinnert die Zelle an ihr Leben und ihren Widerstand. Das Huygens-Institut nennt außerdem eine Haftstation in Amsterdam.', source: 'https://hannieschaft.nl/lancering-nieuwe-animatie-in-de-hannie-schaft-cel/' },
+          { name: 'Elternhaus an der Van Dortstraat', year: '1927–1944 · Haarlem', coordinates: [52.396828, 4.630913], locationNote: 'Marker: Adresse Van Dortstraat 60 nach OpenStreetMap.', description: 'Hannie Schaft wuchs mit ihren Eltern an der Van Dortstraat auf. 1943 half sie ihren jüdischen Mitstudentinnen Philine Polak und Sonja Frenk, dort unterzutauchen. Später nahmen die Besatzer ihre Eltern als Geiseln; sie wurden nach einigen Wochen wieder freigelassen.', source: 'https://hannieschaft.nl/biografie/' },
+          { name: 'Kenaupark · Denkmal', year: 'Seit 1982 · Haarlem', coordinates: [52.387003, 4.633753], locationNote: 'Marker: Denkmal im Kenaupark nach OpenStreetMap.', description: 'Im Kenaupark erinnert das Denkmal „Vrouw in het verzet“ an Hannie Schaft und den Widerstand. Es wurde von ihrer Widerstandskameradin Truus Menger-Oversteegen gestaltet und 1982 enthüllt.', source: 'https://resources.huygens.knaw.nl/vrouwenlexicon/lemmata/data/Schaft' }
+        ] },
+        { name: 'Amsterdam', year: '1938–1943', coordinates: [52.3676, 4.9041], description: 'Ab 1938 studierte Schaft Rechtswissenschaften an der Universität Amsterdam. Hier lernte sie jüdische Mitstudentinnen kennen. 1943 verweigerte sie die Loyalitätserklärung gegenüber den deutschen Besatzern und kehrte nach Haarlem zurück.', subpoints: [
+          { name: 'Michelangelostraat · Studentenwohnung', year: 'Ab 1940 · Amsterdam', coordinates: [52.347618, 4.871372], locationNote: 'Marker: Adresse Michelangelostraat 59 nach OpenStreetMap.', description: 'Nach ihrem Kandidatenexamen wohnte Schaft mit Mitstudentinnen in der Michelangelostraat. Während ihrer Studienzeit entstanden Freundschaften, die für ihren Einsatz gegen die Verfolgung jüdischer Menschen wichtig wurden.', source: 'https://resources.huygens.knaw.nl/vrouwenlexicon/lemmata/data/Schaft' },
+          { name: 'Haftanstalt an der Amstelveenseweg', year: '1945 · Amsterdam', coordinates: [52.350007, 4.855885], locationNote: 'Marker: ungefährer Standort des ehemaligen Gefängniskomplexes an der Havenstraat; die Zuordnung zur historischen Haftanstalt ist nicht abschließend geprüft.', description: 'Nach ihrer Festnahme wurde Schaft laut Huygens-Institut in einem Gefängnis an der Amstelveenseweg in Amsterdam festgehalten. Die Hannie-Schaft-Stiftung berichtet, dass sie dort isoliert und tagelang verhört wurde.', source: 'https://hannieschaft.nl/biografie/' }
+        ] },
+        { name: 'Velsen', year: '1944–1945', coordinates: [52.4595, 4.6503], description: 'Im Widerstand übernahm Schaft auch Aufgaben für die Widerstandsbewegung in Velsen und Umgebung. Dazu gehörten gefährliche Kurierdienste.', subpoints: [
+          { name: 'IJmuiden · Hafen und Umgebung', year: '1944 · Velsen', coordinates: [52.46145, 4.56967], locationNote: 'Marker: ungefährer Hafenbereich, nicht der genaue Ort der Widerstandsaktion.', description: 'Im Raum IJmuiden war Schaft für den Widerstand aktiv. Nach Angaben des Huygens-Instituts wirkte sie in der Weihnachtsnacht 1944 daran mit, Munition aus einer deutschen U-Boot-Basis zu entwenden.', source: 'https://resources.huygens.knaw.nl/vrouwenlexicon/lemmata/data/Schaft' }
+        ] },
+        { name: 'Overveen', year: '17. April 1945', coordinates: [52.3911, 4.6256], description: 'Am 17. April 1945 wurde Hannie Schaft in den Dünen bei Overveen erschossen. Der Marker zeigt den Ort Overveen, nicht die genaue Stelle in den Dünen.', subpoints: [
+          { name: 'Ehrenfriedhof Bloemendaal', year: '27. November 1945 · bei Overveen', coordinates: [52.401424, 4.576072], locationNote: 'Marker: Gelände des Ehrenfriedhofs, nicht die genaue Grabstelle.', description: 'Nach dem Krieg wurden Hannie Schafts sterbliche Überreste auf dem Ehrenfriedhof Bloemendaal beigesetzt. Dort und am Denkmal in Haarlem wird bis heute an sie erinnert.', source: 'https://resources.huygens.knaw.nl/vrouwenlexicon/lemmata/data/Schaft' }
+        ] }
       ];
       const placesList = document.getElementById('places-list');
       const mapContainer = document.getElementById('places-map');
       const mapUnavailable = document.getElementById('map-unavailable');
       const placeMarkers = [];
       let placesMap = null;
+      let detailLayer = null;
+      let detailMarkers = [];
+      let detailPlace = null;
+      let detailVisible = false;
       let selectedPlace = 0;
+      let selectedSubpoint = null;
 
-      function selectPlace(index, moveMap) {
+      function selectPlace(index, moveMap, subIndex = null) {
         selectedPlace = index;
+        selectedSubpoint = subIndex;
+        if (moveMap || subIndex !== null) detailVisible = true;
         const place = places[index];
-        document.getElementById('place-year').textContent = place.year;
-        document.getElementById('place-title').textContent = place.name;
-        document.getElementById('place-description').textContent = place.description;
-        placesList.querySelectorAll('button').forEach((button, buttonIndex) => button.setAttribute('aria-pressed', String(index === buttonIndex)));
+        const detail = subIndex === null ? place : place.subpoints[subIndex];
+        document.getElementById('place-year').textContent = detail.year;
+        document.getElementById('place-title').textContent = detail.name;
+        document.getElementById('place-description').textContent = detail.description;
+        const location = document.getElementById('place-location');
+        location.hidden = !detail.locationNote;
+        location.textContent = detail.locationNote || '';
+        const source = document.getElementById('place-source');
+        source.hidden = !detail.source;
+        if (detail.source) document.getElementById('place-source-link').href = detail.source;
+        placesList.querySelectorAll('.place-button').forEach((button, buttonIndex) => button.setAttribute('aria-pressed', String(index === buttonIndex && subIndex === null)));
+        placesList.querySelectorAll('.place-subpoints').forEach((group, groupIndex) => { group.hidden = index !== groupIndex; });
+        placesList.querySelectorAll('.place-subpoint').forEach((button) => button.setAttribute('aria-pressed', String(Number(button.dataset.place) === index && Number(button.dataset.subpoint) === subIndex)));
         placeMarkers.forEach((marker, markerIndex) => {
           const element = marker.getElement();
           if (element) element.classList.toggle('selected', index === markerIndex);
         });
-        if (placesMap && moveMap) placesMap.setView(place.coordinates, Math.max(placesMap.getZoom(), 12));
+        if (placesMap) {
+          updateDetailMarkers(index);
+          if (detailVisible && !placesMap.hasLayer(detailLayer)) detailLayer.addTo(placesMap);
+          detailMarkers.forEach((marker, markerIndex) => {
+            const element = marker.getElement();
+            if (element) element.classList.toggle('selected', subIndex === markerIndex);
+          });
+          if (moveMap && subIndex === null) {
+            placesMap.fitBounds(L.latLngBounds([place.coordinates, ...place.subpoints.map((subpoint) => subpoint.coordinates)]), { padding: [35, 35], maxZoom: 14 });
+          } else if (moveMap) {
+            placesMap.setView(detail.coordinates, Math.max(placesMap.getZoom(), 16));
+          }
+        }
       }
 
       places.forEach((place, index) => {
@@ -336,8 +382,42 @@
         button.append(number, document.createTextNode(place.name));
         button.addEventListener('click', () => selectPlace(index, true));
         placesList.append(button);
+        const subpoints = document.createElement('div');
+        subpoints.className = 'place-subpoints';
+        subpoints.setAttribute('role', 'group');
+        subpoints.setAttribute('aria-label', `Orte in ${place.name}`);
+        place.subpoints.forEach((subpoint, subIndex) => {
+          const subButton = document.createElement('button');
+          subButton.type = 'button';
+          subButton.className = 'place-subpoint';
+          subButton.dataset.place = index;
+          subButton.dataset.subpoint = subIndex;
+          subButton.textContent = `${String.fromCharCode(65 + subIndex)} · ${subpoint.name}`;
+          subButton.addEventListener('click', () => selectPlace(index, true, subIndex));
+          subpoints.append(subButton);
+        });
+        placesList.append(subpoints);
       });
       selectPlace(0, false);
+
+      function updateDetailMarkers(index) {
+        if (detailPlace === index) return;
+        detailPlace = index;
+        detailLayer.clearLayers();
+        detailMarkers = places[index].subpoints.map((subpoint, subIndex) => {
+          const icon = L.divIcon({ className: 'map-subpin', html: String.fromCharCode(65 + subIndex), iconSize: [26, 26], iconAnchor: [13, 13] });
+          const marker = L.marker(subpoint.coordinates, { icon, title: subpoint.name, alt: subpoint.name });
+          marker.bindTooltip(subpoint.name);
+          marker.on('add', () => {
+            const element = marker.getElement();
+            element.setAttribute('aria-label', subpoint.name);
+            element.classList.toggle('selected', selectedPlace === index && selectedSubpoint === subIndex);
+          });
+          marker.on('click', () => selectPlace(index, false, subIndex));
+          marker.addTo(detailLayer);
+          return marker;
+        });
+      }
 
       function initializeMap() {
         if (placesMap) {
@@ -351,6 +431,7 @@
         mapUnavailable.hidden = true;
         mapContainer.hidden = false;
         placesMap = L.map(mapContainer, { scrollWheelZoom: false });
+        detailLayer = L.layerGroup();
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
           maxZoom: 19,
           attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende'
@@ -360,12 +441,12 @@
           const icon = L.divIcon({ className: 'map-pin', html: String(index + 1), iconSize: [28, 28], iconAnchor: [anchorX, 14] });
           const marker = L.marker(place.coordinates, { icon, title: place.name, alt: place.name }).addTo(placesMap);
           marker.bindTooltip(place.name);
-          marker.on('click', () => selectPlace(index, false));
+          marker.on('click', () => selectPlace(index, true));
           placeMarkers.push(marker);
         });
         placesMap.fitBounds(L.latLngBounds(places.map((place) => place.coordinates)), { padding: [35, 35] });
         placeMarkers.forEach((marker, index) => marker.getElement().setAttribute('aria-label', places[index].name));
-        selectPlace(selectedPlace, false);
+        selectPlace(selectedPlace, detailVisible, selectedSubpoint);
       }
 
       document.getElementById('leaflet-script').addEventListener('load', () => {
