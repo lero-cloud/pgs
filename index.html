@@ -83,6 +83,24 @@
       .quiz-aside a { color: var(--red); overflow-wrap: anywhere; }
       .quiz-end ol { padding-left: 22px; }
       .quiz-end li { margin-bottom: 14px; line-height: 1.5; }
+      .memory-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 0 0 20px; border-bottom: 1px solid #cdd7d3; }
+      .memory-toolbar label, .memory-counter { font-size: 13px; font-weight: 700; }
+      .memory-toolbar .restart { margin-left: auto; }
+      .memory-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 20px; }
+      .memory-card { min-width: 0; min-height: 145px; padding: 14px 10px; border: 1px solid #aebdb6; border-radius: 4px; background: #dce8e1; color: var(--ink); font: inherit; cursor: pointer; overflow-wrap: anywhere; }
+      .memory-card:hover:not(:disabled) { border-color: var(--red); }
+      .memory-card:focus-visible { outline: 3px solid #bd7d3f; outline-offset: 3px; }
+      .memory-card .memory-back { display: block; color: #42665b; font-family: "Fraunces", Georgia, serif; font-size: 27px; }
+      .memory-card.revealed { background: white; border-color: #9daea7; }
+      .memory-card.matched { background: #edf2e8; border-color: #8da78f; color: var(--ink); opacity: 1; cursor: default; }
+      .memory-card .memory-kind { display: block; margin-bottom: 8px; color: var(--red); font-size: 10px; font-weight: 700; text-transform: uppercase; }
+      .memory-card .memory-text { display: block; font-size: 13px; font-weight: 700; line-height: 1.4; }
+      .memory-status { min-height: 28px; margin: 16px 0; color: var(--red); font-weight: 700; line-height: 1.5; }
+      .memory-source { color: #52635f; font-size: 13px; line-height: 1.6; }
+      .memory-source a { color: var(--red); }
+      #memory-view h1 { overflow-wrap: anywhere; }
+      @media (max-width: 700px) { .memory-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .memory-card { min-height: 135px; } }
+      @media (max-width: 420px) { #memory-view h1 { font-size: 30px; } .memory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .memory-toolbar .restart { margin-left: 0; } }
       .places-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr); gap: 30px; align-items: start; }
       .places-map { height: 480px; width: 100%; background: #e4ece8; border: 1px solid #c5cfcb; z-index: 0; }
       .places-map[hidden] { display: none; }
@@ -120,6 +138,7 @@
         <button type="button" data-view="start-view" aria-pressed="true">Start</button>
         <button type="button" data-view="puzzle-view" aria-pressed="false">Briefmarken-Puzzle</button>
         <button type="button" data-view="quiz-view" aria-pressed="false">Entscheidungsquiz</button>
+        <button type="button" data-view="memory-view" aria-pressed="false">Memory</button>
         <button type="button" data-view="map-view" aria-pressed="false">Lebensorte</button>
       </nav>
       <div id="start-view">
@@ -140,6 +159,7 @@
             <ol>
               <li><strong>Briefmarken-Puzzle:</strong> Setze das Bild zusammen, indem du zwei Teile nacheinander anklickst oder antippst. Du kannst die Anzahl der Teile auswählen und das Puzzle neu mischen.</li>
               <li><strong>Entscheidungsquiz:</strong> Wähle bei jeder Situation eine Antwort. Danach erfährst du mehr über den historischen Hintergrund und mögliche Folgen. Die Fragen sind hypothetisch; es gibt keine Punkte und keine einfache Musterlösung.</li>
+              <li><strong>Memory:</strong> Decke jeweils zwei Karten auf und finde die passenden Begriffe und Zusammenhänge aus Hannies Leben. Die Anzahl der Paare kannst du selbst wählen.</li>
               <li><strong>Lebensorte:</strong> Wähle einen Ort auf der Karte oder in der Liste, um mehr über diese Station in Hannies Leben zu erfahren.</li>
             </ol>
           </section>
@@ -187,6 +207,20 @@
           </section>
           <aside class="quiz-aside"><h2>Geschichte &amp; Perspektive</h2><p>Die Fragen sind hypothetische Denkanstöße, keine Nachstellung belegter Gespräche. Es gibt keine Punkte und keine einfache Musterlösung.</p><p>Die historischen Angaben beruhen auf dem <a href="https://resources.huygens.knaw.nl/vrouwenlexicon/lemmata/data/Schaft" target="_blank" rel="noopener noreferrer">Biografieeintrag des Huygens-Instituts</a> (Niederländisch).</p><p>Weitere Informationen: <a href="https://hannieschaft.nl/biografie/" target="_blank" rel="noopener noreferrer">Nationale Hannie Schaft Stiftung</a> (Niederländisch).</p></aside>
         </div>
+      </div>
+      <div id="memory-view" hidden>
+        <div class="intro"><div class="eyebrow">Geschichte verbinden</div><h1>Begriffe und Zusammenhänge.</h1><p>Finde zusammengehörige Karten zu Hannie Schafts Leben und ihrer Zeit.</p></div>
+        <section aria-label="Memory">
+          <div class="memory-toolbar">
+            <label for="memory-difficulty">Schwierigkeit <select id="memory-difficulty"><option value="5">Leicht · 5 Paare</option><option value="10">Mittel · 10 Paare</option><option value="15">Schwer · 15 Paare</option></select></label>
+            <span class="memory-counter" id="memory-pairs">0 / 5 Paare</span>
+            <span class="memory-counter" id="memory-moves">0 Züge</span>
+            <button class="restart" id="memory-restart" type="button">Neu mischen</button>
+          </div>
+          <div class="memory-grid" id="memory-grid" aria-label="Memory-Karten"></div>
+          <p class="memory-status" id="memory-status" role="status" aria-live="polite"></p>
+          <p class="memory-source">Quellen: <a href="https://resources.huygens.knaw.nl/vrouwenlexicon/lemmata/data/Schaft" target="_blank" rel="noopener noreferrer">Huygens-Institut</a> und <a href="https://hannieschaft.nl/biografie/" target="_blank" rel="noopener noreferrer">Nationale Hannie Schaft Stiftung</a> (Niederländisch).</p>
+        </section>
       </div>
       <div id="map-view" hidden>
         <div class="intro"><div class="eyebrow">Spuren in den Niederlanden</div><h1>Orte ihres Lebens.</h1><p>Von ihrer Kindheit in Haarlem bis zu den Orten ihres Widerstands: Diese Stationen verbinden Hannie Schafts Lebensgeschichte mit der niederländischen Landschaft.</p></div>
@@ -306,6 +340,132 @@
           if (button.dataset.view === 'map-view') initializeMap();
         });
       });
+
+      const memoryFacts = [
+        { term: 'Geburtsort', connection: 'Haarlem, Niederlande' },
+        { term: 'Geburtstag', connection: '16. September 1920' },
+        { term: 'Geburtsname', connection: 'Jannetje Johanna Schaft' },
+        { term: 'Studienfach', connection: 'Rechtswissenschaften' },
+        { term: 'Studienbeginn', connection: '1938 in Amsterdam' },
+        { term: 'Studentenwohnung', connection: 'Michelangelostraat in Amsterdam' },
+        { term: 'Philine und Sonja', connection: 'Jüdische Mitstudentinnen und Freundinnen' },
+        { term: 'Untertauchen 1943', connection: 'Versteck bei Hannies Eltern in Haarlem' },
+        { term: 'Loyalitätserklärung', connection: '1943 verweigerte Hannie die Unterschrift' },
+        { term: 'Ausweispapiere', connection: 'Hilfe für verfolgte Menschen ab 1942' },
+        { term: 'Raad van Verzet', connection: 'Widerstandsgruppe in Haarlem' },
+        { term: 'Truus und Freddie', connection: 'Schwestern im niederländischen Widerstand' },
+        { term: 'Kurierdienste', connection: 'Gefährliche Aufgaben im Widerstand' },
+        { term: 'Festnahme', connection: '21. März 1945 in Haarlem' },
+        { term: 'Ehrenfriedhof Bloemendaal', connection: 'Ort ihrer Beisetzung im November 1945' }
+      ];
+      const memoryGrid = document.getElementById('memory-grid');
+      const memoryDifficulty = document.getElementById('memory-difficulty');
+      const memoryStatus = document.getElementById('memory-status');
+      let memoryCards = [];
+      let memoryOpen = [];
+      let memoryMoves = 0;
+      let memoryMatches = 0;
+      let memoryTimeout = null;
+
+      function shuffleMemory(items) {
+        const shuffled = [...items];
+        for (let index = shuffled.length - 1; index > 0; index--) {
+          const randomIndex = Math.floor(Math.random() * (index + 1));
+          [shuffled[index], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[index]];
+        }
+        return shuffled;
+      }
+
+      function updateMemoryCounters() {
+        const total = Number(memoryDifficulty.value);
+        document.getElementById('memory-pairs').textContent = `${memoryMatches} / ${total} Paare`;
+        document.getElementById('memory-moves').textContent = `${memoryMoves} ${memoryMoves === 1 ? 'Zug' : 'Züge'}`;
+      }
+
+      function renderMemoryCard(card, index) {
+        const button = memoryGrid.children[index];
+        button.replaceChildren();
+        button.classList.toggle('revealed', card.revealed);
+        button.classList.toggle('matched', card.matched);
+        button.disabled = card.matched;
+        if (card.revealed || card.matched) {
+          const kind = document.createElement('span');
+          const text = document.createElement('span');
+          kind.className = 'memory-kind';
+          kind.textContent = card.kind;
+          text.className = 'memory-text';
+          text.textContent = card.text;
+          button.append(kind, text);
+          button.setAttribute('aria-label', `${card.kind}: ${card.text}${card.matched ? ', gefunden' : ', aufgedeckt'}`);
+        } else {
+          const back = document.createElement('span');
+          back.className = 'memory-back';
+          back.setAttribute('aria-hidden', 'true');
+          back.textContent = '✳';
+          button.append(back);
+          button.setAttribute('aria-label', `Karte ${index + 1}, verdeckt`);
+        }
+      }
+
+      function startMemory() {
+        clearTimeout(memoryTimeout);
+        memoryTimeout = null;
+        memoryOpen = [];
+        memoryMoves = 0;
+        memoryMatches = 0;
+        const facts = shuffleMemory(memoryFacts).slice(0, Number(memoryDifficulty.value));
+        memoryCards = shuffleMemory(facts.flatMap((fact, pair) => [
+          { pair, kind: 'Begriff', text: fact.term, revealed: false, matched: false },
+          { pair, kind: 'Zusammenhang', text: fact.connection, revealed: false, matched: false }
+        ]));
+        memoryGrid.replaceChildren();
+        memoryCards.forEach((card, index) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'memory-card';
+          button.addEventListener('click', () => revealMemoryCard(index));
+          memoryGrid.append(button);
+          renderMemoryCard(card, index);
+        });
+        memoryStatus.textContent = '';
+        updateMemoryCounters();
+      }
+
+      function revealMemoryCard(index) {
+        const card = memoryCards[index];
+        if (memoryTimeout !== null || card.revealed || card.matched) return;
+        if (memoryOpen.length === 0) memoryStatus.textContent = '';
+        card.revealed = true;
+        memoryOpen.push(index);
+        renderMemoryCard(card, index);
+        if (memoryOpen.length < 2) return;
+        memoryMoves++;
+        const [first, second] = memoryOpen;
+        if (memoryCards[first].pair === memoryCards[second].pair) {
+          memoryCards[first].matched = true;
+          memoryCards[second].matched = true;
+          renderMemoryCard(memoryCards[first], first);
+          renderMemoryCard(memoryCards[second], second);
+          memoryMatches++;
+          memoryOpen = [];
+          memoryStatus.textContent = memoryMatches === Number(memoryDifficulty.value) ? `Alle Paare gefunden. Du hast ${memoryMoves} ${memoryMoves === 1 ? 'Zug' : 'Züge'} benötigt.` : 'Das gehört zusammen.';
+        } else {
+          memoryStatus.textContent = 'Diese Karten gehören nicht zusammen.';
+          memoryTimeout = setTimeout(() => {
+            memoryCards[first].revealed = false;
+            memoryCards[second].revealed = false;
+            renderMemoryCard(memoryCards[first], first);
+            renderMemoryCard(memoryCards[second], second);
+            memoryOpen = [];
+            memoryTimeout = null;
+          }, 2000);
+        }
+        updateMemoryCounters();
+      }
+
+      memoryDifficulty.addEventListener('change', startMemory);
+      document.getElementById('memory-restart').addEventListener('click', startMemory);
+      startMemory();
 
       const places = [
         { name: 'Haarlem', year: '1920–1945', coordinates: [52.3874, 4.6462], description: 'Hannie Schaft wurde 1920 in Haarlem geboren und wuchs hier auf. 1943 half sie zwei jüdischen Mitstudentinnen, bei ihren Eltern unterzutauchen, und schloss sich dem Widerstand in Haarlem an. Im März 1945 wurde sie in Haarlem festgenommen.', subpoints: [
