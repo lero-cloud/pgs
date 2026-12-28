@@ -122,6 +122,33 @@
       .adventure-sources a { color: var(--red); }
       #adventure-view h1 { overflow-wrap: anywhere; }
       @media (max-width: 700px) { .adventure-layout { grid-template-columns: 1fr; gap: 25px; } .adventure-panel { order: 2; } }
+      .mission-layout { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 28px; align-items: start; }
+      .mission-stage { position: relative; width: 100%; aspect-ratio: 5 / 3; overflow: hidden; background: #d7e1d7; border: 3px solid #253a35; }
+      .mission-canvas, .mission-canvas canvas { display: block; width: 100%; height: 100%; }
+      .mission-overlay { position: absolute; inset: 0; display: grid; place-items: center; padding: 18px; background: #1d302be8; text-align: center; color: white; }
+      .mission-overlay-inner { max-width: 350px; }
+      .mission-overlay h2 { font-family: "Fraunces", Georgia, serif; font-size: 25px; margin: 0 0 8px; }
+      .mission-overlay p { font-size: 14px; line-height: 1.5; }
+      .mission-action { border: 2px solid #253a35; border-radius: 4px; background: #f0c974; color: #23332f; padding: 10px 14px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+      .mission-action:disabled { opacity: .5; cursor: not-allowed; }
+      .mission-action:focus-visible, .mission-dpad button:focus-visible { outline: 3px solid #bd7d3f; outline-offset: 3px; }
+      .mission-hud { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 13px 0; font-size: 13px; font-weight: 700; }
+      .mission-hud span:first-child { color: var(--red); }
+      .mission-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 15px; }
+      .mission-dpad { display: grid; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(2, 44px); gap: 4px; }
+      .mission-dpad button { border: 1px solid #aebdb6; border-radius: 4px; background: white; color: var(--ink); font-size: 20px; cursor: pointer; touch-action: none; user-select: none; }
+      .mission-dpad button:disabled { opacity: .45; cursor: not-allowed; }
+      .mission-dpad button:first-child { grid-column: 2; }
+      .mission-dpad button:nth-child(2) { grid-column: 1; grid-row: 2; }
+      .mission-dpad button:nth-child(3) { grid-column: 2; grid-row: 2; }
+      .mission-dpad button:nth-child(4) { grid-column: 3; grid-row: 2; }
+      .mission-side { min-width: 0; border-top: 3px solid var(--red); padding-top: 16px; }
+      .mission-side img { display: block; width: 100%; max-height: 275px; object-fit: cover; object-position: center 18%; border: 2px solid #253a35; }
+      .mission-side h2 { font: 600 22px "Fraunces", Georgia, serif; margin: 18px 0 8px; }
+      .mission-side p, .mission-note { color: #52635f; font-size: 13px; line-height: 1.6; }
+      .mission-side a { color: var(--red); }
+      #mission-view h1 { overflow-wrap: anywhere; }
+      @media (max-width: 700px) { .mission-layout { grid-template-columns: 1fr; } .mission-side img { max-width: 180px; } .mission-overlay { padding: 8px; } .mission-overlay h2 { font-size: 18px; margin-bottom: 4px; } .mission-overlay p { font-size: 12px; line-height: 1.3; margin: 4px 0 8px; } .mission-overlay .mission-action { padding: 7px 10px; } }
       .memory-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 0 0 20px; border-bottom: 1px solid #cdd7d3; }
       .memory-toolbar label, .memory-counter { font-size: 13px; font-weight: 700; }
       .memory-toolbar .restart { margin-left: auto; }
@@ -170,6 +197,7 @@
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.complete.min.js"></script>
     <script id="leaflet-script" src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
     <script src="adventure.js" defer></script>
+    <script src="mission.js" defer></script>
   </head>
   <body>
     <header><div class="header-inner"><div class="brand">Hannie Schaft</div><div class="edition">Ein Schulprojekt</div></div></header>
@@ -180,6 +208,7 @@
         <button type="button" data-view="puzzle-view" aria-pressed="false">Briefmarken-Puzzle</button>
         <button type="button" data-view="quiz-view" aria-pressed="false">Entscheidungsquiz</button>
         <button type="button" data-view="adventure-view" aria-pressed="false">Adventure</button>
+        <button type="button" data-view="mission-view" aria-pressed="false">Flugblatt-Mission</button>
         <button type="button" data-view="memory-view" aria-pressed="false">Memory</button>
         <button type="button" data-view="map-view" aria-pressed="false">Lebensorte</button>
       </nav>
@@ -203,6 +232,7 @@
               <li><strong>Briefmarken-Puzzle:</strong> Setze das Bild zusammen, indem du zwei Teile nacheinander anklickst oder antippst. Du kannst die Anzahl der Teile auswählen und das Puzzle neu mischen.</li>
               <li><strong>Entscheidungsquiz:</strong> Wähle bei jeder Situation eine Antwort. Danach erfährst du mehr über den historischen Hintergrund und mögliche Folgen. Die Fragen sind hypothetisch; es gibt keine Punkte und keine einfache Musterlösung.</li>
               <li><strong>Adventure:</strong> Erkunde Stationen aus Hannie Schafts Geschichte, sammle Hinweise und denke über Entscheidungen im Widerstand nach.</li>
+              <li><strong>Flugblatt-Mission:</strong> Verteile Flugblätter und weiche dem beweglichen Suchlicht aus.</li>
               <li><strong>Memory:</strong> Decke jeweils zwei Karten auf und finde die passenden Begriffe und Zusammenhänge aus Hannies Leben. Die Anzahl der Paare kannst du selbst wählen.</li>
               <li><strong>Lebensorte:</strong> Wähle einen Ort auf der Karte oder in der Liste, um mehr über diese Station in Hannies Leben zu erfahren.</li>
             </ol>
@@ -292,6 +322,30 @@
             <p id="adventure-context"></p>
             <div id="adventure-content" aria-live="polite"></div>
           </section>
+        </div>
+      </div>
+      <div id="mission-view" hidden>
+        <div class="intro"><div class="eyebrow">Ein Comic-Spiel</div><h1>Unterwegs im Widerstand.</h1><p>Eine fiktive Mission im besetzten Haarlem.</p></div>
+        <div class="mission-layout">
+          <section aria-label="Flugblatt-Mission">
+            <div class="mission-hud"><span id="mission-progress">Flugblätter: 0 / 3</span><span id="mission-message" aria-live="polite">Bereit für die Mission</span></div>
+            <div class="mission-stage" id="mission-stage" role="application" tabindex="0" aria-label="Spielfeld: mit Pfeiltasten bewegen, mit Leertaste Flugblatt abgeben">
+              <div class="mission-canvas" id="mission-canvas"></div>
+              <div class="mission-overlay" id="mission-overlay"><div class="mission-overlay-inner"><h2 id="mission-overlay-title">Flugblatt-Mission</h2><p id="mission-overlay-text">Bringe drei Flugblätter zu den markierten Orten und bleibe außerhalb des Suchlichts.</p><button class="mission-action" id="mission-start" type="button">Mission starten</button></div></div>
+            </div>
+            <div class="mission-tools">
+              <div class="mission-dpad" aria-label="Spielfigur bewegen">
+                <button type="button" data-mission-direction="up" aria-label="Nach oben" title="Nach oben" disabled>↑</button>
+                <button type="button" data-mission-direction="left" aria-label="Nach links" title="Nach links" disabled>←</button>
+                <button type="button" data-mission-direction="down" aria-label="Nach unten" title="Nach unten" disabled>↓</button>
+                <button type="button" data-mission-direction="right" aria-label="Nach rechts" title="Nach rechts" disabled>→</button>
+              </div>
+              <button type="button" class="mission-action" id="mission-deliver" disabled>Flugblatt abgeben</button>
+              <button type="button" class="restart" id="mission-restart">Neu beginnen</button>
+            </div>
+            <p class="mission-note">Steuerung: Pfeiltasten oder Richtungstasten gedrückt halten. Am markierten Ort die Leertaste oder „Flugblatt abgeben“ drücken.</p>
+          </section>
+          <aside class="mission-side"><img src="images/comic.jpg" alt="Comic-Illustration von Hannie Schaft"><h2>Geschichte &amp; Spiel</h2><p>Hannie Schaft transportierte im Widerstand unter anderem illegale Zeitungen. Die Straße, das Suchlicht und diese Mission sind erfunden und bilden keine dokumentierte Aktion nach.</p><p>Mehr über ihr Leben: <a href="https://hannieschaft.nl/biografie/" target="_blank" rel="noopener noreferrer">Nationale Hannie Schaft Stiftung</a> (Niederländisch).</p></aside>
         </div>
       </div>
       <div id="memory-view" hidden>

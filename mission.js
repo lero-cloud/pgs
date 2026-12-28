@@ -1,0 +1,443 @@
+(function () {
+  'use strict';
+
+  const view = document.getElementById('mission-view');
+  const stage = document.getElementById('mission-stage');
+  const canvas = document.getElementById('mission-canvas');
+  const overlay = document.getElementById('mission-overlay');
+  const overlayTitle = document.getElementById('mission-overlay-title');
+  const overlayText = document.getElementById('mission-overlay-text');
+  const startButton = document.getElementById('mission-start');
+  const deliverButton = document.getElementById('mission-deliver');
+  const progress = document.getElementById('mission-progress');
+  const message = document.getElementById('mission-message');
+  const controls = document.querySelectorAll('[data-mission-direction]');
+  const directions = new Set();
+  let game = null;
+  let scene = null;
+  let engineLoading = false;
+  let wantsStart = false;
+  let pauseRequested = false;
+  let resumeRequested = false;
+
+  function pauseMission() {
+    if (!scene || pauseRequested || (!scene.scene.isActive() && !resumeRequested)) return;
+    pauseRequested = true;
+    resumeRequested = false;
+    scene.scene.pause();
+  }
+
+  function resumeMission() {
+    if (!scene || resumeRequested || (!pauseRequested && !scene.scene.isPaused())) return;
+    resumeRequested = true;
+    pauseRequested = false;
+    scene.scene.resume();
+  }
+
+  function setControls(enabled) {
+    controls.forEach((control) => { control.disabled = !enabled; });
+    deliverButton.disabled = !enabled;
+  }
+
+  function setOverlay(title, text, label) {
+    overlayTitle.textContent = title;
+    overlayText.textContent = text;
+    startButton.textContent = label;
+    overlay.hidden = false;
+  }
+
+  function showEngineError() {
+    engineLoading = false;
+    wantsStart = false;
+    startButton.disabled = false;
+    setControls(false);
+    setOverlay('Spiel nicht verfügbar', 'Die Spielbibliothek konnte nicht geladen werden. Bitte prüfe deine Internetverbindung.', 'Erneut versuchen');
+  }
+
+  function createGame() {
+    if (game || !window.Phaser) return;
+    const Phaser = window.Phaser;
+
+    class LeafletScene extends Phaser.Scene {
+      constructor() {
+        super('leaflet-mission');
+      }
+
+      preload() {
+        this.load.image('mission-comic', 'images/comic.jpg');
+      }
+
+      createAvatar() {
+        if (this.textures.exists('mission-avatar')) return;
+        const texture = this.textures.createCanvas('mission-avatar', 80, 80);
+        const drawing = texture.context;
+        drawing.clearRect(0, 0, 80, 80);
+        drawing.save();
+        drawing.beginPath();
+        drawing.arc(40, 40, 35, 0, Math.PI * 2);
+        drawing.clip();
+        if (this.textures.exists('mission-comic')) {
+          drawing.drawImage(this.textures.get('mission-comic').getSourceImage(), 275, 0, 490, 490, 0, 0, 80, 80);
+        } else {
+          drawing.fillStyle = '#91563e';
+          drawing.fillRect(0, 0, 80, 80);
+          drawing.fillStyle = '#e5c4aa';
+          drawing.beginPath();
+          drawing.arc(40, 40, 23, 0, Math.PI * 2);
+          drawing.fill();
+        }
+        drawing.restore();
+        drawing.strokeStyle = '#f6f2e7';
+        drawing.lineWidth = 5;
+        drawing.beginPath();
+        drawing.arc(40, 40, 35, 0, Math.PI * 2);
+        drawing.stroke();
+        drawing.strokeStyle = '#253a35';
+        drawing.lineWidth = 3;
+        drawing.stroke();
+        texture.refresh();
+      }
+
+      create() {
+        scene = this;
+        this.events.on('pause', () => { pauseRequested = false; });
+        this.events.on('resume', () => { resumeRequested = false; });
+        this.phase = 'ready';
+        this.elapsed = 0;
+        this.delivered = 0;
+        this.lastMessage = '';
+        this.feedbackUntil = 0;
+        this.blocks = [
+          { x: 255, y: 190, width: 150, height: 130 },
+          { x: 510, y: 345, width: 170, height: 120 },
+          { x: 735, y: 205, width: 150, height: 115 }
+        ];
+        this.destinations = [
+          { x: 160, y: 420, label: 'A', done: false },
+          { x: 470, y: 185, label: 'B', done: false },
+          { x: 815, y: 390, label: 'C', done: false }
+        ];
+        this.createAvatar();
+        this.drawCity();
+        this.beam = this.add.graphics().setDepth(2);
+        this.buildings = this.add.graphics().setDepth(3);
+        this.drawBuildings();
+        this.walls = this.physics.add.staticGroup();
+        this.blocks.forEach((block) => {
+          const wall = this.add.zone(block.x, block.y, block.width, block.height);
+          this.physics.add.existing(wall, true);
+          this.walls.add(wall);
+        });
+        this.markers = this.destinations.map((destination) => {
+          const circle = this.add.circle(destination.x, destination.y, 26, 0xf2c96f).setStrokeStyle(4, 0x263b35);
+          const label = this.add.text(destination.x, destination.y, destination.label, { fontFamily: 'Georgia, serif', fontSize: '24px', fontStyle: 'bold', color: '#263b35' }).setOrigin(0.5);
+          return this.add.container(0, 0, [circle, label]).setDepth(5);
+        });
+        this.guard = this.add.graphics().setDepth(6);
+        this.player = this.physics.add.image(75, 500, 'mission-avatar').setDisplaySize(56, 56).setDepth(7);
+        this.player.setCollideWorldBounds(true);
+        this.player.body.setSize(60, 60).setOffset(10, 10);
+        this.physics.add.collider(this.player, this.walls);
+        this.add.text(35, 22, 'HAARLEM · FIKTIVE MISSION', { fontFamily: 'Georgia, serif', fontSize: '24px', fontStyle: 'bold', color: '#253a35', backgroundColor: '#f5f4e9', padding: { x: 12, y: 7 } }).setDepth(8);
+        this.drawLight();
+        if (wantsStart) this.begin();
+        if (view.hidden || document.hidden) pauseMission();
+      }
+
+      drawCity() {
+        const art = this.add.graphics().setDepth(0);
+        art.fillStyle(0xd0dcd2).fillRect(0, 0, 960, 576);
+        art.fillStyle(0xb6c8c0).fillRect(0, 285, 960, 100);
+        art.fillStyle(0xc3d2c8).fillRect(365, 0, 100, 576);
+        art.fillStyle(0xdce6da).fillRect(0, 0, 960, 34).fillRect(0, 544, 960, 32);
+        art.lineStyle(3, 0x557268, 0.6).lineBetween(0, 281, 960, 281).lineBetween(0, 389, 960, 389);
+        art.lineStyle(3, 0x8caaa0, 0.6);
+        for (let position = 0; position < 960; position += 70) art.lineBetween(position, 285, position + 40, 285);
+        art.lineStyle(3, 0xf4eee0, 0.8);
+        for (let position = 45; position < 960; position += 86) art.lineBetween(position, 335, position + 38, 335);
+        art.fillStyle(0xf5f2e7, 0.7);
+        for (let position = 0; position < 5; position++) art.fillRect(375 + position * 17, 290, 9, 25);
+        art.fillStyle(0x8d9f96).fillCircle(65, 165, 22).fillCircle(891, 174, 22).fillCircle(310, 495, 20);
+        art.lineStyle(3, 0x253a35).strokeCircle(65, 165, 22).strokeCircle(891, 174, 22).strokeCircle(310, 495, 20);
+        art.lineStyle(2, 0x526d61).lineBetween(50, 165, 80, 165).lineBetween(65, 150, 65, 180).lineBetween(876, 174, 906, 174).lineBetween(891, 159, 891, 189).lineBetween(296, 495, 324, 495).lineBetween(310, 481, 310, 509);
+        art.lineStyle(4, 0x253a35).strokeRect(8, 8, 944, 560);
+      }
+
+      drawBuildings() {
+        const colors = [0x9e7569, 0x879a88, 0x8b8880];
+        this.blocks.forEach((block, index) => {
+          const left = block.x - block.width / 2;
+          const top = block.y - block.height / 2;
+          this.buildings.fillStyle(0x263b35, 0.2).fillRect(left + 8, top + 8, block.width, block.height);
+          this.buildings.fillStyle(colors[index]).fillRect(left, top, block.width, block.height);
+          this.buildings.lineStyle(5, 0x253a35).strokeRect(left, top, block.width, block.height);
+          this.buildings.fillStyle(0x465b52).fillRect(left + 8, top + 8, block.width - 16, 29);
+          this.buildings.fillStyle(0xdce7d8).fillRect(left + 15, top + 16, block.width - 30, 13);
+          this.buildings.lineStyle(2, 0x253a35, 0.5);
+          for (let hatch = 20; hatch < block.width - 15; hatch += 18) this.buildings.lineBetween(left + hatch, top + 40, left + hatch + 10, top + 50);
+          this.buildings.lineStyle(2, 0x4e685b, 0.5);
+          for (let line = top + 50; line < top + block.height - 10; line += 19) this.buildings.lineBetween(left + 8, line, left + block.width - 8, line);
+          this.buildings.fillStyle(0xf2eee3).fillRect(left + 20, top + 61, 25, 30).fillRect(left + block.width - 45, top + 61, 25, 30);
+          this.buildings.lineStyle(3, 0x253a35).strokeRect(left + 20, top + 61, 25, 30).strokeRect(left + block.width - 45, top + 61, 25, 30);
+          this.buildings.lineStyle(2, 0x8c9f96).lineBetween(left + 32, top + 62, left + 32, top + 90).lineBetween(left + block.width - 33, top + 62, left + block.width - 33, top + 90);
+        });
+      }
+
+      rayToBlock(originX, originY, directionX, directionY, block, maxDistance) {
+        const minX = block.x - block.width / 2;
+        const maxX = block.x + block.width / 2;
+        const minY = block.y - block.height / 2;
+        const maxY = block.y + block.height / 2;
+        let near = 0;
+        let far = maxDistance;
+        for (const [origin, direction, min, max] of [[originX, directionX, minX, maxX], [originY, directionY, minY, maxY]]) {
+          if (Math.abs(direction) < 0.00001) {
+            if (origin < min || origin > max) return maxDistance;
+          } else {
+            let first = (min - origin) / direction;
+            let second = (max - origin) / direction;
+            if (first > second) [first, second] = [second, first];
+            near = Math.max(near, first);
+            far = Math.min(far, second);
+            if (near > far) return maxDistance;
+          }
+        }
+        return near;
+      }
+
+      lightDistance(originX, originY, angle, maxDistance) {
+        const directionX = Math.cos(angle);
+        const directionY = Math.sin(angle);
+        return this.blocks.reduce((distance, block) => Math.min(distance, this.rayToBlock(originX, originY, directionX, directionY, block, maxDistance)), maxDistance);
+      }
+
+      drawLight() {
+        const originX = 480 + 235 * Math.sin(this.elapsed / 4400);
+        const originY = 76;
+        const direction = Math.PI / 2 + 0.72 * Math.sin(this.elapsed / 2300);
+        const halfAngle = 0.3;
+        const range = 365;
+        const points = [{ x: originX, y: originY }];
+        for (let index = 0; index <= 36; index++) {
+          const angle = direction - halfAngle + 2 * halfAngle * index / 36;
+          const distance = this.lightDistance(originX, originY, angle, range);
+          points.push({ x: originX + Math.cos(angle) * distance, y: originY + Math.sin(angle) * distance });
+        }
+        this.beam.clear();
+        this.beam.fillStyle(0xf7df86, 0.48).fillPoints(points, true);
+        this.beam.lineStyle(2, 0xffe6a3, 0.8).strokePoints(points, true);
+        this.guard.clear();
+        this.guard.fillStyle(0x243b35).fillCircle(originX, originY, 20);
+        this.guard.lineStyle(4, 0xf2eee1).strokeCircle(originX, originY, 20);
+        this.guard.fillStyle(0xf5df9a).fillCircle(originX, originY, 7);
+        return { originX, originY, direction, halfAngle, range };
+      }
+
+      begin() {
+        wantsStart = false;
+        directions.clear();
+        this.elapsed = 0;
+        this.delivered = 0;
+        this.lastMessage = '';
+        this.feedbackUntil = 0;
+        this.phase = 'playing';
+        this.physics.resume();
+        this.player.setPosition(75, 500);
+        this.player.setVelocity(0, 0);
+        this.destinations.forEach((destination, index) => {
+          destination.done = false;
+          this.markers[index].setAlpha(1);
+        });
+        progress.textContent = 'Flugblätter: 0 / 3';
+        message.textContent = 'Unterwegs';
+        overlay.hidden = true;
+        setControls(true);
+        stage.focus({ preventScroll: true });
+      }
+
+      nearestDestination() {
+        return this.destinations.findIndex((destination) => !destination.done && Phaser.Math.Distance.Between(this.player.x, this.player.y, destination.x, destination.y) < 54);
+      }
+
+      deliver() {
+        if (this.phase !== 'playing') return;
+        const index = this.nearestDestination();
+        if (index === -1) {
+          message.textContent = 'Gehe näher an einen markierten Ort.';
+          this.lastMessage = message.textContent;
+          this.feedbackUntil = this.elapsed + 2000;
+          return;
+        }
+        this.destinations[index].done = true;
+        this.markers[index].setAlpha(0.3);
+        this.delivered++;
+        progress.textContent = `Flugblätter: ${this.delivered} / 3`;
+        if (this.delivered === this.destinations.length) {
+          this.finish(true);
+        } else {
+          message.textContent = `Flugblatt ${this.destinations[index].label} abgegeben.`;
+          this.lastMessage = message.textContent;
+          this.feedbackUntil = this.elapsed + 2000;
+        }
+      }
+
+      finish(success) {
+        this.phase = 'finished';
+        this.player.setVelocity(0, 0);
+        directions.clear();
+        setControls(false);
+        if (success) {
+          message.textContent = 'Alle Flugblätter abgegeben.';
+          setOverlay('Mission abgeschlossen', 'Die drei Flugblätter sind verteilt. Die Spielszene ist eine fiktive Annäherung an den Widerstand.', 'Noch einmal spielen');
+        } else {
+          message.textContent = 'Im Suchlicht entdeckt.';
+          setOverlay('Im Suchlicht', 'Hannie wurde im Spiel entdeckt. Du kannst die fiktive Mission erneut versuchen.', 'Erneut versuchen');
+        }
+        startButton.focus({ preventScroll: true });
+      }
+
+      update(time, delta) {
+        if (view.hidden || document.hidden) {
+          pauseMission();
+          return;
+        }
+        if (this.phase !== 'playing') return;
+        this.elapsed += Math.min(delta, 50);
+        const horizontal = Number(directions.has('right')) - Number(directions.has('left'));
+        const vertical = Number(directions.has('down')) - Number(directions.has('up'));
+        const vector = new Phaser.Math.Vector2(horizontal, vertical);
+        if (vector.lengthSq()) vector.normalize().scale(165);
+        this.player.setVelocity(vector.x, vector.y);
+        const light = this.drawLight();
+        const dx = this.player.x - light.originX;
+        const dy = this.player.y - light.originY;
+        const distance = Math.hypot(dx, dy);
+        const angle = Phaser.Math.Angle.Wrap(Math.atan2(dy, dx) - light.direction);
+        if (distance < light.range && Math.abs(angle) < light.halfAngle && distance < this.lightDistance(light.originX, light.originY, Math.atan2(dy, dx), light.range)) {
+          this.finish(false);
+          return;
+        }
+        if (this.elapsed < this.feedbackUntil) return;
+        const near = this.nearestDestination();
+        const nextMessage = near === -1 ? 'Unterwegs' : `Ort ${this.destinations[near].label}: Flugblatt abgeben`;
+        if (nextMessage !== this.lastMessage) {
+          message.textContent = nextMessage;
+          this.lastMessage = nextMessage;
+        }
+      }
+    }
+
+    game = new Phaser.Game({
+      type: Phaser.AUTO,
+      parent: canvas,
+      width: 960,
+      height: 576,
+      backgroundColor: '#d0dcd2',
+      scene: LeafletScene,
+      physics: { default: 'arcade', arcade: { debug: false } },
+      audio: { noAudio: true },
+      render: { antialias: true }
+    });
+  }
+
+  function loadEngine() {
+    if (game) {
+      if (scene) scene.begin();
+      return;
+    }
+    if (window.Phaser) {
+      createGame();
+      return;
+    }
+    if (engineLoading) return;
+    engineLoading = true;
+    startButton.disabled = true;
+    overlayText.textContent = 'Die Spielszene wird geladen.';
+    const script = document.createElement('script');
+    script.src = 'https://unpkg.com/phaser@3.90.0/dist/phaser.min.js';
+    script.onload = () => {
+      engineLoading = false;
+      startButton.disabled = false;
+      createGame();
+    };
+    script.onerror = () => {
+      script.remove();
+      showEngineError();
+    };
+    document.head.append(script);
+  }
+
+  function startMission() {
+    wantsStart = true;
+    loadEngine();
+  }
+
+  function releaseDirections() {
+    directions.clear();
+    if (scene && scene.player) scene.player.setVelocity(0, 0);
+  }
+
+  startButton.addEventListener('click', startMission);
+  deliverButton.addEventListener('click', () => { if (scene) scene.deliver(); });
+  document.getElementById('mission-restart').addEventListener('click', () => {
+    if (scene) scene.begin();
+    else startMission();
+  });
+  controls.forEach((control) => {
+    const direction = control.dataset.missionDirection;
+    control.addEventListener('pointerdown', (event) => {
+      event.preventDefault();
+      if (control.disabled) return;
+      control.setPointerCapture(event.pointerId);
+      directions.add(direction);
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((name) => control.addEventListener(name, () => directions.delete(direction)));
+    control.addEventListener('keydown', (event) => {
+      if (event.key === ' ' || event.key === 'Enter') {
+        event.preventDefault();
+        directions.add(direction);
+      }
+    });
+    control.addEventListener('keyup', (event) => {
+      if (event.key === ' ' || event.key === 'Enter') {
+        event.preventDefault();
+        directions.delete(direction);
+      }
+    });
+    control.addEventListener('blur', () => directions.delete(direction));
+  });
+
+  const keyDirections = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+  window.addEventListener('keydown', (event) => {
+    if (!keyDirections[event.key] || view.hidden || document.hidden || !scene || scene.phase !== 'playing') return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented) return;
+    if (event.target instanceof Element && (event.target.isContentEditable || event.target.closest('input, textarea, select, [contenteditable="true"]'))) return;
+    event.preventDefault();
+    directions.add(keyDirections[event.key]);
+  });
+  stage.addEventListener('keydown', (event) => {
+    if (!scene || scene.phase !== 'playing') return;
+    if ((event.key === ' ' || event.key === 'Enter') && event.target === stage) {
+      event.preventDefault();
+      if (!event.repeat) scene.deliver();
+    }
+  });
+  window.addEventListener('keyup', (event) => {
+    if (keyDirections[event.key]) directions.delete(keyDirections[event.key]);
+  });
+  window.addEventListener('blur', releaseDirections);
+  document.querySelectorAll('[data-view]').forEach((button) => {
+    button.addEventListener('click', () => {
+      if (!scene) return;
+      releaseDirections();
+      if (view.hidden) pauseMission();
+      else if (!document.hidden) resumeMission();
+    });
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!scene) return;
+    releaseDirections();
+    if (document.hidden) pauseMission();
+    else if (!view.hidden) resumeMission();
+  });
+}());
