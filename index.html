@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Briefmarken-Puzzle</title>
+    <title>Hannie Schaft | Erinnern und Nachdenken</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
@@ -44,14 +44,49 @@
       .reference-heading span { font-size: 12px; color: var(--muted); }
       .reference { display: block; width: min(100%, 220px); height: auto; margin: 24px auto 0; box-shadow: 0 8px 20px #26332e20; }
       .caption { max-width: 220px; margin: 14px auto 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+      .games-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 38px; padding-bottom: 14px; border-bottom: 1px solid #cdd7d3; }
+      .games-nav button { border: 0; border-radius: 4px; background: transparent; padding: 10px 15px; color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+      .games-nav button[aria-pressed="true"] { background: var(--ink); color: white; }
+      .games-nav button:focus-visible, .quiz button:focus-visible { outline: 3px solid #bd7d3f; outline-offset: 3px; }
+      [hidden] { display: none !important; }
+      .quiz-layout { display: grid; grid-template-columns: minmax(0, 660px) minmax(220px, 1fr); gap: 48px; align-items: start; }
+      .quiz { min-width: 0; }
+      .quiz-meta { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid #cdd7d3; color: var(--muted); font-size: 13px; font-weight: 700; }
+      .quiz h2 { font-family: "Fraunces", Georgia, serif; font-size: 30px; line-height: 1.2; margin: 25px 0 14px; }
+      .quiz-context, .quiz-question, .quiz-feedback p, .quiz-end p, .quiz-aside p { line-height: 1.65; }
+      .quiz-context, .quiz-aside p { color: #52635f; }
+      .quiz-question { font-weight: 700; margin: 24px 0 12px; }
+      .quiz-options { display: grid; gap: 10px; }
+      .quiz-option { text-align: left; width: 100%; padding: 15px 17px; border: 1px solid #c5cfcb; border-radius: 4px; background: #fff; color: var(--ink); font: inherit; line-height: 1.45; cursor: pointer; }
+      .quiz-option:hover { border-color: var(--red); }
+      .quiz-option[aria-pressed="true"] { border-color: var(--red); background: #f9eeec; box-shadow: inset 4px 0 var(--red); }
+      .quiz-feedback { margin-top: 20px; padding: 18px 20px; border-left: 4px solid #758f83; background: #e8efeb; }
+      .quiz-feedback h3, .quiz-end h3 { font-family: "Fraunces", Georgia, serif; font-size: 20px; margin: 0 0 8px; }
+      .quiz-feedback p { margin: 8px 0; }
+      .quiz-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+      .quiz-actions button { padding: 11px 16px; border: 1px solid var(--ink); border-radius: 4px; background: var(--ink); color: white; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+      .quiz-actions button.secondary { background: transparent; color: var(--ink); }
+      .quiz-actions button:disabled { opacity: .45; cursor: not-allowed; }
+      .quiz-aside { padding-top: 0; border-top: 3px solid var(--red); }
+      .quiz-aside h2 { font-family: "Fraunces", Georgia, serif; font-size: 23px; margin: 18px 0 8px; }
+      .quiz-aside p { font-size: 14px; }
+      .quiz-aside a { color: var(--red); overflow-wrap: anywhere; }
+      .quiz-end ol { padding-left: 22px; }
+      .quiz-end li { margin-bottom: 14px; line-height: 1.5; }
+      @media (max-width: 700px) { .quiz-layout { grid-template-columns: 1fr; gap: 40px; } .quiz h2 { font-size: 26px; } .games-nav { margin-bottom: 28px; } }
       @media (max-width: 700px) { .header-inner { padding: 18px 20px; } main { padding: 35px 20px 50px; } h1 { font-size: 36px; } .workspace { grid-template-columns: 1fr; gap: 22px; } aside { padding-top: 0; } .reference { margin-left: 0; width: 150px; } .caption { margin-left: 0; } }
     </style>
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.complete.min.js"></script>
   </head>
   <body>
-    <header><div class="header-inner"><div class="brand">Das Briefmarken-Puzzle</div><div class="edition">Ein Schulprojekt</div></div></header>
+    <header><div class="header-inner"><div class="brand">Hannie Schaft</div><div class="edition">Ein Schulprojekt</div></div></header>
     <main>
-      <div class="intro"><div class="eyebrow">Geschichte, Stück für Stück</div><h1>Ein Bild setzt sich zusammen.</h1><p>Johanna Jannetje Schaft auf einer Briefmarke der DDR.</p></div>
+      <nav class="games-nav" aria-label="Spiele auswählen">
+        <button type="button" data-view="puzzle-view" aria-pressed="true">Briefmarken-Puzzle</button>
+        <button type="button" data-view="quiz-view" aria-pressed="false">Entscheidungsquiz</button>
+      </nav>
+      <div id="puzzle-view">
+      <div class="intro"><div class="eyebrow">Geschichte, Stück für Stück</div><h1>Ein Bild setzt sich zusammen.</h1><p>Jannetje Johanna Schaft auf einer Briefmarke der DDR.</p></div>
       <div class="workspace">
         <section class="board-wrap" aria-label="Puzzle">
           <div class="toolbar">
@@ -62,7 +97,36 @@
           <div class="board" id="board" aria-label="Puzzleteile"></div>
           <p class="status" id="status" role="status" aria-live="polite"></p>
         </section>
-        <aside><div class="reference-heading"><h2>Die Vorlage</h2></div><img class="reference" src="images/briefmarke.jpg" alt="Briefmarke mit dem Porträt von Johanna Jannetje Schaft"><p class="caption">Johanna Jannetje Schaft<br>1920–1945</p></aside>
+        <aside><div class="reference-heading"><h2>Die Vorlage</h2></div><img class="reference" src="images/briefmarke.jpg" alt="Briefmarke mit dem Porträt von Jannetje Johanna Schaft"><p class="caption">Jannetje Johanna Schaft<br>1920–1945</p></aside>
+      </div>
+      </div>
+      <div id="quiz-view" hidden>
+        <div class="intro"><div class="eyebrow">Haltung und Verantwortung</div><h1>Entscheidungen im Widerstand.</h1><p>Hannie Schaft lebte während der deutschen Besetzung der Niederlande. Ihre Geschichte zeigt, wie schwer Entscheidungen unter Verfolgung und Gefahr sein können.</p></div>
+        <div class="quiz-layout">
+          <section class="quiz" aria-label="Entscheidungsquiz">
+            <div id="quiz-step">
+              <div class="quiz-meta"><span id="quiz-progress"></span><span id="quiz-year"></span></div>
+              <h2 id="quiz-title" tabindex="-1"></h2>
+              <p class="quiz-context" id="quiz-context"></p>
+              <p class="quiz-question" id="quiz-question"></p>
+              <div class="quiz-options" id="quiz-options" role="group" aria-labelledby="quiz-question"></div>
+              <div class="quiz-feedback" id="quiz-feedback" aria-live="polite" hidden>
+                <h3>Zum Nachdenken</h3>
+                <p id="quiz-reflection"></p>
+                <p id="quiz-history"></p>
+              </div>
+              <div class="quiz-actions"><button class="secondary" id="quiz-back" type="button">Zurück</button><button id="quiz-next" type="button" disabled>Weiter</button></div>
+            </div>
+            <div class="quiz-end" id="quiz-end" hidden tabindex="-1">
+              <div class="eyebrow">Zum Abschluss</div><h2>Entscheidungen haben Folgen.</h2>
+              <p>Die Situationen zeigen keine einfachen Lösungen. Unter Besatzung und Verfolgung waren Handlungsmöglichkeiten begrenzt, und Entscheidungen konnten auch andere Menschen in Gefahr bringen.</p>
+              <h3>Deine Überlegungen</h3><ol id="quiz-summary"></ol>
+              <p>Hannie Schaft wurde im März 1945 festgenommen und am 17. April 1945 bei Overveen erschossen. Ihre Geschichte wird bis heute in den Niederlanden erinnert.</p>
+              <div class="quiz-actions"><button id="quiz-restart" type="button">Quiz erneut spielen</button></div>
+            </div>
+          </section>
+          <aside class="quiz-aside"><h2>Geschichte &amp; Perspektive</h2><p>Die Fragen sind hypothetische Denkanstöße, keine Nachstellung belegter Gespräche. Es gibt keine Punkte und keine einfache Musterlösung.</p><p>Die historischen Angaben beruhen auf dem <a href="https://resources.huygens.knaw.nl/vrouwenlexicon/lemmata/data/Schaft" target="_blank" rel="noopener noreferrer">Biografieeintrag des Huygens-Instituts</a> (Niederländisch).</p><p>Weitere Informationen: <a href="https://hannieschaft.nl/biografie/" target="_blank" rel="noopener noreferrer">Nationale Hannie Schaft Stiftung</a> (Niederländisch).</p></aside>
+        </div>
       </div>
     </main>
     <script>
@@ -155,6 +219,147 @@
       difficulty.addEventListener('change', startGame);
       document.getElementById('restart').addEventListener('click', startGame);
       startGame();
+
+      const viewButtons = document.querySelectorAll('[data-view]');
+      viewButtons.forEach((button) => {
+        button.addEventListener('click', () => {
+          viewButtons.forEach((viewButton) => {
+            const active = viewButton === button;
+            viewButton.setAttribute('aria-pressed', String(active));
+            document.getElementById(viewButton.dataset.view).hidden = !active;
+          });
+        });
+      });
+
+      const situations = [
+        {
+          year: '1942',
+          title: 'Hilfe unter Gefahr',
+          context: 'In den besetzten Niederlanden werden jüdische Menschen verfolgt. Ausweispapiere können für Menschen im Untergrund wichtig sein. Wer hilft, riskiert selbst entdeckt zu werden.',
+          question: 'Was würdest du in einer solchen Lage am stärksten berücksichtigen?',
+          choices: [
+            { text: 'Den verfolgten Menschen unmittelbar helfen.', reflection: 'Direkte Hilfe kann Leben schützen, bringt aber auch Helfende und ihre Angehörigen in Gefahr.' },
+            { text: 'Zuerst nach einer möglichst sicheren Form der Hilfe suchen.', reflection: 'Vorsicht kann Risiken verringern; gleichzeitig kann wertvolle Zeit verloren gehen.' },
+            { text: 'Abstand halten, um mich und meine Familie zu schützen.', reflection: 'Die Sorge um die eigene Familie ist verständlich. Für verfolgte Menschen kann ausbleibende Hilfe schwerwiegende Folgen haben.' }
+          ],
+          history: 'Historischer Hintergrund: Hannie Schaft beschaffte ab 1942 Ausweise für Widerstandsmitglieder und jüdische Menschen im Untergrund.'
+        },
+        {
+          year: 'Frühjahr 1943',
+          title: 'Studium oder Gewissen?',
+          context: 'Studierende sollen eine Loyalitätserklärung gegenüber den deutschen Besatzern unterschreiben. Ohne Unterschrift können sie ihr Studium nicht fortsetzen.',
+          question: 'Wie würdest du mit diesem Konflikt umgehen?',
+          choices: [
+            { text: 'Unterschreiben, um weiterstudieren zu können.', reflection: 'Das Studium könnte weitergehen, doch die Unterschrift bedeutet eine Erklärung gegenüber der Besatzungsmacht.' },
+            { text: 'Nicht unterschreiben, auch wenn ich mein Studium aufgeben muss.', reflection: 'Die Verweigerung setzt ein Zeichen, kann aber die eigene Ausbildung und Zukunft gefährden.' },
+            { text: 'Mich mit anderen beraten, bevor ich entscheide.', reflection: 'Ein Gespräch kann helfen, Folgen besser zu verstehen. Die schwierige Entscheidung bleibt bestehen.' }
+          ],
+          history: 'Historischer Hintergrund: Schaft verweigerte die Unterschrift. Damit endete ihr Jurastudium in Amsterdam, und sie kehrte nach Haarlem zurück.'
+        },
+        {
+          year: 'Frühjahr 1943',
+          title: 'Ein Versteck zu Hause',
+          context: 'Zwei jüdische Mitstudentinnen brauchen ein Versteck. Ein Zuhause könnte Schutz bieten, doch eine Entdeckung würde auch die Menschen dort gefährden.',
+          question: 'Welcher Gedanke wäre für dich bei der Entscheidung besonders wichtig?',
+          choices: [
+            { text: 'Die bedrohten Mitstudentinnen brauchen sofort Schutz.', reflection: 'Ein Versteck kann Leben retten, erhöht aber die Gefahr für alle, die davon wissen oder dort wohnen.' },
+            { text: 'Alle im Haushalt müssen die Risiken gemeinsam besprechen.', reflection: 'Die Entscheidung betrifft mehrere Menschen. Eine gemeinsame Absprache macht die Gefahr nicht kleiner, aber sie berücksichtigt ihre Perspektiven.' },
+            { text: 'Ein anderes Versteck suchen, um die Familie zu schützen.', reflection: 'Ein anderer Ort könnte die eigene Familie schützen. Ob ein sicheres Versteck gefunden wird, bleibt ungewiss.' }
+          ],
+          history: 'Historischer Hintergrund: Im Frühjahr 1943 half Schaft zwei jüdischen Mitstudentinnen, bei ihren Eltern unterzutauchen.'
+        },
+        {
+          year: 'Ab 1943',
+          title: 'Widerstand und Risiko',
+          context: 'Im Widerstand gibt es unterschiedliche Aufgaben. Kurierdienste können Nachrichten und Material weitergeben, doch bei Kontrollen drohen Festnahme und Gefahr für andere.',
+          question: 'Welche Frage würdest du dir vor einer solchen Aufgabe stellen?',
+          choices: [
+            { text: 'Wem kann mein Einsatz helfen?', reflection: 'Hilfe für andere kann ein wichtiger Beweggrund sein. Die Folgen für Beteiligte lassen sich dennoch nicht vollständig vorhersehen.' },
+            { text: 'Welche Gefahr entsteht für mich und andere?', reflection: 'Risiken für sich und andere abzuwägen ist wichtig. Auch vorsichtiges Handeln konnte unter der Besatzung gefährlich sein.' },
+            { text: 'Gibt es eine andere Aufgabe, die ich übernehmen könnte?', reflection: 'Widerstand hatte viele Formen. Welche Hilfe möglich war, hing von der Situation und den Menschen vor Ort ab.' }
+          ],
+          history: 'Historischer Hintergrund: Schaft schloss sich 1943 dem Widerstand in Haarlem an und übernahm unter anderem gefährliche Kurierdienste. Sie beteiligte sich später auch an bewaffneten Aktionen.'
+        }
+      ];
+      const quizStep = document.getElementById('quiz-step');
+      const quizEnd = document.getElementById('quiz-end');
+      const quizTitle = document.getElementById('quiz-title');
+      const quizOptions = document.getElementById('quiz-options');
+      const quizFeedback = document.getElementById('quiz-feedback');
+      const quizNext = document.getElementById('quiz-next');
+      const answers = Array(situations.length).fill(null);
+      let questionIndex = 0;
+
+      function renderQuestion() {
+        const situation = situations[questionIndex];
+        const answer = answers[questionIndex];
+        quizStep.hidden = false;
+        quizEnd.hidden = true;
+        document.getElementById('quiz-progress').textContent = `Situation ${questionIndex + 1} von ${situations.length}`;
+        document.getElementById('quiz-year').textContent = situation.year;
+        quizTitle.textContent = situation.title;
+        document.getElementById('quiz-context').textContent = situation.context;
+        document.getElementById('quiz-question').textContent = situation.question;
+        quizOptions.replaceChildren();
+        situation.choices.forEach((choice, index) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'quiz-option';
+          button.textContent = choice.text;
+          button.setAttribute('aria-pressed', String(index === answer));
+          button.addEventListener('click', () => {
+            answers[questionIndex] = index;
+            quizOptions.querySelectorAll('button').forEach((option, optionIndex) => option.setAttribute('aria-pressed', String(optionIndex === index)));
+            document.getElementById('quiz-reflection').textContent = choice.reflection;
+            document.getElementById('quiz-history').textContent = situation.history;
+            quizFeedback.hidden = false;
+            quizNext.disabled = false;
+          });
+          quizOptions.append(button);
+        });
+        quizFeedback.hidden = answer === null;
+        if (answer !== null) {
+          document.getElementById('quiz-reflection').textContent = situation.choices[answer].reflection;
+          document.getElementById('quiz-history').textContent = situation.history;
+        }
+        document.getElementById('quiz-back').hidden = questionIndex === 0;
+        quizNext.disabled = answer === null;
+        quizNext.textContent = questionIndex === situations.length - 1 ? 'Zum Abschluss' : 'Weiter';
+      }
+
+      document.getElementById('quiz-back').addEventListener('click', () => {
+        questionIndex--;
+        renderQuestion();
+        quizTitle.focus();
+      });
+      quizNext.addEventListener('click', () => {
+        if (answers[questionIndex] === null) return;
+        if (questionIndex < situations.length - 1) {
+          questionIndex++;
+          renderQuestion();
+          quizTitle.focus();
+        } else {
+          const summary = document.getElementById('quiz-summary');
+          summary.replaceChildren();
+          situations.forEach((situation, index) => {
+            const item = document.createElement('li');
+            const title = document.createElement('strong');
+            title.textContent = `${situation.title}: `;
+            item.append(title, document.createTextNode(situation.choices[answers[index]].text));
+            summary.append(item);
+          });
+          quizStep.hidden = true;
+          quizEnd.hidden = false;
+          quizEnd.focus();
+        }
+      });
+      document.getElementById('quiz-restart').addEventListener('click', () => {
+        answers.fill(null);
+        questionIndex = 0;
+        renderQuestion();
+        quizTitle.focus();
+      });
+      renderQuestion();
     </script>
   </body>
 </html>
