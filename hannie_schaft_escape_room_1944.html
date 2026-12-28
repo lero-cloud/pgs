@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hannie Schaft – Die Schatten von Haarlem (1944)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&family=Special+Elite&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #0e131b;
+      --bg-panel: #161d29;
+      --sepia: #c8b28d;
+      --sepia-dim: #8c7a5b;
+      --accent-red: #9e2a2b;
+      --accent-red-glow: #c93b3d;
+      --paper: #e6dac3;
+      --ink: #241c15;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-deep);
+      color: var(--paper);
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(158, 42, 43, 0.08), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(200, 178, 141, 0.06), transparent 40%);
+      overflow-x: hidden;
+    }
+
+    .font-serif-display { font-family: 'Cinzel', serif; }
+    .font-typewriter { font-family: 'Special Elite', monospace; }
+    .font-journal { font-family: 'Crimson Pro', serif; }
+    #intro-screen { overflow-y: auto; align-items: flex-start; }
+    #intro-screen > div { margin-block: auto; flex-shrink: 0; }
+
+    /* Subtile Filmkörnung / Vignette */
+    .vignette::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle, transparent 58%, rgba(5, 8, 12, 0.72) 100%);
+      z-index: 40;
+    }
+
+    /* SVG Hotspot Effekte */
+    .hotspot {
+      cursor: pointer;
+      transition: filter 0.25s ease, transform 0.2s ease, opacity 0.25s ease;
+    }
+    .hotspot:hover {
+      filter: drop-shadow(0 0 8px rgba(201, 59, 61, 0.85)) brightness(1.18);
+    }
+    .hotspot-disabled {
+      pointer-events: none;
+      opacity: 0.4;
+    }
+
+    /* Inventar Slot */
+    .inv-slot {
+      transition: all 0.2s ease;
+    }
+    .inv-slot.selected {
+      border-color: var(--accent-red-glow);
+      box-shadow: 0 0 12px rgba(201, 59, 61, 0.55);
+      background: rgba(158, 42, 43, 0.22);
+      transform: translateY(-2px);
+    }
+
+    /* Modal Animation */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.28s ease-out forwards;
+    }
+
+    /* Morse Blink */
+    .morse-lamp {
+      transition: background-color 0.08s, box-shadow 0.08s;
+    }
+    .morse-lamp.on {
+      background-color: #ffcf70;
+      box-shadow: 0 0 22px #ffcf70, 0 0 40px rgba(255, 180, 60, 0.7);
+    }
+
+    /* Papier Textur */
+    .paper-card {
+      background: linear-gradient(145deg, #ede2cc 0%, #d8c7a8 100%);
+      color: var(--ink);
+      box-shadow: inset 0 0 30px rgba(90, 65, 35, 0.25), 0 10px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #101620; }
+    ::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #9e2a2b; }
+
+    input[type="range"].radio-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #2b2119;
+      height: 10px;
+      border-radius: 999px;
+      border: 1px solid #8c7a5b;
+    }
+    input[type="range"].radio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 28px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #c93b3d, #7a1c1d);
+      border: 1px solid #e6dac3;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="vignette min-h-screen flex flex-col">
+
+  <!-- ===================== INTRO SCREEN ===================== -->
+  <div id="intro-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0b0f16]/95 backdrop-blur-sm">
+    <div class="max-w-2xl w-full rounded-2xl border border-[#8c7a5b]/50 bg-[#141b26] p-6 sm:p-10 shadow-2xl text-center animate-fade-up">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#9e2a2b]/20 border border-[#9e2a2b]/60 text-[#e6dac3] text-xs tracking-widest uppercase mb-4">
+        <span class="w-2 h-2 rounded-full bg-[#c93b3d]"></span> Haarlem, Herbst 1944
+      </div>
+      <h1 class="font-serif-display text-3xl sm:text-5xl text-[#e6dac3] tracking-wide mb-2">
+        Hannie Schaft
+      </h1>
+      <p class="font-journal italic text-lg sm:text-xl text-[#c8b28d] mb-6">
+        „Het meisje met het rode haar“ – Escape Room
+      </p>
+
+      <div class="w-24 h-[2px] bg-gradient-to-r from-transparent via-[#9e2a2b] to-transparent mx-auto mb-6"></div>
+
+      <p class="text-sm sm:text-base text-[#d5cab6] leading-relaxed mb-6 font-journal">
+        Die Niederlande sind besetzt. In einer kalten Oktobernacht 1944 musst du aus dem Versteck in Haarlem
+        wichtige Unterlagen für den Widerstand sichern, einen gefälschten <em>Persoonsbewijs</em> fertigstellen
+        und den Kontrollpunkt in Richtung des sicheren Treffpunkts passieren.
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-[#c8b28d] mb-8">
+        <div class="rounded-xl bg-[#0e131b] border border-[#8c7a5b]/30 p-3">
+          <div class="font-semibold text-[#e6dac3] mb-1">11 Rätsel</div>
+          Logische Kombinations- &amp; Code-Rätsel in 3 Räumen
+        </div>
+        <div class="rounded-xl bg-[#0e131b] border border-[#8c7a5b]/30 p-3">
+          <div class="font-semibold text-[#e6dac3] mb-1">Kombinieren</div>
+          Wähle 2 Items im Inventar und verbinde sie
+        </div>
+        <div class="rounded-xl bg-[#0e131b] border border-[#8c7a5b]/30 p-3">
+          <div class="font-semibold text-[#e6dac3] mb-1">Geschichte</div>
+          Schalte Tagebucheinträge zum Widerstand frei
+        </div>
+      </div>
+
+      <button id="start-btn" class="px-8 py-3.5 rounded-xl bg-gradient-to-b from-[#b23234] to-[#821f20] hover:from-[#c93b3d] hover:to-[#962526] text-[#f5ede0] font-serif-display tracking-wider text-base sm:text-lg shadow-lg border border-[#e6dac3]/30 transition transform hover:scale-[1.02] active:scale-[0.98]">
+        Spiel starten
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================== OUTRO SCREEN ===================== -->
+  <div id="outro-screen" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0b0f16]/95 backdrop-blur-sm overflow-y-auto">
+    <div class="max-w-2xl w-full rounded-2xl border border-[#8c7a5b]/60 bg-[#141b26] p-6 sm:p-10 shadow-2xl text-center animate-fade-up my-auto">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-900/40 border border-emerald-500/50 text-emerald-200 text-xs tracking-widest uppercase mb-4">
+        Entkommen – Kontrollpunkt passiert
+      </div>
+      <h2 class="font-serif-display text-3xl sm:text-4xl text-[#e6dac3] mb-2">
+        In der Freiheit der Nacht
+      </h2>
+      <p class="font-journal italic text-[#c8b28d] text-lg mb-5">
+        Spielzeit: <span id="outro-time" class="text-[#e6dac3] font-semibold not-italic">00:00</span> ·
+        Gelöste Rätsel: <span id="outro-solved" class="text-[#e6dac3] font-semibold not-italic">11 / 11</span>
+      </p>
+
+      <div class="paper-card rounded-xl p-5 text-left font-journal text-base sm:text-lg leading-relaxed mb-6">
+        <p class="mb-3">
+          <strong>In Erinnerung an Hannie Schaft (1920–1945):</strong>
+          Die Jurastudentin Jannetje Johanna Schaft aus Haarlem schloss sich im Zweiten Weltkrieg
+          dem niederländischen Widerstand (<em>Raad van Verzet</em>) an. Gemeinsam mit den Schwestern
+          <strong>Truus und Freddie Oversteegen</strong> verhalf sie Verfolgten zur Flucht, verteilte
+          illegale Flugblätter und leistete unter dem Decknamen <em>„Johanna“</em> aktiven Widerstand.
+        </p>
+        <p>
+          Im März 1945 wurde sie an einer Straßenkontrolle entdeckt und nur wenige Wochen vor der
+          Befreiung der Niederlande hingerichtet. Ihr Mut machte sie zu einem bleibenden Symbol für
+          Menschlichkeit und Standhaftigkeit gegen Unterdrückung.
+        </p>
+      </div>
+
+      <button id="restart-btn" class="px-7 py-3 rounded-xl bg-gradient-to-b from-[#b23234] to-[#821f20] hover:from-[#c93b3d] hover:to-[#962526] text-[#f5ede0] font-serif-display tracking-wider shadow-lg border border-[#e6dac3]/30 transition">
+        Nochmal spielen
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================== HEADER / HUD ===================== -->
+  <header class="w-full border-b border-[#8c7a5b]/30 bg-[#101620]/90 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Titel -->
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-[#9e2a2b] flex items-center justify-center border border-[#e6dac3]/30 shadow">
+          <svg class="w-5 h-5 text-[#f5ede0]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 2L4 5v6c0 5.5 3.4 10.6 8 12 4.6-1.4 8-6.5 8-12V5l-8-3z"/>
+            <path d="M12 8v4l3 2"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-serif-display text-sm sm:text-base text-[#e6dac3] leading-tight">Hannie Schaft</h1>
+          <p class="text-[11px] text-[#c8b28d]" id="room-subtitle">Raum 1: Versteck in Haarlem</p>
+        </div>
+      </div>
+
+      <!-- Fortschritt -->
+      <div class="flex items-center gap-3">
+        <div class="hidden sm:flex flex-col items-end">
+          <span class="text-xs text-[#e6dac3] font-medium" id="progress-text">Rätsel 0 / 11 gelöst</span>
+          <div class="w-32 h-1.5 rounded-full bg-[#242e3f] overflow-hidden mt-1">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-[#9e2a2b] to-[#c93b3d] transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+        <span class="sm:hidden text-xs px-2 py-1 rounded bg-[#242e3f] text-[#e6dac3]" id="progress-text-mobile">0/11</span>
+
+        <!-- Aktions-Buttons -->
+        <button id="hint-btn" title="Tipp anzeigen" class="px-3 py-1.5 rounded-lg bg-[#242e3f] hover:bg-[#313e54] border border-[#8c7a5b]/40 text-[#e6dac3] text-xs font-medium flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4 text-[#e0b86b]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.7.5 1 1.3 1 2.3h6c0-1 .3-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>
+          <span>Tipp</span>
+        </button>
+
+        <button id="journal-btn" title="Tagebuch öffnen" class="px-3 py-1.5 rounded-lg bg-[#242e3f] hover:bg-[#313e54] border border-[#8c7a5b]/40 text-[#e6dac3] text-xs font-medium flex items-center gap-1.5 transition relative">
+          <svg class="w-4 h-4 text-[#c8b28d]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span class="hidden md:inline">Tagebuch</span>
+          <span id="journal-badge" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#c93b3d]"></span>
+        </button>
+
+        <button id="sound-btn" title="Sound an/aus" class="p-1.5 rounded-lg bg-[#242e3f] hover:bg-[#313e54] border border-[#8c7a5b]/40 text-[#e6dac3] transition">
+          <svg id="sound-icon-on" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg id="sound-icon-off" class="w-4 h-4 hidden text-[#9e2a2b]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== MAIN WORKSPACE ===================== -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-4 flex flex-col gap-4">
+
+    <!-- Raum-Navigation Tabs -->
+    <div class="flex flex-wrap items-center gap-2">
+      <button data-room="room1" class="room-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-medium border transition bg-[#9e2a2b]/30 border-[#c93b3d] text-[#f5ede0]">
+        1. Versteck in Haarlem
+      </button>
+      <button data-room="room2" class="room-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-medium border transition bg-[#161d29] border-[#8c7a5b]/30 text-[#c8b28d] hover:text-[#e6dac3]">
+        2. Geheimdruckerei (Keller)
+      </button>
+      <button data-room="room3" class="room-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-medium border transition bg-[#161d29] border-[#8c7a5b]/30 text-[#c8b28d] hover:text-[#e6dac3]">
+        3. Straße &amp; Kontrollpunkt
+      </button>
+
+      <!-- Statusmeldung -->
+      <div id="status-toast" class="ml-auto text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-[#161d29] border border-[#8c7a5b]/40 text-[#e6dac3] transition-opacity duration-300">
+        Untersuche den Raum, um Hinweise und Gegenstände zu finden.
+      </div>
+    </div>
+
+    <!-- Spielfeld / SVG-Szene -->
+    <div class="relative w-full aspect-[16/9] min-h-[300px] rounded-2xl overflow-hidden border border-[#8c7a5b]/50 bg-[#0b0f16] shadow-2xl">
+
+      <!-- ============ RAUM 1: VERSTECK IN HAARLEM ============ -->
+      <svg id="scene-room1" viewBox="0 0 1200 675" class="w-full h-full block">
+        <defs>
+          <linearGradient id="wall1" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1e2533"/>
+            <stop offset="100%" stop-color="#141923"/>
+          </linearGradient>
+          <linearGradient id="floor1" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2c221b"/>
+            <stop offset="100%" stop-color="#18120e"/>
+          </linearGradient>
+          <radialGradient id="lampGlow" cx="50%" cy="30%" r="55%">
+            <stop offset="0%" stop-color="rgba(235, 195, 120, 0.28)"/>
+            <stop offset="100%" stop-color="rgba(235, 195, 120, 0)"/>
+          </radialGradient>
+        </defs>
+        <!-- Wand & Boden -->
+        <rect width="1200" height="470" fill="url(#wall1)"/>
+        <rect y="470" width="1200" height="205" fill="url(#floor1)"/>
+        <line x1="0" y1="470" x2="1200" y2="470" stroke="#0d1118" stroke-width="4"/>
+        <!-- Lichtkegel -->
+        <ellipse cx="600" cy="300" rx="520" ry="300" fill="url(#lampGlow)" pointer-events="none"/>
+
+        <!-- Dachfenster (Nacht) -->
+        <g transform="translate(860, 65)">
+          <rect width="190" height="170" rx="6" fill="#0d1726" stroke="#3c3128" stroke-width="10"/>
+          <line x1="95" y1="0" x2="95" y2="170" stroke="#3c3128" stroke-width="6"/>
+          <line x1="0" y1="85" x2="190" y2="85" stroke="#3c3128" stroke-width="6"/>
+          <circle cx="145" cy="40" r="14" fill="#d8cca8" opacity="0.8"/>
+          <path d="M10 155 Q50 120 90 155 L180 155 L180 165 L10 165 Z" fill="#182233"/>
+        </g>
+
+        <!-- Bücherregal -->
+        <g id="hs-bookshelf" class="hotspot" onclick="inspectObject('bookshelf')">
+          <rect x="65" y="130" width="195" height="340" rx="4" fill="#2d2017" stroke="#473426" stroke-width="4"/>
+          <line x1="75" y1="220" x2="250" y2="220" stroke="#473426" stroke-width="6"/>
+          <line x1="75" y1="310" x2="250" y2="310" stroke="#473426" stroke-width="6"/>
+          <line x1="75" y1="400" x2="250" y2="400" stroke="#473426" stroke-width="6"/>
+          <!-- Bücher -->
+          <rect x="85" y="160" width="22" height="58" fill="#5e2424"/>
+          <rect x="110" y="150" width="18" height="68" fill="#3a4d5c"/>
+          <rect x="132" y="165" width="25" height="53" fill="#6b5b3d"/>
+          <rect x="165" y="155" width="20" height="63" fill="#2f3f38"/>
+          <!-- Rot hervorgehobenes Tagebuch -->
+          <rect x="198" y="158" width="24" height="60" fill="#9e2a2b" stroke="#c8b28d" stroke-width="1"/>
+          <rect x="90" y="245" width="26" height="63" fill="#4f4336"/>
+          <rect x="122" y="255" width="20" height="53" fill="#2b3d4f"/>
+          <rect x="150" y="240" width="28" height="68" fill="#6e3c2b"/>
+          <rect x="88" y="335" width="22" height="63" fill="#42362a"/>
+          <rect x="116" y="340" width="24" height="58" fill="#5c4c3a"/>
+          <text x="162" y="450" text-anchor="middle" fill="#c8b28d" font-size="13" opacity="0.8">Bücherregal</text>
+        </g>
+
+        <!-- Spiegel & Tarnung -->
+        <g id="hs-mirror" class="hotspot" onclick="inspectObject('mirror')">
+          <rect x="330" y="110" width="130" height="190" rx="65" fill="#2a3545" stroke="#8c7a5b" stroke-width="8"/>
+          <path d="M350 155 L410 120" stroke="#ffffff" stroke-opacity="0.18" stroke-width="10"/>
+          <path d="M345 200 L435 145" stroke="#ffffff" stroke-opacity="0.12" stroke-width="6"/>
+          <!-- Kleiner Tisch unter Spiegel -->
+          <rect x="315" y="315" width="160" height="14" rx="3" fill="#3a2a1e"/>
+          <rect x="330" y="329" width="12" height="140" fill="#2a1e15"/>
+          <rect x="448" y="329" width="12" height="140" fill="#2a1e15"/>
+          <!-- Perücke / Haar-Symbol -->
+          <ellipse id="wig-visual" cx="395" cy="303" rx="28" ry="13" fill="#9e2a2b" stroke="#611718" stroke-width="2"/>
+          <text x="395" y="365" text-anchor="middle" fill="#c8b28d" font-size="13" opacity="0.8">Spiegel &amp; Perücke</text>
+        </g>
+
+        <!-- Schreibtisch mit Kerze & Papier -->
+        <g id="hs-desk" class="hotspot" onclick="inspectObject('desk')">
+          <rect x="520" y="330" width="320" height="22" rx="3" fill="#3c2b1e" stroke="#5a422f" stroke-width="2"/>
+          <rect x="540" y="352" width="18" height="145" fill="#2b1e15"/>
+          <rect x="802" y="352" width="18" height="145" fill="#2b1e15"/>
+          <!-- Schublade -->
+          <rect x="580" y="352" width="200" height="44" fill="#312217" stroke="#5a422f" stroke-width="2"/>
+          <circle cx="680" cy="374" r="5" fill="#c8b28d"/>
+          <!-- Blatt Papier -->
+          <polygon points="595,330 675,330 690,342 585,342" fill="#e6dac3"/>
+          <!-- Kerze -->
+          <rect x="755" y="292" width="16" height="38" fill="#dfd5c0"/>
+          <ellipse cx="763" cy="285" rx="5" ry="9" fill="#f7b731"/>
+          <text x="680" y="425" text-anchor="middle" fill="#c8b28d" font-size="13" opacity="0.8">Schreibtisch</text>
+        </g>
+
+        <!-- Verschlossener Koffer -->
+        <g id="hs-suitcase" class="hotspot" onclick="inspectObject('suitcase')">
+          <rect x="910" y="410" width="185" height="115" rx="10" fill="#4f3320" stroke="#2c1c12" stroke-width="4"/>
+          <rect x="945" y="410" width="14" height="115" fill="#2c1c12" opacity="0.6"/>
+          <rect x="1045" y="410" width="14" height="115" fill="#2c1c12" opacity="0.6"/>
+          <path d="M975 410 v-18 a10 10 0 0 1 10 -10 h35 a10 10 0 0 1 10 10 v18" fill="none" stroke="#c8b28d" stroke-width="6"/>
+          <rect x="990" y="448" width="26" height="22" rx="3" fill="#c8b28d"/>
+          <text x="1002" y="550" text-anchor="middle" fill="#c8b28d" font-size="13" opacity="0.8">Verschlossener Koffer</text>
+        </g>
+
+        <!-- Teppich (darunter Fotohälfte) -->
+        <g id="hs-rug" class="hotspot" onclick="inspectObject('rug')">
+          <polygon points="290,520 790,520 860,625 220,625" fill="#5b2223" stroke="#8c7a5b" stroke-width="4"/>
+          <polygon points="325,535 755,535 810,610 270,610" fill="none" stroke="#c8b28d" stroke-width="2" stroke-dasharray="10,6"/>
+          <text x="540" y="580" text-anchor="middle" fill="#e6dac3" font-size="14" opacity="0.75">Teppich</text>
+        </g>
+
+        <!-- Wandnotiz / Caesar Hinweis -->
+        <g id="hs-note-wall" class="hotspot" onclick="inspectObject('wallnote')">
+          <rect x="530" y="135" width="95" height="120" rx="2" fill="#d8c7a8" stroke="#614e36" stroke-width="2" transform="rotate(-3 577 195)"/>
+          <line x1="545" y1="160" x2="610" y2="157" stroke="#3a2f22" stroke-width="2"/>
+          <line x1="545" y1="178" x2="605" y2="175" stroke="#3a2f22" stroke-width="2"/>
+          <line x1="545" y1="196" x2="612" y2="193" stroke="#9e2a2b" stroke-width="3"/>
+          <line x1="545" y1="215" x2="598" y2="213" stroke="#3a2f22" stroke-width="2"/>
+          <circle cx="577" cy="143" r="4" fill="#9e2a2b"/>
+          <text x="577" y="278" text-anchor="middle" fill="#c8b28d" font-size="12" opacity="0.8">Wandnotiz</text>
+        </g>
+      </svg>
+
+      <!-- ============ RAUM 2: GEHEIMDRUCKEREI (KELLER) ============ -->
+      <svg id="scene-room2" viewBox="0 0 1200 675" class="w-full h-full hidden">
+        <defs>
+          <linearGradient id="wall2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#171b22"/>
+            <stop offset="100%" stop-color="#0f1218"/>
+          </linearGradient>
+          <radialGradient id="torchLight" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="rgba(255, 220, 150, 0.25)"/>
+            <stop offset="100%" stop-color="rgba(255, 220, 150, 0)"/>
+          </radialGradient>
+        </defs>
+        <rect width="1200" height="480" fill="url(#wall2)"/>
+        <rect y="480" width="1200" height="195" fill="#121417"/>
+        <!-- Ziegel-Andeutung -->
+        <g stroke="#222833" stroke-width="2" opacity="0.5">
+          <line x1="0" y1="100" x2="1200" y2="100"/><line x1="0" y1="180" x2="1200" y2="180"/>
+          <line x1="0" y1="260" x2="1200" y2="260"/><line x1="0" y1="340" x2="1200" y2="340"/>
+        </g>
+
+        <!-- Lichtkegel wenn Taschenlampe an -->
+        <ellipse id="cellar-light-glow" cx="600" cy="340" rx="560" ry="330" fill="url(#torchLight)" pointer-events="none" opacity="0"/>
+
+        <!-- 1940er Radio (oberste Ebene, großzügige Klickfläche) -->
+        <g id="hs-radio" class="hotspot" pointer-events="all" onclick="inspectObject('radio')">
+          <rect x="85" y="275" width="250" height="315" fill="transparent"/>
+          <rect x="115" y="295" width="190" height="135" rx="18" fill="#4a2e1b" stroke="#8c7a5b" stroke-width="4"/>
+          <rect x="135" y="315" width="150" height="52" rx="6" fill="#231c15" stroke="#c8b28d" stroke-width="2"/>
+          <line x1="150" y1="340" x2="270" y2="340" stroke="#e0b86b" stroke-width="2"/>
+          <circle cx="165" cy="395" r="14" fill="#1d150f" stroke="#c8b28d" stroke-width="2"/>
+          <circle cx="255" cy="395" r="14" fill="#1d150f" stroke="#c8b28d" stroke-width="2"/>
+          <!-- Lautsprecher-Gitter -->
+          <rect x="200" y="380" width="22" height="34" fill="#2b1b10"/>
+          <rect x="100" y="430" width="220" height="18" fill="#2e2118"/>
+          <rect x="120" y="448" width="16" height="100" fill="#1f1610"/>
+          <rect x="285" y="448" width="16" height="100" fill="#1f1610"/>
+          <text x="210" y="575" text-anchor="middle" fill="#e6dac3" font-size="14" font-weight="600">1940er Radio</text>
+        </g>
+
+        <!-- Druckpresse & Drucksatz -->
+        <g id="hs-press" class="hotspot" pointer-events="all" onclick="inspectObject('press')">
+          <rect x="430" y="180" width="340" height="330" fill="transparent"/>
+          <rect x="445" y="260" width="310" height="190" rx="6" fill="#2a2d33" stroke="#5c6370" stroke-width="5"/>
+          <rect x="470" y="285" width="260" height="80" fill="#1c1f24" stroke="#8c7a5b" stroke-width="2"/>
+          <text x="600" y="335" text-anchor="middle" fill="#c8b28d" font-family="Special Elite" font-size="26" letter-spacing="6">_ _ _ _ _ _</text>
+          <rect x="500" y="385" width="200" height="45" fill="#d8c7a8"/>
+          <rect x="575" y="210" width="50" height="50" fill="#3a3f4a" stroke="#5c6370" stroke-width="3"/>
+          <line x1="600" y1="185" x2="600" y2="210" stroke="#c8b28d" stroke-width="10"/>
+          <text x="600" y="490" text-anchor="middle" fill="#c8b28d" font-size="13">Geheime Druckpresse</text>
+        </g>
+
+        <!-- Aktenschrank (Morse PIN) -->
+        <g id="hs-cabinet" class="hotspot" pointer-events="all" onclick="inspectObject('cabinet')">
+          <rect x="850" y="175" width="240" height="375" fill="transparent"/>
+          <rect x="865" y="185" width="210" height="315" rx="6" fill="#2e3640" stroke="#5a6573" stroke-width="4"/>
+          <rect x="885" y="205" width="170" height="80" fill="#242b33" stroke="#46505c" stroke-width="2"/>
+          <rect x="885" y="300" width="170" height="80" fill="#242b33" stroke="#46505c" stroke-width="2"/>
+          <rect x="885" y="395" width="170" height="80" fill="#242b33" stroke="#46505c" stroke-width="2"/>
+          <rect x="945" y="236" width="50" height="16" rx="2" fill="#c8b28d"/>
+          <rect x="945" y="331" width="50" height="16" rx="2" fill="#c8b28d"/>
+          <rect x="945" y="426" width="50" height="16" rx="2" fill="#c8b28d"/>
+          <text x="970" y="535" text-anchor="middle" fill="#c8b28d" font-size="13">Aktenschrank (Schloss)</text>
+        </g>
+
+        <!-- Morse Tabelle an der Wand -->
+        <g id="hs-morse-chart" class="hotspot" pointer-events="all" onclick="inspectObject('morsechart')">
+          <rect x="395" y="75" width="170" height="130" fill="transparent"/>
+          <rect x="405" y="85" width="150" height="110" fill="#d8c7a8" stroke="#614e36" stroke-width="3"/>
+          <text x="480" y="112" text-anchor="middle" fill="#241c15" font-size="13" font-weight="bold">MORSE-CODE</text>
+          <text x="480" y="135" text-anchor="middle" fill="#241c15" font-size="11" font-family="monospace">1: .----  4: ....-</text>
+          <text x="480" y="155" text-anchor="middle" fill="#241c15" font-size="11" font-family="monospace">9: ----.  5: .....</text>
+          <text x="480" y="175" text-anchor="middle" fill="#9e2a2b" font-size="11" font-family="monospace">A: .-     O: ---</text>
+        </g>
+
+        <!-- Dunkelheits-Overlay für Raum 2 (liegt ÜBER den Hotspots & fängt Klicks ab, bis Licht an ist) -->
+        <g id="cellar-darkness" class="cursor-pointer" style="pointer-events: auto;" onclick="inspectObject('darkness')">
+          <rect width="1200" height="675" fill="rgba(10, 8, 6, 0.94)"/>
+          <text x="600" y="315" text-anchor="middle" fill="#c8b28d" font-family="Cinzel" font-size="28">Es ist stockdunkel hier unten...</text>
+          <text x="600" y="355" text-anchor="middle" fill="#a89572" font-size="16">Kombiniere die Taschenlampe mit der Batterie, wähle sie im Inventar aus und klicke hier.</text>
+        </g>
+      </svg>
+
+      <!-- ============ RAUM 3: STRASSE & KONTROLLPUNKT ============ -->
+      <svg id="scene-room3" viewBox="0 0 1200 675" class="w-full h-full hidden">
+        <defs>
+          <linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#090d14"/>
+            <stop offset="100%" stop-color="#192231"/>
+          </linearGradient>
+        </defs>
+        <rect width="1200" height="450" fill="url(#sky3)"/>
+        <rect y="450" width="1200" height="225" fill="#1b1f26"/>
+        <!-- Kopfsteinpflaster-Linien -->
+        <g stroke="#29303b" stroke-width="2">
+          <line x1="0" y1="490" x2="1200" y2="490"/>
+          <line x1="0" y1="540" x2="1200" y2="540"/>
+          <line x1="0" y1="600" x2="1200" y2="600"/>
+        </g>
+
+        <!-- Niederländische Häuser-Silhouette -->
+        <path d="M0 450 L0 190 L90 120 L180 190 L180 450 Z" fill="#11161f"/>
+        <path d="M180 450 L180 210 L260 155 L340 210 L340 450 Z" fill="#0d1118"/>
+        <path d="M880 450 L880 175 L985 110 L1090 175 L1090 450 Z" fill="#11161f"/>
+        <rect x="65" y="250" width="40" height="55" fill="#2c2419" opacity="0.5"/>
+        <rect x="960" y="240" width="45" height="60" fill="#2c2419" opacity="0.4"/>
+
+        <!-- Straßenlaterne -->
+        <rect x="355" y="135" width="12" height="325" fill="#101216"/>
+        <polygon points="330,135 392,135 375,165 347,165" fill="#f0c878" opacity="0.85"/>
+        <polygon points="347,165 375,165 560,675 180,675" fill="#f0c878" opacity="0.08" pointer-events="none"/>
+
+        <!-- Kontroll-Häuschen & Schranke -->
+        <g id="hs-checkpoint" class="hotspot" onclick="inspectObject('checkpoint')">
+          <rect x="515" y="210" width="240" height="250" rx="4" fill="#272c35" stroke="#48505e" stroke-width="4"/>
+          <rect x="550" y="245" width="170" height="90" fill="#151b24" stroke="#8c7a5b" stroke-width="3"/>
+          <text x="635" y="295" text-anchor="middle" fill="#c8b28d" font-size="14" font-family="Special Elite">KONTROLLE</text>
+          <!-- Schranke -->
+          <rect id="barrier-arm" x="340" y="385" width="490" height="16" rx="4" fill="#c8b28d" stroke="#241c15" stroke-width="2"/>
+          <rect x="380" y="385" width="40" height="16" fill="#9e2a2b"/>
+          <rect x="460" y="385" width="40" height="16" fill="#9e2a2b"/>
+          <rect x="540" y="385" width="40" height="16" fill="#9e2a2b"/>
+          <rect x="620" y="385" width="40" height="16" fill="#9e2a2b"/>
+          <rect x="700" y="385" width="40" height="16" fill="#9e2a2b"/>
+          <text x="635" y="495" text-anchor="middle" fill="#e6dac3" font-size="14">Kontrollpunkt (Ausweis erforderlich)</text>
+        </g>
+
+        <!-- Finale Tür / Sicherer Treffpunkt -->
+        <g id="hs-exitdoor" class="hotspot" onclick="inspectObject('exitdoor')">
+          <rect x="920" y="285" width="125" height="165" rx="4" fill="#3a281d" stroke="#8c7a5b" stroke-width="4"/>
+          <circle cx="1020" cy="370" r="7" fill="#c8b28d"/>
+          <text x="982" y="272" text-anchor="middle" fill="#c8b28d" font-size="13">Sicherer Treffpunkt</text>
+        </g>
+
+        <!-- Briefkasten mit Ausweis-Rohling -->
+        <g id="hs-mailbox" class="hotspot" onclick="inspectObject('mailbox')">
+          <rect x="110" y="335" width="58" height="90" rx="6" fill="#5e2424" stroke="#8c7a5b" stroke-width="3"/>
+          <rect x="122" y="355" width="34" height="8" fill="#18120e"/>
+          <text x="139" y="452" text-anchor="middle" fill="#c8b28d" font-size="12">Toter Briefkasten</text>
+        </g>
+      </svg>
+
+    </div>
+
+    <!-- ===================== INVENTAR & KOMBINATIONS-LEISTE ===================== -->
+    <section class="rounded-2xl border border-[#8c7a5b]/40 bg-[#121824] p-3 sm:p-4 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2">
+          <h2 class="font-serif-display text-sm sm:text-base text-[#e6dac3]">Inventar</h2>
+          <span class="text-xs text-[#8c7a5b]">(Wähle 2 Items zum Kombinieren oder 1 Item zum Anschauen)</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="combine-btn" disabled class="px-4 py-1.5 rounded-lg text-xs font-semibold transition bg-[#242e3f] text-[#6d7a8f] cursor-not-allowed border border-[#8c7a5b]/20">
+            Kombinieren
+          </button>
+          <button id="clear-sel-btn" class="hidden px-3 py-1.5 rounded-lg text-xs bg-[#1e2636] text-[#c8b28d] hover:text-[#e6dac3] border border-[#8c7a5b]/30">
+            Auswahl aufheben
+          </button>
+        </div>
+      </div>
+
+      <div id="inventory-grid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 lg:grid-cols-9 gap-2.5 min-h-[76px]">
+        <!-- Items werden dynamisch per JS eingefügt -->
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== MODAL SYSTEM ===================== -->
+  <div id="modal-overlay" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div id="modal-content" class="max-w-lg w-full rounded-2xl border border-[#8c7a5b]/60 bg-[#161d29] p-5 sm:p-6 shadow-2xl animate-fade-up max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <h3 id="modal-title" class="font-serif-display text-xl text-[#e6dac3]">Titel</h3>
+        <button id="modal-close" class="p-1 rounded-lg hover:bg-[#242e3f] text-[#c8b28d] hover:text-[#e6dac3]">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="modal-body" class="text-sm text-[#e6dac3] leading-relaxed"></div>
+    </div>
+  </div>
+
+  <!-- ===================== JAVASCRIPT ===================== -->
+  <script>
+    /**********************************************************************
+     * SOUND ENGINE (Web Audio API – keine externen Audiodateien nötig)
+     **********************************************************************/
+    let soundEnabled = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playTone(freq = 440, duration = 0.08, type = 'sine', volume = 0.08) {
+      if (!soundEnabled) return;
+      if (!audioCtx) audioCtx = new AudioCtx();
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    const sfx = {
+      click: () => playTone(520, 0.05, 'triangle', 0.06),
+      paper: () => { playTone(320, 0.06, 'sawtooth', 0.02); setTimeout(() => playTone(460, 0.05, 'triangle', 0.02), 50); },
+      success: () => { playTone(523, 0.1, 'sine', 0.08); setTimeout(() => playTone(659, 0.12, 'sine', 0.08), 100); setTimeout(() => playTone(784, 0.2, 'sine', 0.08), 220); },
+      error: () => { playTone(200, 0.15, 'sawtooth', 0.06); setTimeout(() => playTone(160, 0.2, 'sawtooth', 0.05), 110); },
+      unlock: () => { playTone(300, 0.08, 'square', 0.04); setTimeout(() => playTone(620, 0.14, 'triangle', 0.06), 90); },
+      morseDot: () => playTone(780, 0.08, 'sine', 0.09),
+      morseDash: () => playTone(780, 0.22, 'sine', 0.09),
+    };
+
+    /**********************************************************************
+     * ITEM-DEFINITIONEN & SVG ICONS
+     **********************************************************************/
+    const ITEM_DEFS = {
+      photo_a: { name: 'Fotohälfte A', desc: 'Die linke Hälfte eines zerrissenen Fotos. Darauf ist ein Gesicht zu erahnen.' },
+      photo_b: { name: 'Fotohälfte B', desc: 'Die rechte Hälfte eines zerrissenen Fotos. Die Rückseite zeigt Zahlenfragmente.' },
+      full_photo: { name: 'Vollständiges Foto', desc: 'Zusammengesetztes Foto. Hinten steht: „Koffer-Code = 1940“ (Jahr der Besetzung).' },
+      empty_bottle: { name: 'Leere Flasche', desc: 'Ein altes Apothekergläschen für Haarfärbemittel.' },
+      ink: { name: 'Walnuss-Sud / Tinte', desc: 'Dunkle, tiefbraune Tinktur. Färbt sehr stark.' },
+      hair_dye: { name: 'Dunkles Färbemittel', desc: 'Perfekt, um rotes Haar unauffällig dunkel zu färben.' },
+      disguise: { name: 'Tarn-Perücke', desc: 'Dunkel gefärbte Perücke. Damit fällt man bei Kontrollen kaum auf.' },
+      blank_paper: { name: 'Leeres Papier', desc: 'Ein scheinbar unbeschriebenes Blatt vom Schreibtisch.' },
+      candle: { name: 'Brennende Kerze', desc: 'Spendet Wärme und sanftes Licht.' },
+      revealed_msg: { name: 'Enthüllte Botschaft', desc: 'Durch Wärme sichtbar: „MPKDQQD“ (Caesar-Verschiebung +3).' },
+      flashlight_empty: { name: 'Taschenlampe (leer)', desc: 'Eine alte Metall-Taschenlampe ohne Batterien.' },
+      battery: { name: 'Batterie', desc: 'Eine noch geladene 4,5V-Flachbatterie aus dem Koffer in Raum 1.' },
+      flashlight_on: { name: 'Taschenlampe (an)', desc: 'Wähle sie im Inventar aus und klicke in den dunklen Keller (Raum 2)!' },
+      raw_key: { name: 'Rohschlüssel', desc: 'Ein schwerer eiserner Schlüssel für die finale Fluchttür.' },
+      id_blank: { name: 'Ausweis-Rohling', desc: 'Ein leerer „Persoonsbewijs“ aus dem toten Briefkasten.' },
+      pass_photo: { name: 'Passfoto', desc: 'Ein kleines Passfoto mit dunklem Haar für den Ausweis.' },
+      stamp: { name: 'Amtsstempel', desc: 'Ein erbeuteter Stempel aus dem verschlossenen Aktenschrank.' },
+      fake_id_partial: { name: 'Ausweis (mit Foto)', desc: 'Der Rohling mit eingeklebtem Passfoto. Es fehlt noch der Stempel.' },
+      fake_id: { name: 'Gefälschter Ausweis', desc: 'Ein täuschend echter Persoonsbewijs auf den Namen „Johanna“.' },
+    };
+
+    function getItemIcon(id) {
+      const icons = {
+        photo_a: `<svg viewBox="0 0 24 24" fill="none" stroke="#c8b28d" stroke-width="1.8"><path d="M4 4h8v16H4z"/><path d="M12 4l-2 4 2 4-2 4 2 4" stroke="#9e2a2b"/></svg>`,
+        photo_b: `<svg viewBox="0 0 24 24" fill="none" stroke="#c8b28d" stroke-width="1.8"><path d="M12 4h8v16h-8z"/><path d="M12 4l-2 4 2 4-2 4 2 4" stroke="#9e2a2b"/></svg>`,
+        full_photo: `<svg viewBox="0 0 24 24" fill="none" stroke="#e6dac3" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7 18c1.5-2.5 8.5-2.5 10 0"/></svg>`,
+        empty_bottle: `<svg viewBox="0 0 24 24" fill="none" stroke="#a6b5c8" stroke-width="1.8"><path d="M9 3h6v4l3 5v8a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-8l3-5V3z"/></svg>`,
+        ink: `<svg viewBox="0 0 24 24" fill="#3a2618" stroke="#c8b28d" stroke-width="1.8"><path d="M12 2.7l5.6 7.5a7 7 0 1 1-11.2 0L12 2.7z"/></svg>`,
+        hair_dye: `<svg viewBox="0 0 24 24" fill="#4a2626" stroke="#c93b3d" stroke-width="1.8"><path d="M9 3h6v4l3 5v8a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-8l3-5V3z"/></svg>`,
+        disguise: `<svg viewBox="0 0 24 24" fill="#2d1f16" stroke="#c8b28d" stroke-width="1.8"><path d="M5 16c0-6 3-11 7-11s7 5 7 11c-2 2-4 1-7 1s-5 1-7-1z"/></svg>`,
+        blank_paper: `<svg viewBox="0 0 24 24" fill="#e6dac3" stroke="#8c7a5b" stroke-width="1.5"><path d="M6 2h9l5 5v15H6z"/></svg>`,
+        candle: `<svg viewBox="0 0 24 24" fill="none" stroke="#e6dac3" stroke-width="1.8"><rect x="9" y="10" width="6" height="12" fill="#e6dac3"/><path d="M12 3c2 2.5 2 4.5 0 6-2-1.5-2-3.5 0-6z" fill="#f7b731" stroke="#f7b731"/></svg>`,
+        revealed_msg: `<svg viewBox="0 0 24 24" fill="#e6dac3" stroke="#9e2a2b" stroke-width="1.8"><path d="M6 2h9l5 5v15H6z"/><line x1="9" y1="10" x2="17" y2="10"/><line x1="9" y1="14" x2="16" y2="14"/></svg>`,
+        flashlight_empty: `<svg viewBox="0 0 24 24" fill="none" stroke="#8c7a5b" stroke-width="1.8"><path d="M4 10h10l4-3v10l-4-3H4z"/></svg>`,
+        battery: `<svg viewBox="0 0 24 24" fill="none" stroke="#e0b86b" stroke-width="1.8"><rect x="6" y="7" width="12" height="13" rx="2"/><path d="M9 4h2v3H9zM13 4h2v3h-2z"/></svg>`,
+        flashlight_on: `<svg viewBox="0 0 24 24" fill="none" stroke="#ffcf70" stroke-width="1.8"><path d="M3 10h9l4-3v10l-4-3H3z" fill="#ffcf70" fill-opacity="0.3"/><path d="M19 8l3-2M19 12h4M19 16l3 2"/></svg>`,
+        raw_key: `<svg viewBox="0 0 24 24" fill="none" stroke="#c8b28d" stroke-width="1.8"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M17 12v3M20 12v2"/></svg>`,
+        id_blank: `<svg viewBox="0 0 24 24" fill="#d8c7a8" stroke="#614e36" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/></svg>`,
+        pass_photo: `<svg viewBox="0 0 24 24" fill="#2b2119" stroke="#e6dac3" stroke-width="1.8"><rect x="6" y="3" width="12" height="18" rx="1"/><circle cx="12" cy="10" r="3"/></svg>`,
+        stamp: `<svg viewBox="0 0 24 24" fill="none" stroke="#c93b3d" stroke-width="1.8"><path d="M9 6a3 3 0 1 1 6 0c0 2-1.5 3-1.5 5h-3C10.5 9 9 8 9 6z"/><rect x="5" y="13" width="14" height="5" rx="1"/><line x1="4" y1="20" x2="20" y2="20"/></svg>`,
+        fake_id_partial: `<svg viewBox="0 0 24 24" fill="#d8c7a8" stroke="#614e36" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="5" y="8" width="5" height="7" fill="#2b2119"/></svg>`,
+        fake_id: `<svg viewBox="0 0 24 24" fill="#e6dac3" stroke="#9e2a2b" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="5" y="8" width="5" height="7" fill="#2b2119"/><circle cx="16" cy="15" r="2.5" stroke="#9e2a2b"/></svg>`,
+      };
+      return icons[id] || `<svg viewBox="0 0 24 24" fill="none" stroke="#c8b28d"><circle cx="12" cy="12" r="8"/></svg>`;
+    }
+
+    /**********************************************************************
+     * SPIELZUSTAND (STATE)
+     **********************************************************************/
+    const state = {
+      startTime: null,
+      currentRoom: 'room1',
+      cellarLit: false,
+      inventory: [],
+      selected: [],
+      foundFlags: {
+        photo_a: false,
+        photo_b: false,
+        ink: false,
+        blank_paper: false,
+        candle: false,
+        flashlight_empty: false,
+        battery: false,
+        id_blank: false,
+        pass_photo: false,
+      },
+      solved: {
+        suitcase: false,      // 1. Koffer Zahlenschloss (1940)
+        photo: false,         // 2. Zerrissenes Foto kombiniert
+        hair_dye: false,      // 3. Haarfärbemittel + Perücke
+        invisible_ink: false, // 4. Papier + Kerze
+        caesar: false,        // 5. Caesar-Chiffre (JOHANNA)
+        flashlight: false,    // 6. Taschenlampe + Batterie
+        radio: false,         // 7. Radio Frequenz (93.5 / Radio Oranje)
+        morse: false,         // 8. Morse-Code Aktenschrank (1945)
+        printpress: false,    // 9. Drucksatz (VERZET)
+        fake_id: false,       // 10. Gefälschter Ausweis
+        escape: false,        // 11. Kontrolle & Finale Tür
+      },
+      checkpointPassed: false,
+      journalEntries: [],
+      radioFreq: 88.0,
+      morseTimer: null,
+    };
+
+    const TOTAL_PUZZLES = 11;
+
+    const JOURNAL_LORE = {
+      start: {
+        title: 'Oktober 1944 – Die Nacht in Haarlem',
+        text: 'Es wird kälter. Das Versteck ist eng, aber sicher. Truus und Freddie warten auf die gefälschten Papiere. Wenn ich das Haus verlasse, darf mich niemand an meinem roten Haar erkennen.'
+      },
+      suitcase: {
+        title: 'Der Koffer und das Jahr 1940',
+        text: 'Seit dem Mai 1940 ist unser Land besetzt. Im alten Koffer liegen Dinge, die uns am Leben halten: ein Rohschlüssel für die Hintertür des Treffpunkts und eine Flasche für Haarfärbemittel.'
+      },
+      hair_dye: {
+        title: 'Das Mädchen mit dem roten Haar',
+        text: 'Die Besatzer suchen nach „dem Mädchen mit dem roten Haar“. Wenn ich mein Haar dunkel färbe und die Perücke nutze, gewinne ich wertvolle Sekunden an den Kontrollen.'
+      },
+      caesar: {
+        title: 'Deckname: Johanna',
+        text: 'Meinen echten Namen kennt kaum jemand auf der Straße. Im Widerstand heiße ich einfach Johanna. Kurze Botschaften, verschlüsselt durch einfache Buchstaben-Verschiebung, retten uns oft.'
+      },
+      radio: {
+        title: 'Radio Oranje',
+        text: 'Es ist verboten, Radio Oranje aus London zu hören. Doch die heimlichen Nachrichten und Morse-Durchsagen sind unsere einzige Verbindung zur Außenwelt und zur Hoffnung auf Befreiung.'
+      },
+      printpress: {
+        title: 'Illegale Flugblätter – VERZET',
+        text: 'Worte sind im Widerstand fast so wichtig wie Verstecke. Jede Nacht drucken wir heimlich Flugblätter mit der Wahrheit – für das Wort VERZET (Widerstand).'
+      },
+      fake_id: {
+        title: 'Persoonsbewijs',
+        text: 'Ohne einen glaubwürdigen Ausweis kommt man an keiner Straßenkontrolle vorbei. Das Passfoto, der Rohling und der erbeutete Stempel sind unser Ticket in die nächste Straße.'
+      }
+    };
+
+    /**********************************************************************
+     * HILFSFUNKTIONEN
+     **********************************************************************/
+    function setStatus(msg, isError = false) {
+      const el = document.getElementById('status-toast');
+      el.textContent = msg;
+      el.className = `ml-auto text-xs sm:text-sm px-3 py-1.5 rounded-lg border transition-opacity duration-300 ${
+        isError
+          ? 'bg-[#451718] border-[#c93b3d] text-[#ffd6d6]'
+          : 'bg-[#161d29] border-[#8c7a5b]/40 text-[#e6dac3]'
+      }`;
+    }
+
+    function addItem(id) {
+      if (!state.inventory.includes(id)) {
+        state.inventory.push(id);
+        renderInventory();
+      }
+    }
+
+    function removeItem(id) {
+      state.inventory = state.inventory.filter(i => i !== id);
+      state.selected = state.selected.filter(i => i !== id);
+      renderInventory();
+    }
+
+    function markSolved(key, loreKey = null) {
+      if (!state.solved[key]) {
+        state.solved[key] = true;
+        sfx.success();
+        updateProgress();
+        if (loreKey && JOURNAL_LORE[loreKey]) {
+          addJournalEntry(loreKey);
+        }
+      }
+    }
+
+    function addJournalEntry(loreKey) {
+      if (!state.journalEntries.includes(loreKey)) {
+        state.journalEntries.push(loreKey);
+        document.getElementById('journal-badge').classList.remove('hidden');
+      }
+    }
+
+    function updateProgress() {
+      const count = Object.values(state.solved).filter(Boolean).length;
+      document.getElementById('progress-text').textContent = `Rätsel ${count} / ${TOTAL_PUZZLES} gelöst`;
+      document.getElementById('progress-text-mobile').textContent = `${count}/${TOTAL_PUZZLES}`;
+      document.getElementById('progress-bar').style.width = `${(count / TOTAL_PUZZLES) * 100}%`;
+    }
+
+    function openModal(title, htmlContent) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = htmlContent;
+      document.getElementById('modal-overlay').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.add('hidden');
+      if (state.morseTimer) {
+        clearTimeout(state.morseTimer);
+        state.morseTimer = null;
+      }
+    }
+
+    /**********************************************************************
+     * INVENTAR & KOMBINATION
+     **********************************************************************/
+    function renderInventory() {
+      const grid = document.getElementById('inventory-grid');
+      grid.innerHTML = '';
+
+      if (state.inventory.length === 0) {
+        grid.innerHTML = `<div class="col-span-full flex items-center justify-center text-xs text-[#6d7a8f] italic py-4">Noch keine Gegenstände gefunden. Klicke auf Objekte im Raum.</div>`;
+      } else {
+        state.inventory.forEach(id => {
+          const def = ITEM_DEFS[id];
+          const isSel = state.selected.includes(id);
+          const btn = document.createElement('button');
+          btn.className = `inv-slot flex flex-col items-center justify-center p-2 rounded-xl border ${
+            isSel ? 'selected border-[#c93b3d]' : 'border-[#8c7a5b]/30 bg-[#1a2232] hover:border-[#c8b28d]/60'
+          }`;
+          btn.innerHTML = `
+            <div class="w-8 h-8 mb-1">${getItemIcon(id)}</div>
+            <span class="text-[10px] sm:text-[11px] text-center leading-tight text-[#e6dac3]">${def.name}</span>
+          `;
+          btn.onclick = () => toggleSelectItem(id);
+          grid.appendChild(btn);
+        });
+      }
+
+      const combineBtn = document.getElementById('combine-btn');
+      const clearBtn = document.getElementById('clear-sel-btn');
+
+      if (state.selected.length === 2) {
+        combineBtn.disabled = false;
+        combineBtn.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold transition bg-[#9e2a2b] hover:bg-[#b83234] text-[#f5ede0] border border-[#e6dac3]/30 cursor-pointer shadow';
+      } else {
+        combineBtn.disabled = true;
+        combineBtn.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold transition bg-[#242e3f] text-[#6d7a8f] cursor-not-allowed border border-[#8c7a5b]/20';
+      }
+
+      clearBtn.classList.toggle('hidden', state.selected.length === 0);
+    }
+
+    function toggleSelectItem(id) {
+      sfx.click();
+      if (state.selected.includes(id)) {
+        state.selected = state.selected.filter(i => i !== id);
+      } else {
+        if (state.selected.length >= 2) {
+          state.selected.shift();
+        }
+        state.selected.push(id);
+        setStatus(`${ITEM_DEFS[id].name}: ${ITEM_DEFS[id].desc}`);
+      }
+      renderInventory();
+    }
+
+    function tryCombine() {
+      if (state.selected.length !== 2) return;
+      const pair = [...state.selected].sort().join('+');
+
+      // 1. Fotohälfte A + B
+      if (pair === 'photo_a+photo_b') {
+        removeItem('photo_a'); removeItem('photo_b');
+        addItem('full_photo');
+        markSolved('photo');
+        setStatus('Du hast die beiden Fotohälften kombiniert! Auf der Rückseite steht: 1940.');
+        openModal('Vollständiges Foto', `<p class="mb-3">Die beiden Hälften passen perfekt zusammen. Auf der Rückseite ist mit Bleistift ein Datum notiert:</p><div class="paper-card p-4 rounded-xl text-center font-typewriter text-2xl tracking-widest">KOFFER: 1940</div>`);
+        return;
+      }
+
+      // 2. Leere Flasche + Walnuss-Tinte
+      if (pair === 'empty_bottle+ink') {
+        removeItem('empty_bottle'); removeItem('ink');
+        addItem('hair_dye');
+        setStatus('Du hast die Flasche mit Walnuss-Sud gefüllt: Dunkles Färbemittel hergestellt!');
+        openModal('Dunkles Färbemittel', `<p>Die Tinktur ist fertig. Wende sie nun am <strong>Spiegel &amp; der Perücke</strong> im Versteck an, um eine unauffällige Tarnung herzustellen.</p>`);
+        return;
+      }
+
+      // 3. Leeres Papier + Kerze
+      if (pair === 'blank_paper+candle') {
+        removeItem('blank_paper');
+        addItem('revealed_msg');
+        markSolved('invisible_ink');
+        setStatus('Die Kerzenwärme enthüllt eine geheime Botschaft auf dem Papier!');
+        openModal('Enthüllte Botschaft', `<div class="paper-card p-4 rounded-xl font-typewriter text-center"><div class="text-xs uppercase mb-2 text-[#614e36]">Geheimtext (Caesar +3)</div><div class="text-2xl tracking-[0.25em] text-[#9e2a2b] font-bold">MRKDQQD</div></div><p class="mt-3 text-xs text-[#c8b28d]">Tipp: Jeder Buchstabe muss im Alphabet um <strong>3 Schritte zurück</strong> geschoben werden. Öffne die Wandnotiz im Versteck zum Entschlüsseln.</p>`);
+        return;
+      }
+
+      // 4. Taschenlampe + Batterie
+      if (pair === 'battery+flashlight_empty') {
+        removeItem('battery'); removeItem('flashlight_empty');
+        addItem('flashlight_on');
+        markSolved('flashlight');
+        state.selected = ['flashlight_on'];
+        renderInventory();
+        setStatus('Die Taschenlampe funktioniert! Wähle sie im Inventar aus und klicke in den dunklen Keller (Raum 2).');
+        openModal('Taschenlampe bereit!', `<p>Die 4,5V-Batterie passt genau. Gehe in die <strong>Geheimdruckerei (Raum 2)</strong>, wähle die <strong>Taschenlampe (an)</strong> im Inventar aus und klicke auf die dunkle Fläche, um Licht zu machen!</p>`);
+        return;
+      }
+
+      // 5. Ausweis-Rohling + Passfoto
+      if (pair === 'id_blank+pass_photo') {
+        removeItem('id_blank'); removeItem('pass_photo');
+        addItem('fake_id_partial');
+        setStatus('Passfoto eingeklebt! Nun fehlt nur noch der Amtsstempel.');
+        return;
+      }
+
+      // 6. Ausweis (mit Foto) + Stempel
+      if (pair === 'fake_id_partial+stamp') {
+        removeItem('fake_id_partial'); removeItem('stamp');
+        addItem('fake_id');
+        markSolved('fake_id', 'fake_id');
+        setStatus('Der gefälschte Persoonsbewijs ist fertig! Damit kommst du durch den Kontrollpunkt.');
+        openModal('Gefälschter Ausweis fertig!', `<div class="paper-card p-4 rounded-xl text-center font-typewriter"><div class="text-sm font-bold tracking-widest border-b border-[#614e36] pb-1 mb-2">PERSOONSBEWIJS</div><div class="text-lg">Name: <strong>JOHANNA</strong></div><div class="text-xs mt-2 text-[#9e2a2b] font-bold">[AMTLICH GESTEMPELT]</div></div>`);
+        return;
+      }
+
+      sfx.error();
+      setStatus('Das passt hier leider nicht zusammen.', true);
+      state.selected = [];
+      renderInventory();
+    }
+
+    /**********************************************************************
+     * RAUMWECHSEL
+     **********************************************************************/
+    const ROOM_NAMES = {
+      room1: 'Raum 1: Versteck in Haarlem',
+      room2: 'Raum 2: Geheimdruckerei (Keller)',
+      room3: 'Raum 3: Straße & Kontrollpunkt',
+    };
+
+    function switchRoom(roomId) {
+      sfx.click();
+      state.currentRoom = roomId;
+      ['room1', 'room2', 'room3'].forEach(r => {
+        document.getElementById(`scene-${r}`).classList.toggle('hidden', r !== roomId);
+      });
+      document.querySelectorAll('.room-tab').forEach(btn => {
+        const active = btn.dataset.room === roomId;
+        btn.className = `room-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-medium border transition ${
+          active
+            ? 'bg-[#9e2a2b]/30 border-[#c93b3d] text-[#f5ede0]'
+            : 'bg-[#161d29] border-[#8c7a5b]/30 text-[#c8b28d] hover:text-[#e6dac3]'
+        }`;
+      });
+      document.getElementById('room-subtitle').textContent = ROOM_NAMES[roomId];
+    }
+
+    /**********************************************************************
+     * OBJEKT-INTERAKTIONEN (HOTSPOTS)
+     **********************************************************************/
+    function inspectObject(obj) {
+      sfx.click();
+
+      // --- RAUM 1 ---
+      if (obj === 'bookshelf') {
+        if (!state.foundFlags.photo_a || !state.foundFlags.flashlight_empty) {
+          state.foundFlags.photo_a = true;
+          state.foundFlags.flashlight_empty = true;
+          addItem('photo_a');
+          addItem('flashlight_empty');
+          sfx.paper();
+          setStatus('Im Bücherregal findest du: Fotohälfte A und eine leere Taschenlampe.');
+          openModal('Bücherregal durchsucht', `<p>Zwischen zwei dicken Gesetzbüchern steckt eine <strong>Fotohälfte A</strong>. Ganz unten im Regal liegt zudem eine <strong>alte Taschenlampe (ohne Batterien)</strong>.</p>`);
+        } else {
+          setStatus('Hier gibt es nichts Weiteres mehr zu finden.');
+        }
+      }
+
+      if (obj === 'rug') {
+        if (!state.foundFlags.photo_b || !state.foundFlags.ink) {
+          state.foundFlags.photo_b = true;
+          state.foundFlags.ink = true;
+          addItem('photo_b');
+          addItem('ink');
+          sfx.paper();
+          setStatus('Unter dem Teppich liegen: Fotohälfte B und Walnuss-Sud (Tinte).');
+          openModal('Unter dem Teppich', `<p>Du hebst die Ecke des schweren Teppichs an und entdeckst <strong>Fotohälfte B</strong> sowie ein kleines Fläschchen mit dunklem <strong>Walnuss-Sud (Tinte)</strong>.</p>`);
+        } else {
+          setStatus('Unter dem Teppich ist nichts mehr.');
+        }
+      }
+
+      if (obj === 'desk') {
+        if (!state.foundFlags.blank_paper || !state.foundFlags.candle) {
+          state.foundFlags.blank_paper = true;
+          state.foundFlags.candle = true;
+          addItem('blank_paper');
+          addItem('candle');
+          sfx.paper();
+          setStatus('Auf dem Schreibtisch: Leeres Papier und eine brennende Kerze.');
+          openModal('Schreibtisch', `<p>Du nimmst das scheinbar <strong>leere Papier</strong> und die <strong>brennende Kerze</strong> an dich. Vielleicht verbirgt das Papier etwas, das durch Wärme sichtbar wird?</p>`);
+        } else {
+          setStatus('Auf dem Schreibtisch liegt nichts Wichtiges mehr.');
+        }
+      }
+
+      if (obj === 'mirror') {
+        if (state.solved.hair_dye) {
+          setStatus('Die Perücke ist bereits dunkel gefärbt und das Passfoto gesichert.');
+          return;
+        }
+        if (state.inventory.includes('hair_dye')) {
+          removeItem('hair_dye');
+          addItem('disguise');
+          addItem('pass_photo');
+          document.getElementById('wig-visual').setAttribute('fill', '#2b1e16');
+          markSolved('hair_dye', 'hair_dye');
+          setStatus('Du hast die Perücke dunkel gefärbt und ein neues Passfoto erstellt!');
+          openModal('Tarnung erfolgreich!', `<p>Mit dem dunklen Färbemittel ist aus der auffälligen roten Farbe eine unscheinbare, dunkle <strong>Tarn-Perücke</strong> geworden. Außerdem nimmst du ein <strong>Passfoto</strong> für den gefälschten Ausweis an dich.</p>`);
+        } else {
+          openModal('Spiegel &amp; Perücke', `<p>Hannie muss ihr rotes Haar verbergen, um an Kontrollen nicht aufzufallen. Wenn du <strong>dunkles Färbemittel</strong> hast, kannst du es hier anwenden.</p>`);
+        }
+      }
+
+      if (obj === 'suitcase') {
+        if (state.solved.suitcase) {
+          setStatus('Der Koffer ist bereits geöffnet und leer.');
+          return;
+        }
+        openModal('Verschlossener Koffer (Zahlenschloss)', `
+          <p class="mb-4 text-[#c8b28d]">Ein vierstelliges Zahlenschloss sichert den Koffer. Welches Jahr wird gesucht?</p>
+          <div class="flex items-center justify-center gap-2 mb-4">
+            <input id="suitcase-code-input" type="text" maxlength="4" placeholder="____" class="w-36 text-center font-typewriter text-2xl tracking-[0.35em] px-3 py-2 rounded-xl bg-[#0e131b] border border-[#8c7a5b] text-[#e6dac3] focus:outline-none focus:border-[#c93b3d]"/>
+          </div>
+          <div class="flex justify-center">
+            <button onclick="checkSuitcaseCode()" class="px-6 py-2 rounded-xl bg-[#9e2a2b] hover:bg-[#b83234] text-[#f5ede0] font-semibold">Schloss prüfen</button>
+          </div>
+        `);
+      }
+
+      if (obj === 'wallnote') {
+        if (state.solved.caesar) {
+          openModal('Entschlüsselte Wandnotiz', `<p class="text-emerald-300">Du hast den Decknamen bereits entschlüsselt: <strong>JOHANNA</strong>.</p>`);
+          return;
+        }
+        openModal('Caesar-Chiffre (Wandnotiz)', `
+          <p class="mb-3 text-sm text-[#c8b28d]">Auf dem Zettel steht der verschlüsselte Code <strong>MRKDQQD</strong> (jeder Buchstabe ist um <strong>+3</strong> verschoben). Gib das entschlüsselte Codewort (Deckname) ein:</p>
+          <div class="paper-card p-3 rounded-xl font-mono text-xs text-center mb-4">
+            A→D · E→H · H→K · J→M · N→Q · O→R
+          </div>
+          <input id="caesar-input" type="text" placeholder="Codewort..." class="w-full text-center font-typewriter text-xl uppercase tracking-widest px-3 py-2 rounded-xl bg-[#0e131b] border border-[#8c7a5b] text-[#e6dac3] mb-4 focus:outline-none focus:border-[#c93b3d]"/>
+          <div class="flex justify-center">
+            <button onclick="checkCaesar()" class="px-6 py-2 rounded-xl bg-[#9e2a2b] hover:bg-[#b83234] text-[#f5ede0] font-semibold">Entschlüsseln</button>
+          </div>
+        `);
+      }
+
+      // --- RAUM 2 ---
+      if (obj === 'darkness') {
+        if (state.selected.includes('flashlight_on')) {
+          state.cellarLit = true;
+          const overlay = document.getElementById('cellar-darkness');
+          overlay.style.display = 'none';
+          overlay.style.pointerEvents = 'none';
+          document.getElementById('cellar-light-glow').setAttribute('opacity', '1');
+          sfx.unlock();
+          setStatus('Du schaltest die Taschenlampe ein! Der Lichtkegel erhellt die Geheimdruckerei.');
+        } else {
+          sfx.error();
+          setStatus('Es ist stockdunkel im Keller! Du brauchst zuerst Licht – kombiniere die Taschenlampe mit der Batterie und setze sie hier ein.', true);
+        }
+        return;
+      }
+
+      if (state.currentRoom === 'room2' && !state.cellarLit) {
+        sfx.error();
+        setStatus('Es ist stockdunkel im Keller! Du brauchst zuerst Licht – kombiniere die Taschenlampe mit der Batterie und setze sie hier ein.', true);
+        return;
+      }
+
+      if (obj === 'radio') {
+        openModal('1940er Radio – Frequenzsuche', `
+          <p class="text-xs text-[#c8b28d] mb-3">Stelle die richtige Frequenz für <strong>Radio Oranje (93.5 MHz)</strong> ein, um den geheimen Morse-Code zu empfangen.</p>
+          <div class="bg-[#0e131b] border border-[#8c7a5b]/50 rounded-xl p-4 mb-4 text-center">
+            <div class="font-typewriter text-3xl text-[#e0b86b] mb-3"><span id="radio-freq-display">${state.radioFreq.toFixed(1)}</span> MHz</div>
+            <input type="range" min="88" max="102" step="0.5" value="${state.radioFreq}" class="radio-slider w-full mb-4" oninput="updateRadioFreq(this.value)"/>
+            <div class="flex items-center justify-center gap-3">
+              <div id="morse-lamp" class="morse-lamp w-6 h-6 rounded-full bg-[#3a2f22] border border-[#8c7a5b]"></div>
+              <span id="radio-status" class="text-xs text-[#c8b28d]">Nur Rauschen...</span>
+            </div>
+          </div>
+          <div class="text-center">
+            <button onclick="playMorseSequence()" class="px-4 py-1.5 rounded-lg bg-[#242e3f] hover:bg-[#313e54] border border-[#8c7a5b]/40 text-xs text-[#e6dac3]">Morse-Signal abspielen</button>
+          </div>
+        `);
+      }
+
+      if (obj === 'morsechart') {
+        openModal('Morse-Tabelle an der Wand', `
+          <div class="paper-card p-4 rounded-xl font-mono text-sm leading-loose">
+            <div class="font-bold border-b border-[#614e36] pb-1 mb-2">Zahlen-Code</div>
+            <div>1 = <strong>.----</strong> &nbsp;&nbsp; 4 = <strong>....-</strong></div>
+            <div>5 = <strong>.....</strong> &nbsp;&nbsp; 9 = <strong>----.</strong></div>
+            <div class="mt-2 text-xs text-[#9e2a2b]">Gesendete Folge von Radio Oranje:</div>
+            <div class="font-bold text-base mt-1">.---- / ----. / ....- / .....</div>
+          </div>
+        `);
+      }
+
+      if (obj === 'cabinet') {
+        if (state.solved.morse) {
+          setStatus('Der Aktenschrank ist bereits offen.');
+          return;
+        }
+        openModal('Aktenschrank (4-stellige PIN)', `
+          <p class="text-xs text-[#c8b28d] mb-3">Übersetze den Morse-Code von Radio Oranje mithilfe der Tabelle an der Wand:</p>
+          <div class="font-mono text-center text-sm bg-[#0e131b] p-2 rounded-lg mb-4 text-[#e0b86b]">.---- &nbsp; ----. &nbsp; ....- &nbsp; .....</div>
+          <div class="flex justify-center mb-4">
+            <input id="cabinet-pin" type="text" maxlength="4" placeholder="____" class="w-36 text-center font-typewriter text-2xl tracking-[0.35em] px-3 py-2 rounded-xl bg-[#0e131b] border border-[#8c7a5b] text-[#e6dac3] focus:outline-none focus:border-[#c93b3d]"/>
+          </div>
+          <div class="flex justify-center">
+            <button onclick="checkCabinetPin()" class="px-6 py-2 rounded-xl bg-[#9e2a2b] hover:bg-[#b83234] text-[#f5ede0] font-semibold">Schrank öffnen</button>
+          </div>
+        `);
+      }
+
+      if (obj === 'press') {
+        if (state.solved.printpress) {
+          openModal('Druckpresse', `<p class="text-emerald-300">Das Flugblatt <strong>VERZET</strong> (Widerstand) wurde erfolgreich gedruckt!</p>`);
+          return;
+        }
+        openPrintPressModal();
+      }
+
+      // --- RAUM 3 ---
+      if (obj === 'mailbox') {
+        if (!state.foundFlags.id_blank) {
+          state.foundFlags.id_blank = true;
+          addItem('id_blank');
+          sfx.paper();
+          setStatus('Im toten Briefkasten liegt ein Ausweis-Rohling (Persoonsbewijs)!');
+          openModal('Toter Briefkasten', `<p>Ein Kurier hat hier einen leeren <strong>Ausweis-Rohling</strong> hinterlegt. Kombiniere ihn mit dem <strong>Passfoto</strong> und dem <strong>Amtsstempel</strong>.</p>`);
+        } else {
+          setStatus('Der Briefkasten ist leer.');
+        }
+      }
+
+      if (obj === 'checkpoint') {
+        if (state.checkpointPassed) {
+          setStatus('Die Schranke ist oben! Gehe nun durch die Tür zum sicheren Treffpunkt.');
+          return;
+        }
+        if (state.inventory.includes('fake_id')) {
+          state.checkpointPassed = true;
+          document.getElementById('barrier-arm').setAttribute('transform', 'rotate(-28 340 385)');
+          sfx.unlock();
+          setStatus('Der Posten winkt dich durch! Die Schranke öffnet sich.');
+          openModal('Kontrolle passiert!', `<p>Der Wachposten wirft einen kurzen Blick auf deinen gefälschten <em>Persoonsbewijs</em> und nickt. Du kannst nun die <strong>finale Tür zum sicheren Treffpunkt</strong> öffnen!</p>`);
+        } else {
+          sfx.error();
+          openModal('Halt! Ausweiskontrolle!', `<p>Ohne einen vollständigen, <strong>gefälschten Ausweis</strong> kommst du hier nicht vorbei. Sammle Rohling, Passfoto und Amtsstempel und kombiniere sie im Inventar.</p>`);
+        }
+      }
+
+      if (obj === 'exitdoor') {
+        if (!state.checkpointPassed) {
+          sfx.error();
+          setStatus('Du musst zuerst den Kontrollpunkt passieren!', true);
+          return;
+        }
+        if (!state.inventory.includes('raw_key')) {
+          sfx.error();
+          setStatus('Dir fehlt der Schlüssel aus dem Koffer in Raum 1!', true);
+          return;
+        }
+        markSolved('escape');
+        sfx.success();
+        showOutro();
+      }
+    }
+
+    /**********************************************************************
+     * RÄTSEL-LOGIK
+     **********************************************************************/
+    function checkSuitcaseCode() {
+      const val = document.getElementById('suitcase-code-input').value.trim();
+      if (val === '1940') {
+        sfx.unlock();
+        markSolved('suitcase', 'suitcase');
+        addItem('raw_key');
+        addItem('empty_bottle');
+        state.foundFlags.battery = true;
+        addItem('battery');
+        closeModal();
+        setStatus('Der Koffer ist offen! Du findest: Rohschlüssel, Leere Flasche und eine Batterie.');
+        openModal('Koffer geöffnet!', `<p>Du hast den <strong>Rohschlüssel</strong> für die Fluchttür, eine <strong>leere Apothekerglas-Flasche</strong> für Haarfärbemittel und eine geladene <strong>4,5V-Batterie</strong> für die Taschenlampe gefunden.</p>`);
+      } else {
+        sfx.error();
+        setStatus('Falscher Code! Tipp: Füge die beiden Fotohälften zusammen.', true);
+      }
+    }
+
+    function checkCaesar() {
+      const val = document.getElementById('caesar-input').value.trim().toUpperCase();
+      if (val === 'JOHANNA') {
+        sfx.unlock();
+        markSolved('caesar', 'caesar');
+        closeModal();
+        setStatus('Richtig! Deckname JOHANNA entschlüsselt.');
+        openModal('Rätsel gelöst!', `<p><strong>JOHANNA</strong> – der Deckname von Hannie Schaft im niederländischen Widerstand.</p>`);
+      } else {
+        sfx.error();
+        setStatus('Das ist nicht der gesuchte Deckname. Verschiebe jeden Buchstaben um 3 zurück.', true);
+      }
+    }
+
+    function updateRadioFreq(val) {
+      state.radioFreq = parseFloat(val);
+      const disp = document.getElementById('radio-freq-display');
+      const statusEl = document.getElementById('radio-status');
+      if (disp) disp.textContent = state.radioFreq.toFixed(1);
+      if (Math.abs(state.radioFreq - 93.5) < 0.1) {
+        if (!state.solved.radio) markSolved('radio', 'radio');
+        if (statusEl) statusEl.textContent = 'Radio Oranje empfangen! Spiele das Signal ab.';
+        setStatus('Frequenz 93.5 MHz eingestellt – Radio Oranje empfangen!');
+      } else {
+        if (statusEl) statusEl.textContent = 'Nur Rauschen...';
+      }
+    }
+
+    function playMorseSequence() {
+      if (Math.abs(state.radioFreq - 93.5) >= 0.1) {
+        sfx.error();
+        setStatus('Stelle zuerst 93.5 MHz ein!', true);
+        return;
+      }
+      const lamp = document.getElementById('morse-lamp');
+      // 1 = .---- | 9 = ----. | 4 = ....- | 5 = .....
+      const seq = [1,0,3,0,3,0,3,0,3, 0,0, 3,0,3,0,3,0,3,0,1, 0,0, 1,0,1,0,1,0,1,0,3, 0,0, 1,0,1,0,1,0,1,0,1];
+      let idx = 0;
+      function step() {
+        if (idx >= seq.length) {
+          if (lamp) lamp.classList.remove('on');
+          return;
+        }
+        const dur = seq[idx];
+        if (dur > 0) {
+          if (lamp) lamp.classList.add('on');
+          dur === 1 ? sfx.morseDot() : sfx.morseDash();
+          state.morseTimer = setTimeout(() => {
+            if (lamp) lamp.classList.remove('on');
+            idx++;
+            step();
+          }, dur * 120);
+        } else {
+          state.morseTimer = setTimeout(() => { idx++; step(); }, 130);
+        }
+      }
+      step();
+    }
+
+    function checkCabinetPin() {
+      const val = document.getElementById('cabinet-pin').value.trim();
+      if (val === '1945') {
+        sfx.unlock();
+        markSolved('morse');
+        addItem('stamp');
+        closeModal();
+        setStatus('Der Aktenschrank ist offen! Du findest den Amtsstempel.');
+        openModal('Aktenschrank geöffnet!', `<p>Im obersten Fach liegt der erbeutete <strong>Amtsstempel</strong> für den gefälschten Ausweis!</p>`);
+      } else {
+        sfx.error();
+        setStatus('Falsche PIN! Übersetze: .---- ----. ....- .....', true);
+      }
+    }
+
+    // Drucksatz-Sortierrätsel (VERZET)
+    let pressOrder = ['Z', 'E', 'V', 'T', 'R', 'E'];
+    function openPrintPressModal() {
+      renderPressModal();
+    }
+    function renderPressModal() {
+      const target = 'VERZET';
+      const current = pressOrder.join('');
+      const buttons = pressOrder.map((ch, idx) => `
+        <button onclick="swapPressTile(${idx})" class="w-11 h-12 rounded-lg bg-[#2a2d33] hover:bg-[#3c424d] border border-[#c8b28d] text-[#e6dac3] font-typewriter text-xl shadow">${ch}</button>
+      `).join('');
+
+      openModal('Drucksatz sortieren', `
+        <p class="text-xs text-[#c8b28d] mb-3">Klicke zwei Buchstaben nacheinander an, um sie zu tauschen, und bilde das niederländische Wort für Widerstand: <strong>VERZET</strong></p>
+        <div class="flex justify-center gap-2 mb-4">${buttons}</div>
+        <div class="text-center text-xs text-[#8c7a5b]">Aktuell: <span class="font-typewriter text-[#e6dac3] tracking-widest">${current}</span></div>
+      `);
+      if (current === target) {
+        markSolved('printpress', 'printpress');
+        setTimeout(() => {
+          closeModal();
+          setStatus('Flugblatt „VERZET“ gedruckt!');
+          openModal('Erfolgreich gedruckt!', `<div class="paper-card p-4 rounded-xl text-center font-typewriter text-3xl tracking-[0.25em] text-[#9e2a2b] font-bold">VERZET</div>`);
+        }, 300);
+      }
+    }
+
+    let firstPressIdx = null;
+    function swapPressTile(idx) {
+      sfx.click();
+      if (firstPressIdx === null) {
+        firstPressIdx = idx;
+      } else {
+        const tmp = pressOrder[firstPressIdx];
+        pressOrder[firstPressIdx] = pressOrder[idx];
+        pressOrder[idx] = tmp;
+        firstPressIdx = null;
+        renderPressModal();
+      }
+    }
+
+    /**********************************************************************
+     * TIPP-SYSTEM & TAGEBUCH
+     **********************************************************************/
+    function showHint() {
+      const s = state.solved;
+      let msg = 'Du hast alles gelöst! Verlasse die Straße durch die finale Tür.';
+      if (!s.photo) msg = 'Suche im Bücherregal und unter dem Teppich nach den zwei Fotohälften und kombiniere sie im Inventar.';
+      else if (!s.suitcase) msg = 'Öffne den Koffer in Raum 1 mit der Jahreszahl auf der Rückseite des Fotos (1940).';
+      else if (!s.hair_dye) msg = 'Kombiniere die leere Flasche mit dem Walnuss-Sud (Tinte) und klicke dann auf den Spiegel.';
+      else if (!s.invisible_ink) msg = 'Nimm Papier und Kerze vom Schreibtisch und kombiniere sie im Inventar.';
+      else if (!s.caesar) msg = 'Klicke auf die Wandnotiz in Raum 1. Das Wort MRKDQQD um 3 Buchstaben zurück ergibt einen Mädchennamen.';
+      else if (!s.flashlight) msg = 'Kombiniere die leere Taschenlampe (Bücherregal) mit der Batterie (Koffer in Raum 1).';
+      else if (!state.cellarLit) msg = 'Wähle die kombinierte Taschenlampe im Inventar aus und klicke in den dunklen Keller (Raum 2), um Licht zu machen.';
+      else if (!s.radio) msg = 'Stelle das Radio in Raum 2 auf genau 93.5 MHz ein.';
+      else if (!s.morse) msg = 'Der Morse-Code .---- ----. ....- ..... ergibt 1945. Öffne damit den Aktenschrank in Raum 2.';
+      else if (!s.printpress) msg = 'Sortiere die Buchstaben in der Druckpresse zu VERZET.';
+      else if (!s.fake_id) msg = 'Hole den Ausweis-Rohling aus dem Briefkasten in Raum 3 und kombiniere ihn mit Passfoto und Stempel.';
+      else if (!state.checkpointPassed) msg = 'Klicke auf den Kontrollpunkt in Raum 3, um deinen gefälschten Ausweis vorzuzeigen.';
+
+      openModal('Sanfter Tipp', `<p class="text-[#e6dac3]">${msg}</p>`);
+    }
+
+    function openJournal() {
+      document.getElementById('journal-badge').classList.add('hidden');
+      const entries = state.journalEntries.map(key => `
+        <div class="paper-card p-4 rounded-xl mb-3 font-journal">
+          <h4 class="font-bold text-base mb-1 text-[#9e2a2b]">${JOURNAL_LORE[key].title}</h4>
+          <p class="text-sm leading-relaxed">${JOURNAL_LORE[key].text}</p>
+        </div>
+      `).join('');
+      openModal('Tagebuch – Hannie Schaft', entries || `<p class="text-[#c8b28d]">Noch keine Einträge.</p>`);
+    }
+
+    function showOutro() {
+      const elapsed = Math.floor((Date.now() - state.startTime) / 1000);
+      const mins = String(Math.floor(elapsed / 60)).padStart(2, '0');
+      const secs = String(elapsed % 60).padStart(2, '0');
+      document.getElementById('outro-time').textContent = `${mins}:${secs}`;
+      const count = Object.values(state.solved).filter(Boolean).length;
+      document.getElementById('outro-solved').textContent = `${count} / ${TOTAL_PUZZLES}`;
+      document.getElementById('outro-screen').classList.remove('hidden');
+    }
+
+    /**********************************************************************
+     * EVENT LISTENERS
+     **********************************************************************/
+    document.getElementById('start-btn').onclick = () => {
+      document.getElementById('intro-screen').classList.add('hidden');
+      state.startTime = Date.now();
+      addJournalEntry('start');
+      sfx.click();
+    };
+    document.getElementById('restart-btn').onclick = () => location.reload();
+    document.getElementById('combine-btn').onclick = tryCombine;
+    document.getElementById('clear-sel-btn').onclick = () => { state.selected = []; renderInventory(); };
+    document.getElementById('modal-close').onclick = closeModal;
+    document.getElementById('hint-btn').onclick = showHint;
+    document.getElementById('journal-btn').onclick = openJournal;
+    document.getElementById('sound-btn').onclick = () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon-on').classList.toggle('hidden', !soundEnabled);
+      document.getElementById('sound-icon-off').classList.toggle('hidden', soundEnabled);
+    };
+    document.querySelectorAll('.room-tab').forEach(btn => {
+      btn.onclick = () => switchRoom(btn.dataset.room);
+    });
+
+    // Initiale Darstellung
+    renderInventory();
+    updateProgress();
+  </script>
+</body>
+</html>
