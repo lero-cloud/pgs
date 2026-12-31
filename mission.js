@@ -41,6 +41,7 @@
     .museum-exhibit.correct { border-style:solid; border-color:#4f7853; background:rgba(220,236,208,.9); }
     .museum-exhibit.wrong { border-style:solid; border-color:#963b3b; background:rgba(244,215,190,.9); }
     .museum-exhibit strong { font:700 11px Georgia,serif; }
+    .museum-exhibit .exhibit-hint { display:block; margin-top:5px; font-size:9px; color:#66756d; }
     .museum-exhibit .placed-object { width:100%; height:100%; display:grid; place-items:center; border:2px solid #26352f; background:#f4eed9; font-size:11px; font-weight:700; }
     .museum-exhibit[data-zone="1"] { left:7%; top:39%; }
     .museum-exhibit[data-zone="2"] { left:39%; top:39%; }
@@ -153,7 +154,7 @@
             <div class="museum-floor"></div>
             ${[1,2,3,4].map((zone) => `
               <div class="museum-exhibit" data-zone="${zone}" data-room="${roomIndex + 1}">
-                ${placedExhibitAt(roomIndex + 1, zone) ? `<div class="placed-object">${placedExhibitAt(roomIndex + 1, zone).title}</div>` : `<strong>Exponatplatz ${zone}</strong>`}
+                ${placedExhibitAt(roomIndex + 1, zone) ? `<div class="placed-object">${placedExhibitAt(roomIndex + 1, zone).title}</div>` : `<strong>Exponatplatz ${zone}<span class="exhibit-hint">hier platzieren</span></strong>`}
               </div>`).join('')}
           </div>
           <div class="museum-actions">
@@ -174,6 +175,19 @@
 
     canvas.querySelectorAll('.museum-object').forEach((object) => {
       object.addEventListener('click', () => selectExhibit(object.dataset.exhibit));
+      object.addEventListener('dblclick', () => {
+        const id = object.dataset.exhibit;
+        if (placements[id]) return;
+        const exhibit = exhibits.find((item) => item.id === id);
+        if (!exhibit) return;
+        if (exhibit.zone !== roomIndex + 1) {
+          selectedExhibit = id;
+          const description = document.getElementById('museum-description');
+          if (description) description.textContent = `${exhibit.title} gehört in Raum ${exhibit.zone}: ${zoneName(exhibit.zone)}. Öffne diesen Raum und setze das Exponat dort ein.`;
+          return;
+        }
+        placeExhibit(id, exhibit.zone);
+      });
       object.addEventListener('dragstart', (event) => {
         if (placements[object.dataset.exhibit]) {
           event.preventDefault();
