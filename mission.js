@@ -137,17 +137,18 @@
             name: 'KANALSTADT',
             timeLimit: 75,
             beamRange: 150,
+            headquarters: { col: 28, row: 2, reinforcementEvery: 20000, maxPatrols: 5 },
             rows: [
               '##############################',
               '#P...#............#..........#',
               '#.#..#.########.#.#.######.#.#',
               '#.#........#....#.#......#.#.#',
-              '#.######.###.####.####.#.#...#',
-              '#......#...#......#...#.#.###',
-              '###.##.#.#.######.#.#.#.....#',
-              '#...#..#.#......#.#.#.#####.#',
-              '#.###.##.######.#.#.........#',
-              '#.....#........#.#.#########.#',
+              '#.######.###.#..####.#.#...#',
+              '#.....#..#..#.##...#.#.###',
+              '###.##.#.#.#..##.#.#.#.....#',
+              '#...#..#.#...#.##.#.#.#####.#',
+              '#.###.##.###.##.#.#.........#',
+              '#.....#..#.....#.#.#######.##',
               '#.###.########.#.#.........#',
               '#.#........S..#.#.#########.#',
               '#.#.############.##.......#.#',
@@ -172,6 +173,7 @@
             name: 'BAHNHOF BEI NACHT',
             timeLimit: 60,
             beamRange: 135,
+            headquarters: { col: 27, row: 2, reinforcementEvery: 14000, maxPatrols: 7 },
             rows: [
               '##############################',
               '#P...#.........#.............#',
@@ -207,11 +209,42 @@
 
         this.level = this.levels[this.levelIndex];
         this.map = this.level.rows.map((row) => row.padEnd(COLS, '#').slice(0, COLS).split(''));
+        this.breakHouseClusters();
         this.createAvatar();
         this.drawMap();
         this.createEntities();
         if (wantsStart) this.begin();
         if (view.hidden || document.hidden) pauseMission();
+      }
+
+      breakHouseClusters() {
+        const protectedTiles = new Set();
+        for (let row = 0; row < ROWS; row++) {
+          for (let col = 0; col < COLS; col++) {
+            if (this.map[row][col] === 'P') protectedTiles.add(col + '/' + row);
+            if (this.map[row][col] === 'E') protectedTiles.add(col + '/' + row);
+            if (this.map[row][col] === 'A' || this.map[row][col] === 'S') protectedTiles.add(col + '/' + row);
+          }
+        }
+        this.level.actions.forEach((action) => protectedTiles.add(action.col + '/' + action.row));
+        if (this.level.headquarters) protectedTiles.add(this.level.headquarters.col + '/' + this.level.headquarters.row);
+
+        for (let row = 1; row < ROWS - 1; row++) {
+          for (let col = 1; col < COLS - 4; col++) {
+            const topFive = [0,1,2,3,4].every((offset) => this.map[row][col + offset] === '#');
+            const bottomFive = [0,1,2,3,4].every((offset) => this.map[row + 1][col + offset] === '#');
+            if (!topFive || !bottomFive) continue;
+
+            const openings = [
+              { c: col + 2, r: row },
+              { c: col + 2, r: row + 1 },
+              { c: col, r: row },
+              { c: col + 4, r: row + 1 }
+            ];
+            const opening = openings.find((point) => !protectedTiles.has(point.c + '/' + point.r));
+            if (opening) this.map[opening.r][opening.c] = '.';
+          }
+        }
       }
 
       tileCenter(col, row) {
@@ -350,6 +383,39 @@
           lamp.beam = this.add.graphics().setDepth(6);
           return lamp;
         });
+
+        if (this.level.headquarters) {
+          const headquarters = this.level.headquarters;
+          const center = this.tileCenter(headquarters.col, headquarters.row);
+          this.headquartersMarker = this.add.container(center.x, center.y);
+          const building = this.add.rectangle(0, 0, 52, 52, 0x26352f).setStrokeStyle(4, 0xf1ead8);
+          const roof = this.add.graphics();
+          roof.fillStyle(0x963b3b).fillTriangle(0, -44, -30, -12, 30, -12);
+          roof.lineStyle(3, 0xf1ead8).strokeTriangle(0, -44, -30, -12, 30, -12);
+          const alarm = this.add.circle(0, -4, 7, 0xffdc62).setStrokeStyle(3, 0x963b3b);
+          const label = this.add.text(0, 36, 'HAUPTQUARTIER', { fontFamily:'Georgia, serif', fontSize:'9px', fontStyle:'bold', color:'#26352f', backgroundColor:'#f1ead8', padding:{x:4,y:2} }).setOrigin(0.5);
+          this.headquartersMarker.add([building, roof, alarm, label]).setDepth(7);
+        }
+      }
+
+      createReinforcement() {
+        if (!this.level.headquarters || this.patrols.length >= this.level.headquarters.maxPatrols) return;
+        const hq = this.level.headquarters;
+        const center = this.tileCenter(hq.col, hq.row);
+        const patrol = this.add.container(center.x, center.y);
+        const body = this.add.circle(0, 0, 13, 0x963b3b).setStrokeStyle(3, 0xf1ead8);
+        const bulb = this.add.circle(0, 0, 5, 0xffdc62);
+        patrol.add([body, bulb]).setDepth(7);
+        patrol.pointIndex = 0;
+        patrol.nextMove = 0;
+        patrol.direction = {x:1,y:0};
+        patrol.nextSwing = 800 + Math.random() * 2200;
+        patrol.speed = Math.max(650, 900 - this.levelIndex * 100);
+        patrol.points = this.level.patrols[Math.floor(Math.random() * this.level.patrols.length)].points;
+        patrol.beam = this.add.graphics().setDepth(6);
+        patrol.beamSwing = 0;
+        this.patrols.push(patrol);
+        message.textContent = 'Alarm! Eine neue Patrouille verlässt das Hauptquartier.';
       }
 
       restartCurrentLevel() {
@@ -373,13 +439,14 @@
         this.queuedDirection = {x:0,y:0};
         this.lastMoveTime = 0;
         this.lastExitHint = '';
+        this.nextReinforcement = this.level.headquarters ? this.elapsed + this.level.headquarters.reinforcementEvery : Infinity;
 
         this.level.actions.forEach((action) => {
           action.done = false;
           action.marker.setAlpha(1);
         });
 
-        progress.textContent = `${this.level.name} · 00:00 · 0 / ${this.level.actions.length}`;
+        progress.textContent = `${this.level.name} · Rest: ${this.level.timeLimit}s · 0 / ${this.level.actions.length}`;
         this.exitMarker.setAlpha(0.22);
         message.textContent = this.nextObjectiveText();
         overlay.hidden = true;
@@ -459,7 +526,7 @@
             action.marker.setAlpha(0.18);
             this.doneActions++;
             message.textContent = `${action.type} abgeschlossen. ${this.nextObjectiveText()}`;
-            progress.textContent = `${this.level.name} · ${this.formatTime()} · ${this.doneActions} / ${this.level.actions.length}`;
+            progress.textContent = `${this.level.name} · Rest: ${Math.max(0, this.level.timeLimit - Math.floor(this.elapsed / 1000))}s · ${this.doneActions} / ${this.level.actions.length}`;
           }
         });
       }
@@ -602,6 +669,10 @@
         }
 
         this.movePlayer(delta);
+        if (this.elapsed >= this.nextReinforcement) {
+          this.createReinforcement();
+          this.nextReinforcement = this.elapsed + this.level.headquarters.reinforcementEvery;
+        }
         this.patrols.forEach((patrol) => {
           this.movePatrol(patrol, delta);
           this.drawPatrolBeam(patrol);
@@ -632,7 +703,7 @@
         }
 
         const seconds = Math.floor(this.elapsed / 1000);
-        progress.textContent = `${this.level.name} · ${this.formatTime()} · ${this.doneActions} / ${this.level.actions.length}`;
+        progress.textContent = `${this.level.name} · Rest: ${Math.max(0, this.level.timeLimit - seconds)}s · ${this.doneActions} / ${this.level.actions.length}`;
         if (seconds >= this.level.timeLimit) {
           this.finish(false);
         }
