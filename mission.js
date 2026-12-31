@@ -93,7 +93,6 @@
         this.phase = 'ready';
         this.elapsed = 0;
         this.doneActions = 0;
-        this.deadline = 90000;
         this.shieldUntil = 0;
         this.detected = false;
         this.currentDirection = { x: 0, y: 0 };
@@ -103,6 +102,8 @@
         this.levels = [
           {
             name: 'BRUGSTRAAT',
+            timeLimit: 90,
+            beamRange: 170,
             rows: [
               '##############################',
               '#P...#.........#.......#......#',
@@ -128,12 +129,14 @@
               { points: [{x:18,y:3},{x:26,y:3},{x:26,y:11},{x:18,y:11}], speed: 1050 }
             ],
             actions: [
-              { col: 13, row: 13, type: 'Nachricht übergeben' },
-              { col: 24, row: 15, type: 'Kabel kappen' }
+              { col: 13, row: 13, type: 'FLUGBLÄTTER VERTEILEN', icon: 'F' },
+              { col: 24, row: 15, type: 'KABEL SABOTIEREN', icon: 'S' }
             ]
           },
           {
             name: 'KANALSTADT',
+            timeLimit: 75,
+            beamRange: 150,
             rows: [
               '##############################',
               '#P...#............#..........#',
@@ -160,9 +163,44 @@
               { points: [{x:10,y:15},{x:20,y:15},{x:20,y:11},{x:10,y:11}], speed: 850 }
             ],
             actions: [
-              { col: 14, row: 11, type: 'Nachricht übergeben' },
-              { col: 25, row: 13, type: 'Funksignal stören' },
-              { col: 17, row: 6, type: 'Kontakt treffen' }
+              { col: 14, row: 11, type: 'MITSTREITER TREFFEN', icon: 'M' },
+              { col: 25, row: 13, type: 'FUNKSIGNAL STÖREN', icon: 'S' },
+              { col: 17, row: 6, type: 'FLUGBLÄTTER VERTEILEN', icon: 'F' }
+            ]
+          },
+          {
+            name: 'BAHNHOF BEI NACHT',
+            timeLimit: 60,
+            beamRange: 135,
+            rows: [
+              '##############################',
+              '#P...#.........#.............#',
+              '#.##.#.######.#.##########.#.#',
+              '#....#......#.#..........#.#.#',
+              '####.######.#.########.#.#.#.#',
+              '#..........#..........#.#...#',
+              '#.########.########.##.###.#.#',
+              '#........#.........#...#.....#',
+              '#.######.#########.###.###.#.#',
+              '#.#......#.........#.....#...#',
+              '#.#.####.####.#####.#####.###',
+              '#.#....#......#.....#.........',
+              '#.####.########.###.#########',
+              '#......#........#...........A#',
+              '#.####.######.##.##########.#',
+              '#........S................E.#',
+              '#.###########################',
+              '##############################'
+            ],
+            patrols: [
+              { points: [{x:3,y:5},{x:12,y:5},{x:12,y:12},{x:3,y:12}], speed: 720 },
+              { points: [{x:15,y:3},{x:26,y:3},{x:26,y:13},{x:15,y:13}], speed: 830 },
+              { points: [{x:5,y:15},{x:20,y:15},{x:20,y:8},{x:5,y:8}], speed: 760 }
+            ],
+            actions: [
+              { col: 14, row: 11, type: 'MITSTREITER TREFFEN', icon: 'M' },
+              { col: 24, row: 13, type: 'KABEL SABOTIEREN', icon: 'S' },
+              { col: 7, row: 7, type: 'FLUGBLÄTTER VERTEILEN', icon: 'F' }
             ]
           }
         ];
@@ -193,11 +231,34 @@
             if (this.map[row][col] === '#') {
               const x = col * TILE;
               const y = row * TILE;
-              this.mapGraphics.fillStyle(((col + row) % 3 === 0) ? 0x263f38 : 0x314941).fillRect(x + 2, y + 2, TILE - 4, TILE - 4);
-              this.mapGraphics.fillStyle(0x4a3b31).fillTriangle(x + 1, y + 3, x + TILE / 2, y - 8, x + TILE - 1, y + 3);
-              this.mapGraphics.lineStyle(2, 0x1d2928).strokeTriangle(x + 1, y + 3, x + TILE / 2, y - 8, x + TILE - 1, y + 3);
-              this.mapGraphics.fillStyle(0xe4c66c).fillRect(x + 7, y + 10, 7, 7).fillRect(x + 18, y + 10, 7, 7);
-              this.mapGraphics.lineStyle(1, 0x26352f).strokeRect(x + 7, y + 10, 7, 7).strokeRect(x + 18, y + 10, 7, 7);
+              const variant = (col * 5 + row * 3 + this.levelIndex) % 5;
+              const facadeColors = [0x263f38, 0x314941, 0x5e6b57, 0x6d5b4e, 0x5b6658];
+              this.mapGraphics.fillStyle(facadeColors[variant]).fillRect(x + 2, y + 2, TILE - 4, TILE - 4);
+
+              if (variant === 1 || variant === 4) {
+                this.mapGraphics.fillStyle(0x3e3028).fillTriangle(x + 1, y + 4, x + TILE / 2, y - 10, x + TILE - 1, y + 4);
+                this.mapGraphics.lineStyle(2, 0x1d2928).strokeTriangle(x + 1, y + 4, x + TILE / 2, y - 10, x + TILE - 1, y + 4);
+              } else if (variant === 2) {
+                this.mapGraphics.fillStyle(0x493931).fillRect(x + 1, y - 5, TILE - 2, 10);
+                this.mapGraphics.lineStyle(2, 0x1d2928).strokeRect(x + 1, y - 5, TILE - 2, 10);
+              } else {
+                this.mapGraphics.fillStyle(0x4a3b31).fillTriangle(x + 1, y + 3, x + TILE / 2, y - 8, x + TILE - 1, y + 3);
+                this.mapGraphics.lineStyle(2, 0x1d2928).strokeTriangle(x + 1, y + 3, x + TILE / 2, y - 8, x + TILE - 1, y + 3);
+              }
+
+              if (variant === 3) {
+                this.mapGraphics.fillStyle(0xc6b66f).fillRect(x + 5, y + 9, TILE - 10, 7);
+                this.mapGraphics.lineStyle(1, 0x26352f).strokeRect(x + 5, y + 9, TILE - 10, 7);
+              } else {
+                const windowSize = variant === 4 ? 8 : 7;
+                this.mapGraphics.fillStyle(0xe4c66c).fillRect(x + 7, y + 12, windowSize, windowSize).fillRect(x + 18, y + 12, windowSize, windowSize);
+                this.mapGraphics.lineStyle(1, 0x26352f).strokeRect(x + 7, y + 12, windowSize, windowSize).strokeRect(x + 18, y + 12, windowSize, windowSize);
+              }
+
+              if (variant === 0 && (row + col) % 4 === 0) {
+                this.mapGraphics.fillStyle(0x26352f).fillRect(x + 12, y + 22, 9, 9);
+                this.mapGraphics.fillStyle(0xd7c78f).fillRect(x + 14, y + 24, 5, 7);
+              }
             } else {
               const p = this.tileCenter(col, row);
               this.mapGraphics.fillStyle((col + row) % 5 === 0 ? 0x1d2928 : 0x172220).fillCircle(p.x, p.y, 2);
@@ -227,13 +288,14 @@
         const exitCircle = this.add.circle(0, 0, 20, 0x7eb77d, 0.55).setStrokeStyle(4, 0xdce8d4);
         const exitText = this.add.text(0, 0, 'Flucht', { fontFamily: 'Georgia, serif', fontSize: '10px', fontStyle:'bold', color:'#26352f' }).setOrigin(0.5);
         this.exitMarker.add([exitCircle, exitText]).setDepth(4);
+        this.exitMarker.setAlpha(0.22);
         this.exitPos = exitPos;
 
         this.actionMarkers = this.level.actions.map((action) => {
           const center = this.tileCenter(action.col, action.row);
           const marker = this.add.container(center.x, center.y);
           const circle = this.add.circle(0, 0, 18, 0xe4c66c).setStrokeStyle(3, 0x26352f);
-          const text = this.add.text(0, 0, '!', { fontFamily:'Georgia, serif', fontSize:'18px', fontStyle:'bold', color:'#26352f' }).setOrigin(0.5);
+          const text = this.add.text(0, 0, action.icon || '!', { fontFamily:'Georgia, serif', fontSize:'18px', fontStyle:'bold', color:'#26352f' }).setOrigin(0.5);
           marker.add([circle, text]).setDepth(5);
           action.done = false;
           action.marker = marker;
@@ -250,6 +312,8 @@
           lamp.pointIndex = 0;
           lamp.nextMove = 0;
           lamp.direction = {x:1,y:0};
+          lamp.beamBaseAngle = 0;
+          lamp.nextSwing = 800 + Math.random() * 2200;
           lamp.index = index;
           lamp.speed = patrol.speed;
           lamp.points = patrol.points;
@@ -265,12 +329,13 @@
         this.phase = 'playing';
         this.elapsed = 0;
         this.doneActions = 0;
-        this.deadline = 90000;
+        this.deadline = this.level.timeLimit * 1000;
         this.shieldUntil = 0;
         this.detected = false;
         this.currentDirection = {x:0,y:0};
         this.queuedDirection = {x:0,y:0};
         this.lastMoveTime = 0;
+        this.lastExitHint = '';
 
         this.level.actions.forEach((action) => {
           action.done = false;
@@ -278,6 +343,7 @@
         });
 
         progress.textContent = `${this.level.name} · 00:00 · 0 / ${this.level.actions.length}`;
+        this.exitMarker.setAlpha(0.22);
         message.textContent = 'Bewege dich zwischen Schatten und Gassen';
         overlay.hidden = true;
         setControls(true);
@@ -364,15 +430,15 @@
       }
 
       drawPatrolBeam(patrol) {
-        const dx = this.player.x - patrol.x;
-        const dy = this.player.y - patrol.y;
-        let direction = patrol.direction;
-        if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
-          const patrolDirection = Math.atan2(dy, dx);
-          direction = {x:Math.cos(patrolDirection), y:Math.sin(patrolDirection)};
+        if (this.elapsed >= patrol.nextSwing) {
+          patrol.nextSwing = this.elapsed + 1800 + Math.random() * 2200;
+          patrol.beamSwing = (Math.random() - 0.5) * 1.1;
         }
-        const angle = Math.atan2(direction.y, direction.x);
-        const range = 170;
+        if (patrol.beamSwing === undefined) patrol.beamSwing = 0;
+
+        const baseAngle = Math.atan2(patrol.direction.y, patrol.direction.x);
+        const angle = baseAngle + patrol.beamSwing;
+        const range = this.level.beamRange;
         const halfAngle = 0.26;
         const points = [{x:patrol.x,y:patrol.y}];
         for (let i=0;i<=24;i++) {
@@ -396,7 +462,14 @@
         this.phase = 'finished';
         setControls(false);
         if (success) {
-          setOverlay('Flucht gelungen', 'Hannie hat die Nachricht übergeben, die Sabotage abgeschlossen und den Hinterhof verlassen.', 'Noch einmal spielen');
+          if (this.levelIndex < this.levels.length - 1) {
+            this.pendingNextLevel = true;
+            const nextName = this.levels[this.levelIndex + 1].name;
+            setOverlay(`Level ${this.levelIndex + 1} geschafft`, `Die Mission „${this.level.name}“ ist abgeschlossen. Das nächste Level „${nextName}“ wartet.`, 'Nächstes Level');
+          } else {
+            this.pendingNextLevel = false;
+            setOverlay('Alle drei Nächte geschafft', 'Hannie hat alle Widerstandsmissionen erfolgreich abgeschlossen: Flugblätter, Sabotage und Mitstreiter-Treffen.', 'Noch einmal spielen');
+          }
         } else {
           setOverlay('Erfasst', 'Der Scheinwerfer hat Hannie entdeckt. Warte auf die Patrouille, nutze Schatten und beobachte den Lichtkegel.', 'Erneut versuchen');
         }
@@ -452,10 +525,10 @@
             const distance = Phaser.Math.Distance.Between(this.player.x, this.player.y, patrol.x, patrol.y);
             const dx = this.player.x - patrol.x;
             const dy = this.player.y - patrol.y;
-            const beamAngle = Math.atan2(patrol.direction.y, patrol.direction.x);
+            const beamAngle = Math.atan2(patrol.direction.y, patrol.direction.x) + (patrol.beamSwing || 0);
             const playerAngle = Math.atan2(dy, dx);
             const angleDiff = Math.abs(Phaser.Math.Angle.Wrap(playerAngle - beamAngle));
-            const visibleDistance = this.beamDistance(patrol.x, patrol.y, beamAngle, 170);
+            const visibleDistance = this.beamDistance(patrol.x, patrol.y, beamAngle, this.level.beamRange);
             const lineVisible = this.hasLineOfSight(patrol.x, patrol.y, this.player.x, this.player.y);
             if (!inShadow && lineVisible && ((distance < visibleDistance && angleDiff < 0.26) || distance < 28)) {
               this.finish(false);
@@ -464,13 +537,18 @@
         });
 
         if (this.doneActions === this.level.actions.length) {
+          this.exitMarker.setAlpha(1);
+          if (this.lastExitHint !== 'active') {
+            message.textContent = 'Alle Aufgaben erledigt – gehe zur grünen Fluchtstelle.';
+            this.lastExitHint = 'active';
+          }
           const exitDistance = Phaser.Math.Distance.Between(this.player.x, this.player.y, this.exitPos.x * TILE + TILE / 2, this.exitPos.y * TILE + TILE / 2);
           if (exitDistance < 36) this.finish(true);
         }
 
         const seconds = Math.floor(this.elapsed / 1000);
         progress.textContent = `${this.level.name} · ${this.formatTime()} · ${this.doneActions} / ${this.level.actions.length}`;
-        if (seconds >= 90) {
+        if (seconds >= this.level.timeLimit) {
           this.finish(false);
         }
       }
@@ -509,6 +587,10 @@
   }
 
   function startMission() {
+    if (scene?.pendingNextLevel) {
+      scene.beginNextLevel();
+      return;
+    }
     wantsStart = true;
     loadEngine();
   }
