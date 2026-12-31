@@ -121,7 +121,7 @@
             start: { x: 75, y: 500 },
             blocks: [{ x: 255, y: 190, width: 128, height: 108 }, { x: 510, y: 80, width: 145, height: 98 }, { x: 735, y: 205, width: 128, height: 96 }, { x: 895, y: 470, width: 112, height: 72 }, { x: 90, y: 90, width: 100, height: 82 }],
             destinations: [{ x: 160, y: 420, label: 'A' }, { x: 470, y: 185, label: 'B' }, { x: 815, y: 390, label: 'C' }],
-            powerups: [{ x: 330, y: 470, kind: 'speed', label: 'FAHRRAD' }, { x: 620, y: 130, kind: 'shield', label: 'DUNKLER MANTEL' }, { x: 870, y: 260, kind: 'speed', label: 'FAHRRAD' }, { x: 610, y: 500, kind: 'shield', label: 'DUNKLER MANTEL' }],
+            powerups: [{ x: 330, y: 470, kind: 'speed', label: 'FAHRRAD' }, { x: 620, y: 130, kind: 'shield', label: 'DUNKLER MANTEL' }],
             light: { x: 480, y: 76, range: 365, originX: 235, originSpeed: 4400, directionSpeed: 2300 }
           },
           {
@@ -129,8 +129,7 @@
             start: { x: 78, y: 510 },
             blocks: [{ x: 170, y: 95, width: 150, height: 82 }, { x: 390, y: 95, width: 130, height: 82 }, { x: 610, y: 95, width: 150, height: 82 }, { x: 830, y: 95, width: 150, height: 82 }, { x: 170, y: 310, width: 150, height: 82 }, { x: 390, y: 310, width: 130, height: 82 }, { x: 610, y: 310, width: 150, height: 82 }, { x: 830, y: 310, width: 150, height: 82 }, { x: 280, y: 500, width: 170, height: 72 }, { x: 700, y: 500, width: 170, height: 72 }],
             destinations: [{ x: 75, y: 220, label: 'A' }, { x: 500, y: 210, label: 'B' }, { x: 885, y: 420, label: 'C' }],
-            powerups: [{ x: 280, y: 210, kind: 'speed', label: 'FAHRRAD' }, { x: 500, y: 410, kind: 'shield', label: 'DUNKLER MANTEL' }, { x: 710, y: 210, kind: 'slow', label: 'SIGNALEMPFÄNGER' }, { x: 885, y: 510, kind: 'speed', label: 'FAHRRAD' }],
-            secrets: [{ x: 75, y: 95, label: '1' }, { x: 500, y: 510, label: '2' }, { x: 885, y: 210, label: '3' }],
+            powerups: [{ x: 280, y: 210, kind: 'speed', label: 'FAHRRAD' }, { x: 500, y: 410, kind: 'shield', label: 'DUNKLER MANTEL' }, { x: 710, y: 210, kind: 'slow', label: 'SIGNALEMPFÄNGER' }],
             light: { x: 500, y: 70, range: 310, originX: 260, originSpeed: 3000, directionSpeed: 1600 },
             patrols: [{ baseX: 300, baseY: 205, ampX: 180, ampY: 35, speed: 2400, direction: Math.PI / 2, range: 210 }, { baseX: 690, baseY: 420, ampX: 150, ampY: 90, speed: 2700, direction: Math.PI, range: 210 }]
           },
@@ -139,8 +138,7 @@
             start: { x: 70, y: 520 },
             blocks: [{ x: 180, y: 120, width: 150, height: 70 }, { x: 430, y: 120, width: 180, height: 70 }, { x: 720, y: 120, width: 150, height: 70 }, { x: 190, y: 330, width: 180, height: 58 }, { x: 470, y: 330, width: 120, height: 58 }, { x: 730, y: 330, width: 180, height: 58 }, { x: 330, y: 500, width: 160, height: 58 }, { x: 650, y: 500, width: 160, height: 58 }],
             destinations: [{ x: 75, y: 220, label: 'A' }, { x: 480, y: 220, label: 'B' }, { x: 890, y: 430, label: 'C' }],
-            powerups: [{ x: 290, y: 230, kind: 'speed', label: 'FAHRRAD' }, { x: 470, y: 430, kind: 'shield', label: 'DUNKLER MANTEL' }, { x: 700, y: 230, kind: 'slow', label: 'SIGNALEMPFÄNGER' }, { x: 890, y: 520, kind: 'speed', label: 'FAHRRAD' }, { x: 75, y: 430, kind: 'shield', label: 'DUNKLER MANTEL' }],
-            secrets: [{ x: 180, y: 215, label: '1' }, { x: 610, y: 220, label: '2' }, { x: 890, y: 120, label: '3' }, { x: 610, y: 520, label: '4' }],
+            powerups: [{ x: 290, y: 230, kind: 'speed', label: 'FAHRRAD' }, { x: 470, y: 430, kind: 'shield', label: 'DUNKLER MANTEL' }, { x: 700, y: 230, kind: 'slow', label: 'SIGNALEMPFÄNGER' }],
             light: { x: 480, y: 65, range: 280, originX: 300, originSpeed: 2200, directionSpeed: 1200 },
             patrols: [{ baseX: 220, baseY: 180, ampX: 120, ampY: 210, speed: 1900, direction: 0, range: 190 }, { baseX: 550, baseY: 260, ampX: 260, ampY: 100, speed: 2100, direction: Math.PI, range: 190 }, { baseX: 780, baseY: 430, ampX: 110, ampY: 100, speed: 1800, direction: -Math.PI / 2, range: 180 }]
           }
@@ -160,15 +158,6 @@
           this.walls.add(wall);
         });
         this.powerups = level.powerups.map((powerup) => ({ ...powerup, collected: false }));
-        this.secretCount = 0;
-        this.secrets = (level.secrets || []).map((secret) => ({ ...secret, collected: false }));
-        this.secretMarkers = this.secrets.map((secret) => {
-          const container = this.add.container(secret.x, secret.y);
-          const shape = this.add.star(0, 0, 5, 10, 18, 0xefe0b1).setStrokeStyle(3, 0x963b3b);
-          const label = this.add.text(0, 0, '?', { fontFamily: 'Georgia, serif', fontSize: '15px', fontStyle: 'bold', color: '#963b3b' }).setOrigin(0.5);
-          container.add([shape, label]).setDepth(5);
-          return container;
-        });
         this.powerMarkers = this.powerups.map((powerup) => {
           const color = powerup.kind === 'speed' ? 0xf0c96f : 0xb5d1ca;
           const container = this.add.container(powerup.x, powerup.y);
@@ -378,7 +367,7 @@
           this.patrolGraphics.fillStyle(0xf5df9a).fillCircle(originX, originY, 7);
           if (!this.patrolLabels) this.patrolLabels = [];
           if (!this.patrolLabels[index]) {
-            this.patrolLabels[index] = this.add.text(0, 0, `P${index + 1}`, { fontFamily: 'Georgia, serif', fontSize: '15px', fontStyle: 'bold', color: '#263b35', backgroundColor: '#ffed9f', padding: { x: 6, y: 3 } }).setOrigin(0.5).setDepth(7);
+            this.patrolLabels[index] = this.add.text(0, 0, 'Patrouille', { fontFamily: 'Georgia, serif', fontSize: '13px', fontStyle: 'bold', color: '#263b35', backgroundColor: '#ffed9f', padding: { x: 5, y: 2 } }).setOrigin(0.5).setDepth(7);
           }
           this.patrolLabels[index].setPosition(originX, originY - 48).setVisible(true);
           return { originX, originY, direction, halfAngle, range };
@@ -393,7 +382,6 @@
         if (this.touchMarker) this.touchMarker.clear();
         this.elapsed = 0;
         this.delivered = 0;
-        this.secretCount = 0;
         this.lastMessage = '';
         this.feedbackUntil = 0;
         this.phase = 'playing';
@@ -413,11 +401,7 @@
           destination.done = false;
           this.markers[index].setAlpha(1);
         });
-        this.secrets.forEach((secret, index) => {
-          secret.collected = false;
-          this.secretMarkers[index].setAlpha(1);
-        });
-        progress.textContent = `Level ${this.levelIndex + 1} · Flugblätter: 0 / 3` + (this.secrets.length ? ` · Hinweise: 0 / ${this.secrets.length}` : '');
+        progress.textContent = `Level ${this.levelIndex + 1} · Flugblätter: 0 / 3`;
         message.textContent = 'Unterwegs';
         overlay.hidden = true;
         setControls(true);
@@ -440,7 +424,7 @@
         this.destinations[index].done = true;
         this.markers[index].setAlpha(0.3);
         this.delivered++;
-        progress.textContent = `Level ${this.levelIndex + 1} · Flugblätter: ${this.delivered} / 3` + (this.secrets.length ? ` · Hinweise: ${this.secretCount} / ${this.secrets.length}` : '');
+        progress.textContent = `Level ${this.levelIndex + 1} · Flugblätter: ${this.delivered} / 3`;
         if (this.delivered === this.destinations.length) {
           this.finish(true);
         } else {
@@ -463,8 +447,8 @@
             this.pendingNextLevel = true;
             const nextLevel = this.levels[this.levelIndex + 1];
             const nextText = this.levelIndex === 0
-              ? `Das nächste Level „${nextLevel.name}“ bringt zwei bewegliche Patrouillen P1 und P2 mit gelben Lichtkegeln und drei optionalen Hinweisen.`
-              : `Das nächste Level „${nextLevel.name}“ bringt drei schnelle Patrouillen P1 bis P3 mit gelben Lichtkegeln und vier optionalen Hinweisen.`;
+              ? `Das nächste Level „${nextLevel.name}“ bringt zwei bewegliche Patrouillen mit gelben Lichtkegeln.`
+              : `Das nächste Level „${nextLevel.name}“ bringt drei schnelle Patrouillen mit gelben Lichtkegeln.`;
             setOverlay(`Level ${this.levelIndex + 1} geschafft`, `Die Karte „${this.levels[this.levelIndex].name}“ ist abgeschlossen. ${nextText}`, 'Nächstes Level');
           } else {
             this.pendingNextLevel = false;
@@ -542,17 +526,6 @@
             return;
           }
         }
-        this.secrets.forEach((secret, index) => {
-          if (!secret.collected && Phaser.Math.Distance.Between(this.player.x, this.player.y, secret.x, secret.y) < 34) {
-            secret.collected = true;
-            this.secretCount++;
-            this.secretMarkers[index].setAlpha(0.15);
-            message.textContent = `Hinweis ${secret.label} gefunden!`;
-            this.feedbackUntil = this.elapsed + 1800;
-            progress.textContent = `Level ${this.levelIndex + 1} · Flugblätter: ${this.delivered} / 3 · Hinweise: ${this.secretCount} / ${this.secrets.length}`;
-          }
-        });
-
         this.powerups.forEach((powerup, index) => {
           if (!powerup.collected && Phaser.Math.Distance.Between(this.player.x, this.player.y, powerup.x, powerup.y) < 38) {
             powerup.collected = true;
