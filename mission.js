@@ -440,7 +440,8 @@
         directions.clear();
         touchTarget = null;
         this.pendingNextLevel = false;
-        this.scene.restart({ levelIndex: Number.isInteger(levelIndex) ? levelIndex : this.levelIndex });
+        this.scene.stop();
+        this.scene.start('red-hair-black-night', { levelIndex: Number.isInteger(levelIndex) ? levelIndex : this.levelIndex });
       }
 
       begin() {
@@ -654,7 +655,8 @@
         wantsStart = true;
         const nextIndex = this.levelIndex < this.levels.length - 1 ? this.levelIndex + 1 : 0;
         this.pendingNextLevel = false;
-        this.scene.restart({ levelIndex: nextIndex });
+        this.scene.stop();
+        this.scene.start('red-hair-black-night', { levelIndex: nextIndex });
       }
 
       update(time, delta) {
