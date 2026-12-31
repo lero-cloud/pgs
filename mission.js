@@ -119,7 +119,7 @@
           {
             name: 'MARKTPLATZ',
             start: { x: 75, y: 500 },
-            blocks: [{ x: 255, y: 190, width: 150, height: 130 }, { x: 510, y: 80, width: 170, height: 120 }, { x: 735, y: 205, width: 150, height: 115 }, { x: 895, y: 470, width: 130, height: 82 }, { x: 90, y: 90, width: 115, height: 100 }],
+            blocks: [{ x: 255, y: 190, width: 128, height: 108 }, { x: 510, y: 80, width: 145, height: 98 }, { x: 735, y: 205, width: 128, height: 96 }, { x: 895, y: 470, width: 112, height: 72 }, { x: 90, y: 90, width: 100, height: 82 }],
             destinations: [{ x: 160, y: 420, label: 'A' }, { x: 470, y: 185, label: 'B' }, { x: 815, y: 390, label: 'C' }],
             powerups: [{ x: 330, y: 470, kind: 'speed', label: 'FAHRRAD' }, { x: 620, y: 130, kind: 'shield', label: 'DUNKLER MANTEL' }, { x: 870, y: 260, kind: 'speed', label: 'FAHRRAD' }, { x: 610, y: 500, kind: 'shield', label: 'DUNKLER MANTEL' }],
             light: { x: 480, y: 76, range: 365, originX: 235, originSpeed: 4400, directionSpeed: 2300 }
@@ -127,7 +127,7 @@
           {
             name: 'GRACHT-LABYRINTH',
             start: { x: 70, y: 520 },
-            blocks: [{ x: 210, y: 150, width: 180, height: 44 }, { x: 210, y: 330, width: 44, height: 210 }, { x: 410, y: 220, width: 180, height: 44 }, { x: 410, y: 430, width: 44, height: 180 }, { x: 610, y: 145, width: 44, height: 190 }, { x: 610, y: 350, width: 180, height: 44 }, { x: 820, y: 220, width: 160, height: 44 }, { x: 820, y: 470, width: 44, height: 170 }],
+            blocks: [{ x: 210, y: 150, width: 155, height: 38 }, { x: 210, y: 330, width: 38, height: 180 }, { x: 410, y: 220, width: 155, height: 38 }, { x: 410, y: 430, width: 38, height: 150 }, { x: 610, y: 145, width: 38, height: 160 }, { x: 610, y: 350, width: 155, height: 38 }, { x: 820, y: 220, width: 138, height: 38 }, { x: 820, y: 470, width: 38, height: 145 }],
             destinations: [{ x: 85, y: 430, label: 'A' }, { x: 500, y: 310, label: 'B' }, { x: 885, y: 105, label: 'C' }],
             powerups: [{ x: 310, y: 240, kind: 'speed', label: 'FAHRRAD' }, { x: 520, y: 140, kind: 'shield', label: 'DUNKLER MANTEL' }, { x: 720, y: 480, kind: 'slow', label: 'NEBELKAPPE' }, { x: 880, y: 330, kind: 'speed', label: 'FAHRRAD' }, { x: 135, y: 520, kind: 'shield', label: 'DUNKLER MANTEL' }],
             light: { x: 760, y: 70, range: 330, originX: 300, originSpeed: 3600, directionSpeed: 1800 },
@@ -136,7 +136,7 @@
           {
             name: 'GÜTERBAHNHOF',
             start: { x: 55, y: 525 },
-            blocks: [{ x: 150, y: 155, width: 180, height: 60 }, { x: 150, y: 360, width: 60, height: 220 }, { x: 330, y: 290, width: 220, height: 50 }, { x: 330, y: 470, width: 50, height: 130 }, { x: 500, y: 150, width: 180, height: 50 }, { x: 590, y: 330, width: 60, height: 230 }, { x: 720, y: 180, width: 190, height: 55 }, { x: 790, y: 390, width: 55, height: 190 }, { x: 880, y: 270, width: 120, height: 55 }],
+            blocks: [{ x: 150, y: 155, width: 145, height: 52 }, { x: 150, y: 360, width: 52, height: 190 }, { x: 330, y: 290, width: 190, height: 44 }, { x: 330, y: 470, width: 44, height: 110 }, { x: 500, y: 150, width: 150, height: 44 }, { x: 590, y: 330, width: 52, height: 200 }, { x: 720, y: 180, width: 155, height: 48 }, { x: 790, y: 390, width: 48, height: 160 }, { x: 880, y: 270, width: 105, height: 48 }],
             destinations: [{ x: 55, y: 255, label: 'A' }, { x: 520, y: 520, label: 'B' }, { x: 900, y: 510, label: 'C' }],
             powerups: [{ x: 250, y: 520, kind: 'speed', label: 'FAHRRAD' }, { x: 420, y: 80, kind: 'shield', label: 'DUNKLER MANTEL' }, { x: 690, y: 290, kind: 'slow', label: 'NEBELKAPPE' }, { x: 880, y: 120, kind: 'speed', label: 'FAHRRAD' }, { x: 520, y: 220, kind: 'shield', label: 'DUNKLER MANTEL' }, { x: 745, y: 510, kind: 'slow', label: 'NEBELKAPPE' }],
             light: { x: 540, y: 70, range: 300, originX: 380, originSpeed: 2600, directionSpeed: 1400 },
@@ -202,6 +202,21 @@
         art.lineStyle(2, 0x526d61).lineBetween(50, 165, 80, 165).lineBetween(65, 150, 65, 180).lineBetween(876, 174, 906, 174).lineBetween(891, 159, 891, 189).lineBetween(296, 495, 324, 495).lineBetween(310, 481, 310, 509);
         art.fillStyle(0xf3d98a).fillRect(420, 318, 12, 12).fillRect(422, 320, 8, 8);
         art.fillStyle(0x253a35).fillRect(420, 286, 12, 32).fillRect(420, 330, 12, 38);
+        if (this.levelIndex === 2) {
+          art.fillStyle(0x6f7d76).fillRect(0, 232, 960, 34).fillRect(0, 430, 960, 34);
+          art.fillStyle(0x69766f).fillRect(285, 0, 34, 576).fillRect(650, 0, 34, 576);
+          art.lineStyle(4, 0xd4b889, 0.9).lineBetween(0, 249, 960, 249).lineBetween(0, 447, 960, 447);
+          art.lineStyle(3, 0x253a35, 0.9).lineBetween(302, 0, 302, 576).lineBetween(667, 0, 667, 576);
+          art.lineStyle(3, 0xe9e1cb, 0.95);
+          for (let position = 18; position < 960; position += 48) {
+            art.lineBetween(position, 242, position, 256);
+            art.lineBetween(position, 440, position, 454);
+            art.lineBetween(295, position % 576, 309, position % 576);
+            art.lineBetween(660, position % 576, 674, position % 576);
+          }
+          art.fillStyle(0x56665e).fillRect(360, 210, 220, 18).fillRect(690, 470, 180, 18);
+          art.lineStyle(3, 0xdbe4d8).strokeRect(360, 210, 220, 18).strokeRect(690, 470, 180, 18);
+        }
         art.lineStyle(4, 0x253a35).strokeRect(8, 8, 944, 560);
         art.fillStyle(0xf3d98a).fillCircle(160, 420, 13).fillCircle(470, 185, 13).fillCircle(815, 390, 13);
         art.lineStyle(3, 0x963b3b).strokeCircle(160, 420, 22).strokeCircle(470, 185, 22).strokeCircle(815, 390, 22);
@@ -211,30 +226,30 @@
       drawBuildings() {
         const colors = [0x9e7569, 0x879a88, 0x8b8880, 0x9a8f7d, 0x718b83];
         this.blocks.forEach((block, index) => {
-          const left = block.x - block.width / 2;
-          const top = block.y - block.height / 2;
-          this.buildings.fillStyle(0x263b35, 0.2).fillRect(left + 8, top + 8, block.width, block.height);
-          this.buildings.fillStyle(colors[index]).fillRect(left, top, block.width, block.height);
-          this.buildings.lineStyle(5, 0x253a35).strokeRect(left, top, block.width, block.height);
-          this.buildings.fillStyle(0x4a3b31).fillTriangle(left - 8, top, left + block.width / 2, top - 42, left + block.width + 8, top);
-          this.buildings.lineStyle(4, 0x263b35).strokeTriangle(left - 8, top, left + block.width / 2, top - 42, left + block.width + 8, top);
-          this.buildings.fillStyle(0x465b52).fillRect(left + 8, top + 8, block.width - 16, 29);
-          this.buildings.fillStyle(0xdce7d8).fillRect(left + 15, top + 16, block.width - 30, 13);
+          const compactScale = this.levelIndex === 2 ? 0.82 : 0.92;
+          const compactWidth = block.width * compactScale;
+          const compactHeight = block.height * compactScale;
+          const left = block.x - compactWidth / 2;
+          const top = block.y - compactHeight / 2;
+          this.buildings.fillStyle(0x263b35, 0.2).fillRect(left + 7, top + 7, compactWidth, compactHeight);
+          this.buildings.fillStyle(colors[index]).fillRect(left, top, compactWidth, compactHeight);
+          this.buildings.lineStyle(4, 0x253a35).strokeRect(left, top, compactWidth, compactHeight);
+          this.buildings.fillStyle(0x4a3b31).fillTriangle(left - 7, top, block.x, top - 34, left + compactWidth + 7, top);
+          this.buildings.lineStyle(3, 0x263b35).strokeTriangle(left - 7, top, block.x, top - 34, left + compactWidth + 7, top);
+          this.buildings.fillStyle(0x465b52).fillRect(left + 7, top + 7, compactWidth - 14, 24);
+          this.buildings.fillStyle(0xdce7d8).fillRect(left + 13, top + 13, compactWidth - 26, 11);
           this.buildings.lineStyle(2, 0x253a35, 0.5);
-          for (let hatch = 20; hatch < block.width - 15; hatch += 18) this.buildings.lineBetween(left + hatch, top + 40, left + hatch + 10, top + 50);
+          for (let hatch = 18; hatch < compactWidth - 12; hatch += 16) this.buildings.lineBetween(left + hatch, top + 34, left + hatch + 8, top + 43);
           this.buildings.lineStyle(2, 0x4e685b, 0.5);
-          for (let line = top + 50; line < top + block.height - 10; line += 19) this.buildings.lineBetween(left + 8, line, left + block.width - 8, line);
-          this.buildings.fillStyle(0xf2eee3).fillRect(left + 20, top + 61, 25, 30).fillRect(left + block.width - 45, top + 61, 25, 30);
-          this.buildings.lineStyle(3, 0x253a35).strokeRect(left + 20, top + 61, 25, 30).strokeRect(left + block.width - 45, top + 61, 25, 30);
-          this.buildings.lineStyle(2, 0x8c9f96).lineBetween(left + 32, top + 62, left + 32, top + 90).lineBetween(left + block.width - 33, top + 62, left + block.width - 33, top + 90);
-          this.buildings.fillStyle(0x263b35).fillRect(left + block.width / 2 - 16, top + block.height - 38, 32, 38);
-          this.buildings.fillStyle(0xe4cfa5).fillRect(left + block.width / 2 - 10, top + block.height - 31, 20, 31);
-          this.buildings.fillStyle(0x263b35).fillRect(left + 12, top + 17, block.width - 24, 8);
-          this.buildings.fillStyle(0xf1e7cf).fillRect(left + 16, top + 50, block.width - 32, 7);
-          this.buildings.lineStyle(2, 0x263b35).strokeRect(left + 16, top + 50, block.width - 32, 7);
-          this.buildings.fillStyle(colors[index]).fillCircle(left + block.width - 8, top + 24, 5);
+          for (let line = top + 44; line < top + compactHeight - 8; line += 16) this.buildings.lineBetween(left + 7, line, left + compactWidth - 7, line);
+          const windowSize = Math.min(21, compactWidth * 0.18);
+          this.buildings.fillStyle(0xf2eee3).fillRect(left + 16, top + 50, windowSize, 24).fillRect(left + compactWidth - 16 - windowSize, top + 50, windowSize, 24);
+          this.buildings.lineStyle(2, 0x253a35).strokeRect(left + 16, top + 50, windowSize, 24).strokeRect(left + compactWidth - 16 - windowSize, top + 50, windowSize, 24);
+          this.buildings.fillStyle(0x263b35).fillRect(block.x - 13, top + compactHeight - 32, 26, 32);
+          this.buildings.fillStyle(0xe4cfa5).fillRect(block.x - 8, top + compactHeight - 26, 16, 26);
+          this.buildings.fillStyle(colors[index]).fillCircle(left + compactWidth - 7, top + 20, 4);
           const buildingNames = ['BÄCKEREI', 'APOTHEKE', 'DRUCKEREI', 'HAUS', 'WERKSTATT', 'WÄCHTERHAUS', 'WARENHAUS', 'MAGAZIN', 'BAHNHOF'];
-          this.add.text(left + block.width / 2, top - 58, buildingNames[index % buildingNames.length], { fontFamily: 'Georgia, serif', fontSize: '15px', fontStyle: 'bold', color: '#263b35', backgroundColor: '#f5f1e5', padding: { x: 7, y: 3 } }).setOrigin(0.5).setDepth(4);
+          this.add.text(block.x, top - 46, buildingNames[index % buildingNames.length], { fontFamily: 'Georgia, serif', fontSize: '13px', fontStyle: 'bold', color: '#263b35', backgroundColor: '#f5f1e5', padding: { x: 6, y: 2 } }).setOrigin(0.5).setDepth(4);
         });
       }
 
@@ -281,8 +296,8 @@
           points.push({ x: originX + Math.cos(angle) * distance, y: originY + Math.sin(angle) * distance });
         }
         this.beam.clear();
-        this.beam.fillStyle(0xf7df86, 0.48).fillPoints(points, true);
-        this.beam.lineStyle(2, 0xffe6a3, 0.8).strokePoints(points, true);
+        this.beam.fillStyle(0xffdc62, 0.58).fillPoints(points, true);
+        this.beam.lineStyle(4, 0xfff1a8, 1).strokePoints(points, true);
         this.guard.clear();
         this.guard.fillStyle(0x243b35).fillCircle(originX, originY, 20);
         this.guard.lineStyle(4, 0xf2eee1).strokeCircle(originX, originY, 20);
@@ -307,10 +322,19 @@
             const distance = this.lightDistance(originX, originY, angle, range);
             points.push({ x: originX + Math.cos(angle) * distance, y: originY + Math.sin(angle) * distance });
           }
-          this.patrolGraphics.fillStyle(index % 2 ? 0xe4a36b : 0xe35d5d, 0.34).fillPoints(points, true);
-          this.patrolGraphics.lineStyle(2, 0xf5c06d, 0.9).strokePoints(points, true);
-          this.patrolGraphics.fillStyle(0x963b3b).fillCircle(originX, originY, 16);
-          this.patrolGraphics.lineStyle(3, 0xf5f1e5).strokeCircle(originX, originY, 16);
+          const pulse = 0.42 + 0.12 * Math.sin(patrolTime / 260 + index);
+          this.patrolGraphics.fillStyle(index % 2 ? 0xffc86b : 0xff7770, pulse).fillPoints(points, true);
+          this.patrolGraphics.lineStyle(5, 0xffeca8, 0.95).strokePoints(points, true);
+          this.patrolGraphics.lineStyle(3, 0x963b3b, 1).strokeCircle(originX, originY, 28);
+          this.patrolGraphics.fillStyle(0x963b3b).fillCircle(originX, originY, 19);
+          this.patrolGraphics.lineStyle(4, 0xf5f1e5).strokeCircle(originX, originY, 19);
+          this.patrolGraphics.fillStyle(0xffe7a0).fillCircle(originX, originY, 8);
+          this.patrolGraphics.fillStyle(0xf5f1e5).fillCircle(originX - 11, originY - 11, 3).fillCircle(originX + 11, originY - 11, 3);
+          if (!this.patrolLabels) this.patrolLabels = [];
+          if (!this.patrolLabels[index]) {
+            this.patrolLabels[index] = this.add.text(0, 0, `P${index + 1}`, { fontFamily: 'Georgia, serif', fontSize: '15px', fontStyle: 'bold', color: '#963b3b', backgroundColor: '#fff1bd', padding: { x: 5, y: 2 } }).setOrigin(0.5).setDepth(7);
+          }
+          this.patrolLabels[index].setPosition(originX, originY - 38).setVisible(true);
           return { originX, originY, direction, halfAngle, range };
         });
       }
@@ -333,6 +357,7 @@
         this.speedUntil = 0;
         this.shieldUntil = 0;
         this.patrolSlowUntil = 0;
+        if (this.patrolLabels) this.patrolLabels.forEach((label) => label.setVisible(false));
         this.powerups.forEach((powerup, index) => {
           powerup.collected = false;
           this.powerMarkers[index].setAlpha(1);
