@@ -38,7 +38,7 @@
 
   function setControls(enabled) {
     controls.forEach((control) => { control.disabled = !enabled; });
-    deliverButton.disabled = !enabled;
+    deliverButton.disabled = true;
   }
 
   function setOverlay(title, text, label) {
@@ -374,6 +374,11 @@
           }
         }
         this.player.setVelocity(vector.x, vector.y);
+        const destinationIndex = this.nearestDestination();
+        if (destinationIndex !== -1) {
+          this.deliver();
+          if (this.phase !== 'playing') return;
+        }
         const light = this.drawLight();
         const dx = this.player.x - light.originX;
         const dy = this.player.y - light.originY;
@@ -410,7 +415,7 @@
           message.textContent = 'Dunkler-Mantel-Bonus aktiv.';
         }
         const near = this.nearestDestination();
-        const nextMessage = near === -1 ? 'Unterwegs' : `Ort ${this.destinations[near].label}: Flugblatt abgeben`;
+        const nextMessage = near === -1 ? 'Unterwegs' : `Ort ${this.destinations[near].label}: Flugblatt wird verteilt`;
         if (nextMessage !== this.lastMessage) {
           message.textContent = nextMessage;
           this.lastMessage = nextMessage;
@@ -480,7 +485,7 @@
   }
 
   startButton.addEventListener('click', startMission);
-  deliverButton.addEventListener('click', () => { if (scene) scene.deliver(); });
+  deliverButton.addEventListener('click', () => {});
   document.getElementById('mission-restart').addEventListener('click', () => {
     if (scene) scene.begin();
     else startMission();
@@ -521,7 +526,6 @@
     if (!scene || scene.phase !== 'playing') return;
     if ((event.key === ' ' || event.key === 'Enter') && event.target === stage) {
       event.preventDefault();
-      if (!event.repeat) scene.deliver();
     }
   });
   window.addEventListener('keyup', (event) => {

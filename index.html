@@ -284,7 +284,7 @@
           <section aria-label="Flugblatt-Mission">
             <div class="mission-hud"><span id="mission-progress">Flugblätter: 0 / 3</span><span id="mission-message" aria-live="polite">Bereit für die Mission</span></div>
             <p class="mission-note"><strong>Boni:</strong> FAHRRAD = für 7 Sekunden schneller; DUNKLER MANTEL = für 6 Sekunden unsichtbar für das Suchlicht.</p>
-            <div class="mission-stage" id="mission-stage" role="application" tabindex="0" aria-label="Spielfeld: mit Pfeiltasten bewegen, mit Leertaste Flugblatt abgeben">
+            <div class="mission-stage" id="mission-stage" role="application" tabindex="0" aria-label="Spielfeld: mit Pfeiltasten bewegen, Flugblätter werden automatisch verteilt">
               <div class="mission-canvas" id="mission-canvas"></div>
               <div class="mission-overlay" id="mission-overlay"><div class="mission-overlay-inner"><h2 id="mission-overlay-title">Flugblatt-Mission</h2><p id="mission-overlay-text">Bringe drei Flugblätter zu den markierten Orten und bleibe außerhalb des Suchlichts.</p><button class="mission-action" id="mission-start" type="button">Mission starten</button></div></div>
             </div>
@@ -295,10 +295,10 @@
                 <button type="button" data-mission-direction="down" aria-label="Nach unten" title="Nach unten" disabled>↓</button>
                 <button type="button" data-mission-direction="right" aria-label="Nach rechts" title="Nach rechts" disabled>→</button>
               </div>
-              <button type="button" class="mission-action" id="mission-deliver" disabled>Flugblatt abgeben</button>
+              <button type="button" class="mission-action" id="mission-deliver" hidden>Automatische Abgabe</button>
               <button type="button" class="restart" id="mission-restart">Neu beginnen</button>
             </div>
-            <p class="mission-note">Steuerung: Pfeiltasten oder Richtungstasten gedrückt halten. Am markierten Ort die Leertaste oder „Flugblatt abgeben“ drücken.</p>
+            <p class="mission-note">Steuerung: Pfeiltasten oder Richtungstasten gedrückt halten. Erreiche A, B und C, dort wird das Flugblatt automatisch verteilt.</p>
           </section>
           <aside class="mission-side"><img src="images/comic.jpg" alt="Comic-Illustration von Hannie Schaft"><h2>Geschichte &amp; Spiel</h2><p>Hannie Schaft transportierte im Widerstand unter anderem illegale Zeitungen. Die Straße, das Suchlicht und diese Mission sind erfunden und bilden keine dokumentierte Aktion nach.</p><p>Mehr über ihr Leben: <a href="https://hannieschaft.nl/biografie/" target="_blank" rel="noopener noreferrer">Nationale Hannie Schaft Stiftung</a> (Niederländisch).</p></aside>
         </div>
