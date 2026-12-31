@@ -619,7 +619,11 @@
 
     function playTone(freq = 440, duration = 0.08, type = 'sine', volume = 0.08) {
       if (!soundEnabled) return;
+      if (!AudioCtx) return;
       if (!audioCtx) audioCtx = new AudioCtx();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
       try {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
@@ -1120,7 +1124,7 @@
             </div>
           </div>
           <div class="text-center">
-            <button onclick="playMorseSequence()" class="px-4 py-1.5 rounded-lg bg-[#242e3f] hover:bg-[#313e54] border border-[#8c7a5b]/40 text-xs text-[#e6dac3]">Morse-Signal abspielen</button>
+            <button type="button" ontouchstart="primeAudio()" onclick="playMorseSequence()" class="px-4 py-1.5 rounded-lg bg-[#242e3f] hover:bg-[#313e54] border border-[#8c7a5b]/40 text-xs text-[#e6dac3]">Morse-Signal abspielen</button>
           </div>
         `);
       }
@@ -1264,7 +1268,19 @@
       }
     }
 
+    function primeAudio() {
+      if (!AudioCtx) return;
+      if (!audioCtx) audioCtx = new AudioCtx();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      playTone(780, 0.025, 'sine', 0.001);
+    }
+
     function playMorseSequence() {
+      primeAudio();
+      if (state.morseTimer) {
+        clearTimeout(state.morseTimer);
+        state.morseTimer = null;
+      }
       if (Math.abs(state.radioFreq - 93.5) >= 0.1) {
         sfx.error();
         setStatus('Stelle zuerst 93.5 MHz ein!', true);
@@ -1277,6 +1293,7 @@
       function step() {
         if (idx >= seq.length) {
           if (lamp) lamp.classList.remove('on');
+          state.morseTimer = null;
           return;
         }
         const dur = seq[idx];
