@@ -163,7 +163,7 @@
               { points: [{x:10,y:15},{x:20,y:15},{x:20,y:11},{x:10,y:11}], speed: 850 }
             ],
             actions: [
-              { col: 14, row: 11, type: 'MITSTREITER TREFFEN', icon: 'M' },
+              { col: 13, row: 11, type: 'MITSTREITER TREFFEN', icon: 'M' },
               { col: 25, row: 13, type: 'FUNKSIGNAL STÖREN', icon: 'S' },
               { col: 17, row: 6, type: 'FLUGBLÄTTER VERTEILEN', icon: 'F' }
             ]
@@ -418,6 +418,11 @@
         this.playerCol += this.currentDirection.x;
         this.playerRow += this.currentDirection.y;
 
+        if (this.doneActions === this.level.actions.length && this.playerCol === this.exitPos.col && this.playerRow === this.exitPos.row) {
+          this.finish(true);
+          return;
+        }
+
         if (touchTarget) {
           const targetCol = Math.max(0, Math.min(COLS - 1, Math.floor(touchTarget.x / TILE)));
           const targetRow = Math.max(0, Math.min(ROWS - 1, Math.floor(touchTarget.y / TILE)));
@@ -607,8 +612,7 @@
             message.textContent = 'Alle Aufgaben erledigt – gehe zur grünen Fluchtstelle.';
             this.lastExitHint = 'active';
           }
-          const exitDistance = Phaser.Math.Distance.Between(this.player.x, this.player.y, this.exitPos.x * TILE + TILE / 2, this.exitPos.y * TILE + TILE / 2);
-          if (exitDistance < 58) this.finish(true);
+          if (this.playerCol === this.exitPos.col && this.playerRow === this.exitPos.row) this.finish(true);
         }
 
         const seconds = Math.floor(this.elapsed / 1000);
