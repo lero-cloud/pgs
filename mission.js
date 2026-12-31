@@ -432,7 +432,7 @@
         patrol.beam = this.add.graphics().setDepth(6);
         patrol.beamSwing = 0;
         this.patrols.push(patrol);
-        message.textContent = 'Alarm! Eine neue Patrouille verlässt das Hauptquartier.';
+        message.textContent = `Alarm! Neue Patrouille. ${this.nextObjectiveText()}`;
       }
 
       restartCurrentLevel(levelIndex) {
@@ -487,9 +487,9 @@
       }
 
       nextObjectiveText() {
-        const next = this.level.actions.find((action) => !action.done);
-        if (!next) return 'Alle Aufgaben erledigt – gehe zur grünen Fluchtstelle.';
-        return `Nächstes Ziel: ${next.type}`;
+        const objectives = this.level.actions.map((action) => `${action.done ? '✓' : '☐'} ${action.type}`).join('  |  ');
+        const exitText = this.doneActions === this.level.actions.length ? '  |  ✓ Grüne Fluchtstelle' : '  |  ☐ Grüne Fluchtstelle';
+        return `${objectives}${exitText}`;
       }
 
       beamDistance(originX, originY, beamAngle, maxDistance) {
@@ -737,7 +737,7 @@
             this.tweens.add({ targets: this.exitMarker, scaleX: 1.08, scaleY: 1.08, duration: 500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
           }
           if (this.lastExitHint !== 'active') {
-            message.textContent = 'Alle Aufgaben erledigt – gehe zur grünen Fluchtstelle.';
+            message.textContent = this.nextObjectiveText();
             this.lastExitHint = 'active';
           }
           if (this.playerCol === this.exitPos.col && this.playerRow === this.exitPos.row) this.finish(true);
