@@ -196,12 +196,12 @@
               '##############################'
             ],
             patrols: [
-              { points: [{x:3,y:5},{x:12,y:5},{x:12,y:12},{x:3,y:12}], speed: 720 },
+              { points: [{x:18,y:7},{x:24,y:7},{x:24,y:11},{x:18,y:11}], speed: 720 },
               { points: [{x:15,y:3},{x:26,y:3},{x:26,y:13},{x:15,y:13}], speed: 830 },
               { points: [{x:5,y:15},{x:20,y:15},{x:20,y:8},{x:5,y:8}], speed: 760 }
             ],
             actions: [
-              { col: 15, row: 10, type: 'MITSTREITER TREFFEN', icon: 'M' },
+              { col: 15, row: 9, type: 'MITSTREITER TREFFEN', icon: 'M' },
               { col: 24, row: 13, type: 'KABEL SABOTIEREN', icon: 'S' },
               { col: 8, row: 7, type: 'FLUGBLÄTTER VERTEILEN', icon: 'F' }
             ]
