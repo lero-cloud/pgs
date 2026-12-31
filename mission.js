@@ -219,6 +219,14 @@
 
       breakHouseClusters() {
         const protectedTiles = new Set();
+        for (let col = 0; col < COLS; col++) {
+          this.map[0][col] = '#';
+          this.map[ROWS - 1][col] = '#';
+        }
+        for (let row = 0; row < ROWS; row++) {
+          this.map[row][0] = '#';
+          this.map[row][COLS - 1] = '#';
+        }
         for (let row = 0; row < ROWS; row++) {
           for (let col = 0; col < COLS; col++) {
             if (this.map[row][col] === 'P') protectedTiles.add(col + '/' + row);
@@ -228,6 +236,15 @@
         }
         this.level.actions.forEach((action) => protectedTiles.add(action.col + '/' + action.row));
         if (this.level.headquarters) protectedTiles.add(this.level.headquarters.col + '/' + this.level.headquarters.row);
+
+        for (let row = 0; row < ROWS; row++) {
+          for (let col = 0; col < COLS; col++) {
+            if (this.map[row][col] === 'E') {
+              protectedTiles.add(col + '/' + row);
+              this.map[row][col] = '.';
+            }
+          }
+        }
 
         for (let row = 1; row < ROWS - 1; row++) {
           for (let col = 1; col < COLS - 4; col++) {
@@ -333,8 +350,10 @@
         const exitCenter = this.tileCenter(exitPos.col, exitPos.row);
         this.exitMarker = this.add.container(exitCenter.x, exitCenter.y);
         const exitCircle = this.add.circle(0, 0, 20, 0x7eb77d, 0.55).setStrokeStyle(4, 0xdce8d4);
+        const exitRing = this.add.circle(0, 0, 27, 0x7eb77d, 0).setStrokeStyle(4, 0xbfe6a3, 0.95);
         const exitText = this.add.text(0, 0, 'Flucht', { fontFamily: 'Georgia, serif', fontSize: '10px', fontStyle:'bold', color:'#26352f' }).setOrigin(0.5);
-        this.exitMarker.add([exitCircle, exitText]).setDepth(4);
+        this.exitMarker.add([exitRing, exitCircle, exitText]).setDepth(4);
+        this.exitRing = exitRing;
         this.exitMarker.setAlpha(0.22);
         this.exitPos = exitPos;
 
@@ -433,6 +452,13 @@
         this.queuedDirection = {x:0,y:0};
         this.lastMoveTime = 0;
         this.lastExitHint = '';
+        this.exitPulseActive = false;
+        if (this.exitRing) {
+          this.tweens.killTweensOf(this.exitRing);
+          this.tweens.killTweensOf(this.exitMarker);
+          this.exitRing.setScale(1).setAlpha(0);
+          this.exitMarker.setScale(1).setAlpha(0.22);
+        }
         this.nextReinforcement = this.level.headquarters ? this.elapsed + this.level.headquarters.reinforcementEvery : Infinity;
 
         this.level.actions.forEach((action) => {
@@ -700,6 +726,12 @@
 
         if (this.doneActions === this.level.actions.length) {
           this.exitMarker.setAlpha(1);
+          this.exitRing.setAlpha(1);
+          if (!this.exitPulseActive) {
+            this.exitPulseActive = true;
+            this.tweens.add({ targets: this.exitRing, scaleX: 1.7, scaleY: 1.7, alpha: 0.12, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+            this.tweens.add({ targets: this.exitMarker, scaleX: 1.08, scaleY: 1.08, duration: 500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+          }
           if (this.lastExitHint !== 'active') {
             message.textContent = 'Alle Aufgaben erledigt – gehe zur grünen Fluchtstelle.';
             this.lastExitHint = 'active';
