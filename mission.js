@@ -284,6 +284,28 @@
         stage.focus({ preventScroll:true });
       }
 
+      beamDistance(originX, originY, beamAngle, maxDistance) {
+        for (let distance = 6; distance <= maxDistance; distance += 6) {
+          const x = originX + Math.cos(beamAngle) * distance;
+          const y = originY + Math.sin(beamAngle) * distance;
+          const col = Math.floor(x / TILE);
+          const row = Math.floor(y / TILE);
+          if (this.isWall(col, row)) return distance - 6;
+        }
+        return maxDistance;
+      }
+
+      hasLineOfSight(originX, originY, targetX, targetY) {
+        const distance = Math.hypot(targetX - originX, targetY - originY);
+        const angle = Math.atan2(targetY - originY, targetX - originX);
+        for (let step = 8; step < distance; step += 8) {
+          const x = originX + Math.cos(angle) * step;
+          const y = originY + Math.sin(angle) * step;
+          if (this.isWall(Math.floor(x / TILE), Math.floor(y / TILE))) return false;
+        }
+        return true;
+      }
+
       isInShadow() {
         return false;
       }
@@ -355,7 +377,8 @@
         const points = [{x:patrol.x,y:patrol.y}];
         for (let i=0;i<=24;i++) {
           const beamAngle = angle - halfAngle + (2 * halfAngle * i / 24);
-          points.push({x:patrol.x + Math.cos(beamAngle)*range,y:patrol.y + Math.sin(beamAngle)*range});
+          const distance = this.beamDistance(patrol.x, patrol.y, beamAngle, range);
+          points.push({x:patrol.x + Math.cos(beamAngle)*distance,y:patrol.y + Math.sin(beamAngle)*distance});
         }
         patrol.beam.clear();
         patrol.beam.fillStyle(0xffd86a, 0.30).fillPoints(points, true);
@@ -432,7 +455,9 @@
             const beamAngle = Math.atan2(patrol.direction.y, patrol.direction.x);
             const playerAngle = Math.atan2(dy, dx);
             const angleDiff = Math.abs(Phaser.Math.Angle.Wrap(playerAngle - beamAngle));
-            if (!inShadow && ((distance < 170 && angleDiff < 0.26) || distance < 28)) {
+            const visibleDistance = this.beamDistance(patrol.x, patrol.y, beamAngle, 170);
+            const lineVisible = this.hasLineOfSight(patrol.x, patrol.y, this.player.x, this.player.y);
+            if (!inShadow && lineVisible && ((distance < visibleDistance && angleDiff < 0.26) || distance < 28)) {
               this.finish(false);
             }
           }
