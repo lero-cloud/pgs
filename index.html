@@ -111,6 +111,12 @@
       .mission-action:focus-visible, .mission-dpad button:focus-visible { outline: 3px solid #bd7d3f; outline-offset: 3px; }
       .mission-hud { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 13px 0; font-size: 13px; font-weight: 700; }
       .mission-hud span:first-child { color: var(--red); }
+      .mission-level-guide { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 8px 0 12px; }
+      .mission-level-guide div { border: 1px solid #aebdb6; border-left: 4px solid #963b3b; background: #f4f1e7; padding: 9px 10px; color: #52635f; }
+      .mission-level-guide strong, .mission-level-guide span { display: block; }
+      .mission-level-guide strong { color: #263b35; font-size: 12px; margin-bottom: 3px; }
+      .mission-level-guide span { font-size: 11px; line-height: 1.45; }
+      @media (max-width: 900px) { .mission-level-guide { grid-template-columns: 1fr; } }
       .mission-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 15px; }
       .mission-dpad { display: grid; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(2, 44px); gap: 4px; }
       .mission-dpad button { border: 1px solid #aebdb6; border-radius: 4px; background: white; color: var(--ink); font-size: 20px; cursor: pointer; touch-action: none; user-select: none; }
@@ -283,10 +289,15 @@
         <div class="mission-layout">
           <section aria-label="Flugblatt-Mission">
             <div class="mission-hud"><span id="mission-progress">Level 1 · Flugblätter: 0 / 3</span><span id="mission-message" aria-live="polite">Bereit für die Mission</span></div>
-            <p class="mission-note"><strong>Boni:</strong> FAHRRAD = 7 Sekunden schneller; DUNKLER MANTEL = 6 Sekunden unsichtbar; NEBELKAPPE = 8 Sekunden langsamer. Rote Fragezeichen enthalten optional versteckte Hinweise für vollständige Karten.</p>
+            <p class="mission-note"><strong>Boni:</strong> FAHRRAD = 7 Sekunden schneller; DUNKLER MANTEL = 6 Sekunden unsichtbar; SIGNALEMPFÄNGER = 8 Sekunden langsamere Patrouillen. Rote Fragezeichen enthalten optional versteckte Hinweise für vollständige Karten.</p>
+            <div class="mission-level-guide" aria-label="Erklärung der drei Level">
+              <div><strong>Level 1 · Marktplatz</strong><span>Eine Übungsstraße mit wenigen Hindernissen. Ein Haupt-Suchlicht bewegt sich über die Karte.</span></div>
+              <div><strong>Level 2 · Kanalstadt</strong><span>Ufer, Brücken und Häuserblöcke bilden enge Wege. Zwei bewegliche Patrouillen P1 und P2 kreisen in gelben Lichtkegeln.</span></div>
+              <div><strong>Level 3 · Bahnhof</strong><span>Gleise, Bahnsteige und schnelle Wege. Drei Patrouillen P1 bis P3 machen die Karte gefährlicher und optional Hinweise geben Zusatzziele.</span></div>
+            </div>
             <div class="mission-stage" id="mission-stage" role="application" tabindex="0" aria-label="Spielfeld: mit Pfeiltasten bewegen, Flugblätter werden automatisch verteilt">
               <div class="mission-canvas" id="mission-canvas"></div>
-              <div class="mission-overlay" id="mission-overlay"><div class="mission-overlay-inner"><h2 id="mission-overlay-title">Flugblatt-Mission</h2><p id="mission-overlay-text">Wähle deinen Weg durch drei Karten, bringe drei Flugblätter zu den markierten Orten und bleibe außerhalb des Suchlichts und der Patrouillen.</p><button class="mission-action" id="mission-start" type="button">Mission starten</button></div></div>
+              <div class="mission-overlay" id="mission-overlay"><div class="mission-overlay-inner"><h2 id="mission-overlay-title">Level 1 · Marktplatz</h2><p id="mission-overlay-text">Verteile drei Flugblätter automatisch an A, B und C. Ein großes bewegliches Suchlicht überwacht die Straßen. P1 bis P3 erscheinen erst ab Level 2.</p><button class="mission-action" id="mission-start" type="button">Mission starten</button></div></div>
             </div>
             <div class="mission-tools">
               <div class="mission-dpad" aria-label="Spielfigur bewegen">

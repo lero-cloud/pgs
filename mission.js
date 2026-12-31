@@ -129,7 +129,7 @@
             start: { x: 78, y: 510 },
             blocks: [{ x: 170, y: 95, width: 150, height: 82 }, { x: 390, y: 95, width: 130, height: 82 }, { x: 610, y: 95, width: 150, height: 82 }, { x: 830, y: 95, width: 150, height: 82 }, { x: 170, y: 310, width: 150, height: 82 }, { x: 390, y: 310, width: 130, height: 82 }, { x: 610, y: 310, width: 150, height: 82 }, { x: 830, y: 310, width: 150, height: 82 }, { x: 280, y: 500, width: 170, height: 72 }, { x: 700, y: 500, width: 170, height: 72 }],
             destinations: [{ x: 75, y: 220, label: 'A' }, { x: 500, y: 210, label: 'B' }, { x: 885, y: 420, label: 'C' }],
-            powerups: [{ x: 280, y: 210, kind: 'speed', label: 'FAHRRAD' }, { x: 500, y: 410, kind: 'shield', label: 'DUNKLER MANTEL' }, { x: 710, y: 210, kind: 'slow', label: 'NEBELKAPPE' }, { x: 885, y: 510, kind: 'speed', label: 'FAHRRAD' }],
+            powerups: [{ x: 280, y: 210, kind: 'speed', label: 'FAHRRAD' }, { x: 500, y: 410, kind: 'shield', label: 'DUNKLER MANTEL' }, { x: 710, y: 210, kind: 'slow', label: 'SIGNALEMPFÄNGER' }, { x: 885, y: 510, kind: 'speed', label: 'FAHRRAD' }],
             secrets: [{ x: 75, y: 95, label: '1' }, { x: 500, y: 510, label: '2' }, { x: 885, y: 210, label: '3' }],
             light: { x: 500, y: 70, range: 310, originX: 260, originSpeed: 3000, directionSpeed: 1600 },
             patrols: [{ baseX: 300, baseY: 205, ampX: 180, ampY: 35, speed: 2400, direction: Math.PI / 2, range: 210 }, { baseX: 690, baseY: 420, ampX: 150, ampY: 90, speed: 2700, direction: Math.PI, range: 210 }]
@@ -139,7 +139,7 @@
             start: { x: 70, y: 520 },
             blocks: [{ x: 180, y: 120, width: 150, height: 70 }, { x: 430, y: 120, width: 180, height: 70 }, { x: 720, y: 120, width: 150, height: 70 }, { x: 190, y: 330, width: 180, height: 58 }, { x: 470, y: 330, width: 120, height: 58 }, { x: 730, y: 330, width: 180, height: 58 }, { x: 330, y: 500, width: 160, height: 58 }, { x: 650, y: 500, width: 160, height: 58 }],
             destinations: [{ x: 75, y: 220, label: 'A' }, { x: 480, y: 220, label: 'B' }, { x: 890, y: 430, label: 'C' }],
-            powerups: [{ x: 290, y: 230, kind: 'speed', label: 'FAHRRAD' }, { x: 470, y: 430, kind: 'shield', label: 'DUNKLER MANTEL' }, { x: 700, y: 230, kind: 'slow', label: 'NEBELKAPPE' }, { x: 890, y: 520, kind: 'speed', label: 'FAHRRAD' }, { x: 75, y: 430, kind: 'shield', label: 'DUNKLER MANTEL' }],
+            powerups: [{ x: 290, y: 230, kind: 'speed', label: 'FAHRRAD' }, { x: 470, y: 430, kind: 'shield', label: 'DUNKLER MANTEL' }, { x: 700, y: 230, kind: 'slow', label: 'SIGNALEMPFÄNGER' }, { x: 890, y: 520, kind: 'speed', label: 'FAHRRAD' }, { x: 75, y: 430, kind: 'shield', label: 'DUNKLER MANTEL' }],
             secrets: [{ x: 180, y: 215, label: '1' }, { x: 610, y: 220, label: '2' }, { x: 890, y: 120, label: '3' }, { x: 610, y: 520, label: '4' }],
             light: { x: 480, y: 65, range: 280, originX: 300, originSpeed: 2200, directionSpeed: 1200 },
             patrols: [{ baseX: 220, baseY: 180, ampX: 120, ampY: 210, speed: 1900, direction: 0, range: 190 }, { baseX: 550, baseY: 260, ampX: 260, ampY: 100, speed: 2100, direction: Math.PI, range: 190 }, { baseX: 780, baseY: 430, ampX: 110, ampY: 100, speed: 1800, direction: -Math.PI / 2, range: 180 }]
@@ -173,7 +173,7 @@
           const color = powerup.kind === 'speed' ? 0xf0c96f : 0xb5d1ca;
           const container = this.add.container(powerup.x, powerup.y);
           const circle = this.add.circle(0, 0, 31, color).setStrokeStyle(4, 0x263b35);
-          const markerLabel = powerup.kind === 'speed' ? 'FAHRRAD' : powerup.kind === 'slow' ? 'NEBEL' : 'MANTEL';
+          const markerLabel = powerup.kind === 'speed' ? 'FAHRRAD' : powerup.kind === 'slow' ? 'SIGNAL' : 'MANTEL';
           const label = this.add.text(0, 0, markerLabel, { fontFamily: 'Georgia, serif', fontSize: '10px', fontStyle: 'bold', color: '#263b35', align: 'center', wordWrap: { width: 58 } }).setOrigin(0.5);
           container.add([circle, label]).setDepth(5);
           return container;
@@ -370,16 +370,12 @@
             const distance = this.lightDistance(originX, originY, angle, range);
             points.push({ x: originX + Math.cos(angle) * distance, y: originY + Math.sin(angle) * distance });
           }
-          const pulse = 0.48 + 0.10 * Math.sin(patrolTime / 260 + index);
+          const pulse = 0.58 + 0.05 * Math.sin(patrolTime / 260 + index);
           this.patrolGraphics.fillStyle(0xffdc62, pulse).fillPoints(points, true);
           this.patrolGraphics.lineStyle(4, 0xfff1a8, 1).strokePoints(points, true);
-          this.patrolGraphics.lineStyle(3, 0xe4b84f, 0.9).strokeCircle(originX, originY, 34);
-          this.patrolGraphics.lineStyle(2, 0xffefad, 0.8).strokeCircle(originX, originY, 26);
-          this.patrolGraphics.fillStyle(0x963b3b).fillCircle(originX, originY, 18);
-          this.patrolGraphics.lineStyle(4, 0xf5f1e5).strokeCircle(originX, originY, 18);
-          this.patrolGraphics.fillStyle(0xffdc62).fillCircle(originX, originY, 9);
-          this.patrolGraphics.lineStyle(3, 0x963b3b).strokeCircle(originX, originY, 9);
-          this.patrolGraphics.fillStyle(0xffdc62).fillCircle(originX - 12, originY - 12, 3).fillCircle(originX + 12, originY - 12, 3);
+          this.patrolGraphics.fillStyle(0x243b35).fillCircle(originX, originY, 20);
+          this.patrolGraphics.lineStyle(4, 0xf2eee1).strokeCircle(originX, originY, 20);
+          this.patrolGraphics.fillStyle(0xf5df9a).fillCircle(originX, originY, 7);
           if (!this.patrolLabels) this.patrolLabels = [];
           if (!this.patrolLabels[index]) {
             this.patrolLabels[index] = this.add.text(0, 0, `P${index + 1}`, { fontFamily: 'Georgia, serif', fontSize: '15px', fontStyle: 'bold', color: '#263b35', backgroundColor: '#ffed9f', padding: { x: 6, y: 3 } }).setOrigin(0.5).setDepth(7);
@@ -465,7 +461,11 @@
           message.textContent = 'Alle Flugblätter abgegeben.';
           if (this.levelIndex < this.levels.length - 1) {
             this.pendingNextLevel = true;
-            setOverlay(`Level ${this.levelIndex + 1} geschafft`, `Die Karte „${this.levels[this.levelIndex].name}“ ist abgeschlossen. Bereite dich auf das nächste, gefährlichere Labyrinth vor.`, 'Nächstes Level');
+            const nextLevel = this.levels[this.levelIndex + 1];
+            const nextText = this.levelIndex === 0
+              ? `Das nächste Level „${nextLevel.name}“ bringt zwei bewegliche Patrouillen P1 und P2 mit gelben Lichtkegeln und drei optionalen Hinweisen.`
+              : `Das nächste Level „${nextLevel.name}“ bringt drei schnelle Patrouillen P1 bis P3 mit gelben Lichtkegeln und vier optionalen Hinweisen.`;
+            setOverlay(`Level ${this.levelIndex + 1} geschafft`, `Die Karte „${this.levels[this.levelIndex].name}“ ist abgeschlossen. ${nextText}`, 'Nächstes Level');
           } else {
             this.pendingNextLevel = false;
             setOverlay('Alle drei Karten abgeschlossen', 'Die Flugblätter wurden in allen drei Spielleveln verteilt. Du hast die fiktive Kampagne gemeistert.', 'Noch einmal spielen');
@@ -567,7 +567,7 @@
               this.feedbackUntil = this.elapsed + 2000;
             } else {
               this.patrolSlowUntil = this.elapsed + 8000;
-              message.textContent = 'Nebelkappe: 8 Sekunden langsamere Patrouillen.';
+              message.textContent = 'Signalempfänger: 8 Sekunden langsamere Patrouillen.';
               this.feedbackUntil = this.elapsed + 2000;
             }
           }
@@ -575,7 +575,7 @@
 
         if (this.elapsed < this.feedbackUntil) return;
         if (this.elapsed < this.patrolSlowUntil) {
-          message.textContent = 'Nebelkappe: Patrouillen verlangsamt.';
+          message.textContent = 'Signalempfänger: Patrouillen verlangsamt.';
         } else if (this.elapsed < this.speedUntil && this.elapsed < this.shieldUntil) {
           message.textContent = 'Fahrrad- und Mantel-Bonus aktiv.';
         } else if (this.elapsed < this.speedUntil) {
