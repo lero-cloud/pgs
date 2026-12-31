@@ -36,6 +36,10 @@
     #intro-screen { overflow-y: auto; align-items: flex-start; }
     #intro-screen > div { margin-block: auto; flex-shrink: 0; }
 
+    @media (min-width: 701px) {
+      #inventory-grid { max-height: 72px; overflow-y: auto; overscroll-behavior: contain; }
+    }
+
     @media (min-width: 701px) and (max-width: 1100px) {
       body { font-size: 14px; }
       header { position: relative; }
@@ -46,16 +50,20 @@
       main > div.flex { min-height: 34px; gap: 0.25rem !important; }
       .room-tab { padding: 0.35rem 0.55rem !important; }
       main > div.relative { width: 100% !important; flex: 1 1 auto; min-height: 260px !important; height: auto !important; max-height: none !important; aspect-ratio: auto !important; }
-      main > section { flex: 0 0 auto; min-height: 70px; max-height: 90px; padding: 0.35rem 0.5rem !important; }
-      #inventory-grid { min-height: 42px !important; }
+      main > section { flex: 0 0 auto; min-height: 58px; max-height: 72px; padding: 0.25rem 0.5rem !important; }
+      main > section > div:first-child { margin-bottom: 0.25rem !important; }
+      #inventory-grid { min-height: 34px !important; gap: 0.35rem !important; }
+      #inventory-grid .inv-slot { min-height: 38px !important; padding: 0.25rem 0.35rem !important; }
     }
 
     @media (max-height: 700px), (min-width: 1101px) and (max-height: 820px) {
       header { position: relative; }
       main { height: calc(100vh - 72px); max-height: calc(100vh - 72px); overflow: hidden; padding: 0.25rem 0.5rem !important; }
       main > div.relative { flex: 1 1 auto; min-height: 220px !important; height: auto !important; max-height: none !important; aspect-ratio: auto !important; }
-      main > section { flex: 0 0 auto; max-height: 82px; padding: 0.25rem 0.5rem !important; }
-      #inventory-grid { min-height: 42px !important; }
+      main > section { flex: 0 0 auto; min-height: 54px; max-height: 72px; padding: 0.25rem 0.5rem !important; }
+      main > section > div:first-child { margin-bottom: 0.25rem !important; }
+      #inventory-grid { min-height: 34px !important; gap: 0.35rem !important; }
+      #inventory-grid .inv-slot { min-height: 38px !important; padding: 0.25rem 0.35rem !important; }
     }
 
     /* Subtile Filmkörnung / Vignette */

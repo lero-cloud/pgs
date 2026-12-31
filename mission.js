@@ -464,11 +464,32 @@
   window.addEventListener('keyup', (event) => {
     if (keyDirections[event.key]) directions.delete(keyDirections[event.key]);
   });
+  canvas.style.touchAction = 'none';
+  canvas.addEventListener('touchstart', (event) => {
+    if (!scene || scene.phase !== 'playing' || !event.touches.length) return;
+    event.preventDefault();
+    setTouchTarget(event.touches[0]);
+  }, { passive: false });
+  canvas.addEventListener('touchmove', (event) => {
+    if (!event.touches.length) return;
+    event.preventDefault();
+    setTouchTarget(event.touches[0]);
+  }, { passive: false });
+  canvas.addEventListener('touchend', () => {
+    touchTarget = null;
+    if (scene) {
+      scene.touchTarget = null;
+      if (scene.touchMarker) scene.touchMarker.clear();
+    }
+  }, { passive: true });
+
   canvas.addEventListener('pointerdown', (event) => {
-    if (event.pointerType !== 'touch' && event.pointerType !== 'pen') return;
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
     event.preventDefault();
     touchPointerId = event.pointerId;
-    canvas.setPointerCapture(event.pointerId);
+    if (typeof canvas.setPointerCapture === 'function') {
+      try { canvas.setPointerCapture(event.pointerId); } catch (error) {}
+    }
     setTouchTarget(event);
   });
   canvas.addEventListener('pointermove', (event) => {
