@@ -60,7 +60,8 @@
       }
 
       init(data) {
-        this.levelIndex = Number(data?.levelIndex || 0);
+        const registryIndex = this.registry?.get('selectedLevelIndex');
+        this.levelIndex = Number.isInteger(data?.levelIndex) ? data.levelIndex : (Number.isInteger(registryIndex) ? registryIndex : 0);
       }
 
       preload() {
@@ -101,7 +102,7 @@
 
         this.levels = [
           {
-            name: 'BRUGSTRAAT',
+            name: 'MARKTPLATZ HAARLEM',
             timeLimit: 90,
             beamRange: 170,
             rows: [
@@ -434,11 +435,11 @@
         message.textContent = 'Alarm! Eine neue Patrouille verlässt das Hauptquartier.';
       }
 
-      restartCurrentLevel() {
+      restartCurrentLevel(levelIndex) {
         directions.clear();
         touchTarget = null;
         this.pendingNextLevel = false;
-        this.scene.restart({ levelIndex: this.levelIndex });
+        this.scene.restart({ levelIndex: Number.isInteger(levelIndex) ? levelIndex : this.levelIndex });
       }
 
       begin() {
@@ -757,6 +758,7 @@
       height: ROWS * TILE,
       backgroundColor:'#10191e',
       scene:StealthScene,
+      callbacks: { preBoot: (game) => { game.registry.set('selectedLevelIndex', selectedLevelIndex); } },
       render:{antialias:true}
     });
   }
@@ -796,6 +798,20 @@
     }
   }
 
+  let selectedLevelIndex = 0;
+
+  function selectMissionLevel(levelIndex) {
+    selectedLevelIndex = levelIndex;
+    document.querySelectorAll('[data-mission-level]').forEach((button) => {
+      button.classList.toggle('active', Number(button.dataset.missionLevel) === levelIndex);
+    });
+    if (scene) {
+      scene.restartCurrentLevel(levelIndex);
+    } else {
+      wantsStart = true;
+    }
+  }
+
   function startMission() {
     if (scene?.phase === 'finished') {
       if (scene.pendingNextLevel) {
@@ -810,6 +826,10 @@
   }
 
   setOverlay('Red Hair, Black Night','Schleiche durch die nächtlichen Gassen, beobachte die Patrouillen, erledige die Aufgaben und erreiche die Fluchtstelle.','Nacht beginnen');
+
+  document.querySelectorAll('[data-mission-level]').forEach((button) => {
+    button.addEventListener('click', () => selectMissionLevel(Number(button.dataset.missionLevel)));
+  });
 
   startButton.addEventListener('click', startMission);
   document.getElementById('mission-restart').addEventListener('click', () => {
