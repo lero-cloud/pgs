@@ -185,7 +185,7 @@
         <button type="button" data-view="puzzle-view" aria-pressed="false">Puzzle</button>
         <button type="button" data-view="quiz-view" aria-pressed="false">Entscheidungsquiz</button>
         <button type="button" data-view="escape-view" aria-pressed="false">Escape Room</button>
-        <button type="button" data-view="mission-view" aria-pressed="false">Stadtlabyrinth</button>
+        <button type="button" data-view="mission-view" aria-pressed="false">Pac-Man-Mission</button>
         <button type="button" data-view="memory-view" aria-pressed="false">Memory</button>
       </nav>
       <div id="start-view">
@@ -209,7 +209,7 @@
               <li><strong>Puzzle:</strong> Setze das Bild zusammen, indem du zwei Teile nacheinander anklickst oder antippst. Du kannst die Anzahl der Teile auswählen und das Puzzle neu mischen. Das Puzzle ist ein Symbol für das gesamte Projekt. Löse das Puzzle, arbeite Dich durch die Webseite und es ergibt sich ein Gesamtbild. Du hast Neues über Hannie Schaft erfahren.</li>
               <li><strong>Entscheidungsquiz:</strong> Wähle bei jeder Situation eine Antwort. Danach erfährst du mehr über den historischen Hintergrund und mögliche Folgen. Die Fragen sind hypothetisch; es gibt keine Punkte und keine einfache Musterlösung.</li>
               <li><strong>Escape Room:</strong> Löse Rätsel in einer fiktiven Geschichte über den niederländischen Widerstand. </li>
-              <li><strong>Stadtlabyrinth:</strong> Finde den Ausgang und weiche beweglichen Patrouillen und Taschenlampen aus.</li>
+              <li><strong>Pac-Man-Mission:</strong> Verteile an drei Stationen Flugblätter, meide Patrouillen und finde danach den Ausgang.</li>
               <li><strong>Memory:</strong> Decke jeweils zwei Karten auf und finde die passenden Begriffe und Zusammenhänge aus Hannies Leben. Die Anzahl der Paare kannst du selbst wählen.</li>
             </ol>
           </section>
@@ -279,14 +279,14 @@
         <iframe class="escape-frame" src="hannie_schaft_escape_room_1944.html" title="Escape Room: Die Schatten von Haarlem" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
       </div>
       <div id="mission-view" hidden>
-        <div class="intro"><div class="eyebrow">Ein dreistufiges 2D-Stadtlabyrinth</div><h1>Hannie findet einen Weg.</h1><p>Finde in drei gefährlichen Stadtlabyrinthen den Ausgang. Bewege dich durch Gassen, sammle historische Booster und bleibe außerhalb von Patrouillen und Taschenlampen.</p></div>
+        <div class="intro"><div class="eyebrow">Ein historischer Pac-Man-Klon</div><h1>Hannie verteilt die Botschaft.</h1><p>Besuche die drei Stationen A, B und C, verteile dort automatisch ein Flugblatt und erreiche danach den Ausgang. Meide dabei bewegliche Patrouillen.</p></div>
         <div class="mission-layout">
-          <section aria-label="Stadtlabyrinth">
-            <div class="mission-hud"><span id="mission-progress">Level 1 · Ausgang suchen</span><span id="mission-message" aria-live="polite">Bereit für das Stadtlabyrinth</span></div>
+          <section aria-label="Pac-Man-Mission">
+            <div class="mission-hud"><span id="mission-progress">Level 1 · Flugblätter: 0 / 3</span><span id="mission-message" aria-live="polite">Bereit für die Pac-Man-Mission</span></div>
             <p class="mission-note"><strong>Boni:</strong> FAHRRAD = 7 Sekunden schneller; DUNKLER MANTEL = 6 Sekunden unsichtbar; SIGNALEMPFÄNGER = 8 Sekunden langsamere Patrouillen.</p>
-            <div class="mission-stage" id="mission-stage" role="application" tabindex="0" aria-label="Stadtlabyrinth: mit Pfeiltasten bewegen und den Ausgang finden">
+            <div class="mission-stage" id="mission-stage" role="application" tabindex="0" aria-label="Pac-Man-Mission: mit Pfeiltasten Stationen besuchen und Patrouillen ausweichen">
               <div class="mission-canvas" id="mission-canvas"></div>
-              <div class="mission-overlay" id="mission-overlay"><div class="mission-overlay-inner"><h2 id="mission-overlay-title">Stadtlabyrinth 1</h2><p id="mission-overlay-text">Finde den grünen Ausgang. Wird Hannie von einer Patrouille oder einer Taschenlampe erfasst, ist die Mission verloren.</p><button class="mission-action" id="mission-start" type="button">Mission starten</button></div></div>
+              <div class="mission-overlay" id="mission-overlay"><div class="mission-overlay-inner"><h2 id="mission-overlay-title">Pac-Man-Mission 1</h2><p id="mission-overlay-text">Besuche die Stationen A, B und C und verteile dort automatisch ein Flugblatt. Erst danach ist der Ausgang frei. Wird Hannie berührt, ist die Mission verloren.</p><button class="mission-action" id="mission-start" type="button">Mission starten</button></div></div>
             </div>
             <div class="mission-tools">
               <div class="mission-dpad" aria-label="Spielfigur bewegen">
@@ -298,7 +298,7 @@
               <button type="button" class="mission-action" id="mission-deliver" hidden>Automatische Abgabe</button>
               <button type="button" class="restart" id="mission-restart">Neu beginnen</button>
             </div>
-            <p class="mission-note">Steuerung: Pfeiltasten oder Richtungstasten gedrückt halten. Finde den grün markierten Ausgang, ohne von einer Patrouille oder Taschenlampe erfasst zu werden.</p>
+            <p class="mission-note">Steuerung: Pfeiltasten oder Richtungstasten gedrückt halten. Besuche A, B und C, verteile dort ein Flugblatt und meide die Patrouillen bis zum Ausgang.</p>
           </section>
           <aside class="mission-side"><img src="images/comic.jpg" alt="Comic-Illustration von Hannie Schaft"><h2>Geschichte &amp; Spiel</h2><p>Hannie Schaft transportierte im Widerstand unter anderem illegale Zeitungen. Die Straße, das Suchlicht und diese Mission sind erfunden und bilden keine dokumentierte Aktion nach.</p><p>Mehr über ihr Leben: <a href="https://hannieschaft.nl/biografie/" target="_blank" rel="noopener noreferrer">Nationale Hannie Schaft Stiftung</a> (Niederländisch).</p></aside>
         </div>
