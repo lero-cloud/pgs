@@ -112,8 +112,10 @@
         this.feedbackUntil = 0;
         this.blocks = [
           { x: 255, y: 190, width: 150, height: 130 },
-          { x: 510, y: 345, width: 170, height: 120 },
-          { x: 735, y: 205, width: 150, height: 115 }
+          { x: 510, y: 80, width: 170, height: 120 },
+          { x: 735, y: 205, width: 150, height: 115 },
+          { x: 895, y: 470, width: 130, height: 82 },
+          { x: 90, y: 90, width: 115, height: 100 }
         ];
         this.destinations = [
           { x: 160, y: 420, label: 'A', done: false },
@@ -131,8 +133,21 @@
           this.physics.add.existing(wall, true);
           this.walls.add(wall);
         });
+        this.powerups = [
+          { x: 330, y: 470, kind: 'speed', label: 'FAHRRAD', collected: false },
+          { x: 620, y: 130, kind: 'shield', label: 'DUNKLER MANTEL', collected: false },
+          { x: 870, y: 260, kind: 'speed', label: 'FAHRRAD', collected: false }
+        ];
+        this.powerMarkers = this.powerups.map((powerup) => {
+          const color = powerup.kind === 'speed' ? 0xf0c96f : 0xb5d1ca;
+          const container = this.add.container(powerup.x, powerup.y);
+          const circle = this.add.circle(0, 0, 31, color).setStrokeStyle(4, 0x263b35);
+          const label = this.add.text(0, 0, powerup.kind === 'speed' ? 'FAHRRAD' : 'MANTEL', { fontFamily: 'Georgia, serif', fontSize: '10px', fontStyle: 'bold', color: '#263b35', align: 'center', wordWrap: { width: 58 } }).setOrigin(0.5);
+          container.add([circle, label]).setDepth(5);
+          return container;
+        });
         this.markers = this.destinations.map((destination) => {
-          const circle = this.add.circle(destination.x, destination.y, 26, 0xf2c96f).setStrokeStyle(4, 0x263b35);
+          const circle = this.add.circle(destination.x, destination.y, 30, 0xf2c96f).setStrokeStyle(5, 0x963b3b);
           const label = this.add.text(destination.x, destination.y, destination.label, { fontFamily: 'Georgia, serif', fontSize: '24px', fontStyle: 'bold', color: '#263b35' }).setOrigin(0.5);
           return this.add.container(0, 0, [circle, label]).setDepth(5);
         });
@@ -160,20 +175,28 @@
         for (let position = 45; position < 960; position += 86) art.lineBetween(position, 335, position + 38, 335);
         art.fillStyle(0xf5f2e7, 0.7);
         for (let position = 0; position < 5; position++) art.fillRect(375 + position * 17, 290, 9, 25);
-        art.fillStyle(0x8d9f96).fillCircle(65, 165, 22).fillCircle(891, 174, 22).fillCircle(310, 495, 20);
-        art.lineStyle(3, 0x253a35).strokeCircle(65, 165, 22).strokeCircle(891, 174, 22).strokeCircle(310, 495, 20);
+        art.fillStyle(0x8d9f96).fillCircle(65, 165, 22).fillCircle(891, 174, 22).fillCircle(310, 495, 20).fillCircle(405, 150, 18).fillCircle(680, 480, 24);
+        art.lineStyle(3, 0x253a35).strokeCircle(65, 165, 22).strokeCircle(891, 174, 22).strokeCircle(310, 495, 20).strokeCircle(405, 150, 18).strokeCircle(680, 480, 24);
+        art.lineStyle(2, 0x526d61).lineBetween(65, 143, 65, 187).lineBetween(891, 152, 891, 196).lineBetween(310, 475, 310, 515).lineBetween(405, 132, 405, 168).lineBetween(680, 456, 680, 504);
         art.lineStyle(2, 0x526d61).lineBetween(50, 165, 80, 165).lineBetween(65, 150, 65, 180).lineBetween(876, 174, 906, 174).lineBetween(891, 159, 891, 189).lineBetween(296, 495, 324, 495).lineBetween(310, 481, 310, 509);
+        art.fillStyle(0xf3d98a).fillRect(420, 318, 12, 12).fillRect(422, 320, 8, 8);
+        art.fillStyle(0x253a35).fillRect(420, 286, 12, 32).fillRect(420, 330, 12, 38);
         art.lineStyle(4, 0x253a35).strokeRect(8, 8, 944, 560);
+        art.fillStyle(0xf3d98a).fillCircle(160, 420, 13).fillCircle(470, 185, 13).fillCircle(815, 390, 13);
+        art.lineStyle(3, 0x963b3b).strokeCircle(160, 420, 22).strokeCircle(470, 185, 22).strokeCircle(815, 390, 22);
+        art.fillStyle(0x963b3b).fillTriangle(200, 420, 220, 412, 220, 428).fillTriangle(510, 185, 530, 177, 530, 193).fillTriangle(855, 390, 875, 382, 875, 398);
       }
 
       drawBuildings() {
-        const colors = [0x9e7569, 0x879a88, 0x8b8880];
+        const colors = [0x9e7569, 0x879a88, 0x8b8880, 0x9a8f7d, 0x718b83];
         this.blocks.forEach((block, index) => {
           const left = block.x - block.width / 2;
           const top = block.y - block.height / 2;
           this.buildings.fillStyle(0x263b35, 0.2).fillRect(left + 8, top + 8, block.width, block.height);
           this.buildings.fillStyle(colors[index]).fillRect(left, top, block.width, block.height);
           this.buildings.lineStyle(5, 0x253a35).strokeRect(left, top, block.width, block.height);
+          this.buildings.fillStyle(0x4a3b31).fillTriangle(left - 8, top, left + block.width / 2, top - 42, left + block.width + 8, top);
+          this.buildings.lineStyle(4, 0x263b35).strokeTriangle(left - 8, top, left + block.width / 2, top - 42, left + block.width + 8, top);
           this.buildings.fillStyle(0x465b52).fillRect(left + 8, top + 8, block.width - 16, 29);
           this.buildings.fillStyle(0xdce7d8).fillRect(left + 15, top + 16, block.width - 30, 13);
           this.buildings.lineStyle(2, 0x253a35, 0.5);
@@ -183,6 +206,13 @@
           this.buildings.fillStyle(0xf2eee3).fillRect(left + 20, top + 61, 25, 30).fillRect(left + block.width - 45, top + 61, 25, 30);
           this.buildings.lineStyle(3, 0x253a35).strokeRect(left + 20, top + 61, 25, 30).strokeRect(left + block.width - 45, top + 61, 25, 30);
           this.buildings.lineStyle(2, 0x8c9f96).lineBetween(left + 32, top + 62, left + 32, top + 90).lineBetween(left + block.width - 33, top + 62, left + block.width - 33, top + 90);
+          this.buildings.fillStyle(0x263b35).fillRect(left + block.width / 2 - 16, top + block.height - 38, 32, 38);
+          this.buildings.fillStyle(0xe4cfa5).fillRect(left + block.width / 2 - 10, top + block.height - 31, 20, 31);
+          this.buildings.fillStyle(0x263b35).fillRect(left + 12, top + 17, block.width - 24, 8);
+          this.buildings.fillStyle(0xf1e7cf).fillRect(left + 16, top + 50, block.width - 32, 7);
+          this.buildings.lineStyle(2, 0x263b35).strokeRect(left + 16, top + 50, block.width - 32, 7);
+          this.buildings.fillStyle(colors[index]).fillCircle(left + block.width - 8, top + 24, 5);
+          this.add.text(left + block.width / 2, top - 58, ['BÄCKEREI', 'APOTHEKE', 'DRUCKEREI', 'HAUS', 'WERKSTATT'][index], { fontFamily: 'Georgia, serif', fontSize: '15px', fontStyle: 'bold', color: '#263b35', backgroundColor: '#f5f1e5', padding: { x: 7, y: 3 } }).setOrigin(0.5).setDepth(4);
         });
       }
 
@@ -250,6 +280,12 @@
         this.physics.resume();
         this.player.setPosition(75, 500);
         this.player.setVelocity(0, 0);
+        this.speedUntil = 0;
+        this.shieldUntil = 0;
+        this.powerups.forEach((powerup, index) => {
+          powerup.collected = false;
+          this.powerMarkers[index].setAlpha(1);
+        });
         this.destinations.forEach((destination, index) => {
           destination.done = false;
           this.markers[index].setAlpha(1);
@@ -322,13 +358,15 @@
         const vertical = Number(directions.has('down')) - Number(directions.has('up'));
         const vector = new Phaser.Math.Vector2(horizontal, vertical);
         if (vector.lengthSq()) {
-          vector.normalize().scale(165);
+          const speed = this.elapsed < this.speedUntil ? 245 : 165;
+          vector.normalize().scale(speed);
         } else if (touchTarget) {
           const dx = touchTarget.x - this.player.x;
           const dy = touchTarget.y - this.player.y;
           const distance = Math.hypot(dx, dy);
           if (distance > 18) {
-            vector.set(dx, dy).normalize().scale(165);
+            const speed = this.elapsed < this.speedUntil ? 245 : 165;
+            vector.set(dx, dy).normalize().scale(speed);
           } else {
             vector.set(0, 0);
             touchTarget = null;
@@ -341,11 +379,36 @@
         const dy = this.player.y - light.originY;
         const distance = Math.hypot(dx, dy);
         const angle = Phaser.Math.Angle.Wrap(Math.atan2(dy, dx) - light.direction);
-        if (distance < light.range && Math.abs(angle) < light.halfAngle && distance < this.lightDistance(light.originX, light.originY, Math.atan2(dy, dx), light.range)) {
-          this.finish(false);
-          return;
+        if (this.elapsed >= this.shieldUntil) {
+          if (distance < light.range && Math.abs(angle) < light.halfAngle && distance < this.lightDistance(light.originX, light.originY, Math.atan2(dy, dx), light.range)) {
+            this.finish(false);
+            return;
+          }
         }
+        this.powerups.forEach((powerup, index) => {
+          if (!powerup.collected && Phaser.Math.Distance.Between(this.player.x, this.player.y, powerup.x, powerup.y) < 38) {
+            powerup.collected = true;
+            this.powerMarkers[index].setAlpha(0.15);
+            if (powerup.kind === 'speed') {
+              this.speedUntil = this.elapsed + 7000;
+              message.textContent = 'Fahrrad-Bonus: 7 Sekunden schneller.';
+              this.feedbackUntil = this.elapsed + 2000;
+            } else {
+              this.shieldUntil = this.elapsed + 6000;
+              message.textContent = 'Dunkler-Mantel-Bonus: 6 Sekunden nicht vom Licht entdeckt.';
+              this.feedbackUntil = this.elapsed + 2000;
+            }
+          }
+        });
+
         if (this.elapsed < this.feedbackUntil) return;
+        if (this.elapsed < this.speedUntil && this.elapsed < this.shieldUntil) {
+          message.textContent = 'Fahrrad- und Mantel-Bonus aktiv.';
+        } else if (this.elapsed < this.speedUntil) {
+          message.textContent = 'Fahrrad-Bonus aktiv.';
+        } else if (this.elapsed < this.shieldUntil) {
+          message.textContent = 'Dunkler-Mantel-Bonus aktiv.';
+        }
         const near = this.nearestDestination();
         const nextMessage = near === -1 ? 'Unterwegs' : `Ort ${this.destinations[near].label}: Flugblatt abgeben`;
         if (nextMessage !== this.lastMessage) {
