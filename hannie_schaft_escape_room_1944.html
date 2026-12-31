@@ -36,6 +36,26 @@
     #intro-screen { overflow-y: auto; align-items: flex-start; }
     #intro-screen > div { margin-block: auto; flex-shrink: 0; }
 
+    @media (min-width: 701px) and (max-width: 1100px) {
+      body { font-size: 14px; }
+      header .max-w-7xl { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+      header { position: relative; }
+      main { padding-top: 0.25rem !important; padding-bottom: 0.25rem !important; gap: 0.35rem !important; }
+      main > div.flex { gap: 0.25rem !important; }
+      .room-tab { padding: 0.35rem 0.6rem !important; }
+      main > div.relative { width: 100% !important; min-height: 0 !important; height: clamp(280px, calc(100vh - 300px), 470px) !important; max-height: 470px !important; aspect-ratio: auto !important; }
+      main > section { padding: 0.35rem 0.5rem !important; }
+      #inventory-grid { min-height: 52px !important; }
+    }
+
+    @media (max-height: 700px) {
+      header { position: relative; }
+      main { padding-top: 0.25rem !important; padding-bottom: 0.25rem !important; }
+      main > div.relative { height: clamp(220px, calc(100vh - 250px), 390px) !important; max-height: 390px !important; aspect-ratio: auto !important; }
+      main > section { padding: 0.25rem 0.5rem !important; }
+      #inventory-grid { min-height: 48px !important; }
+    }
+
     /* Subtile Filmkörnung / Vignette */
     .vignette::after {
       content: "";
@@ -268,7 +288,7 @@
     </div>
 
     <!-- Spielfeld / SVG-Szene -->
-    <div class="relative w-full aspect-[16/9] min-h-[300px] rounded-2xl overflow-hidden border border-[#8c7a5b]/50 bg-[#0b0f16] shadow-2xl">
+    <div class="relative w-full aspect-[16/9] rounded-2xl overflow-hidden border border-[#8c7a5b]/50 bg-[#0b0f16] shadow-2xl">
 
       <!-- ============ RAUM 1: VERSTECK IN HAARLEM ============ -->
       <svg id="scene-room1" viewBox="0 0 1200 675" class="w-full h-full block">

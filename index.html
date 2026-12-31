@@ -93,7 +93,9 @@
       .quiz-aside a { color: var(--red); overflow-wrap: anywhere; }
       .quiz-end ol { padding-left: 22px; }
       .quiz-end li { margin-bottom: 14px; line-height: 1.5; }
-      .escape-frame { display: block; width: 100%; height: clamp(680px, 85vh, 1050px); border: 1px solid #aebdb6; background: #0e131b; }
+      .escape-frame { display: block; width: 100%; height: clamp(520px, calc(100vh - 205px), 900px); border: 1px solid #aebdb6; background: #0e131b; }
+      @media (min-width: 701px) and (max-width: 1400px) { #escape-view .intro { display: none; } main:has(#escape-view:not([hidden])) { padding-top: 12px !important; padding-bottom: 12px !important; } #escape-view .escape-note { display: none; } .escape-frame { height: calc(100vh - 205px); min-height: 500px; max-height: 760px; } }
+      @media (max-width: 700px) { #escape-view .intro { display: none; } main:has(#escape-view:not([hidden])) { padding-top: 8px !important; padding-bottom: 8px !important; } #escape-view .escape-note { display: none; } .escape-frame { height: 380px; min-height: 380px; max-height: 380px; } }
       .escape-note { color: #52635f; font-size: 13px; line-height: 1.6; }
       .escape-note a { color: var(--red); }
       #escape-view h1 { overflow-wrap: anywhere; }
