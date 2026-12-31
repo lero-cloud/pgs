@@ -112,7 +112,8 @@
       .mission-action { border: 2px solid #253a35; border-radius: 4px; background: #f0c974; color: #23332f; padding: 10px 14px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
       .mission-action:disabled { opacity: .5; cursor: not-allowed; }
       .mission-action:focus-visible, .mission-dpad button:focus-visible { outline: 3px solid #bd7d3f; outline-offset: 3px; }
-      .mission-hud { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 13px 0; font-size: 13px; font-weight: 700; }
+      .mission-hud { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; width: 100%; padding: 13px 0; font-size: 13px; font-weight: 700; }
+      .mission-hud span { display: block; width: 100%; }
       .mission-hud span:first-child { color: var(--red); }
       .mission-level-select { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
       .mission-level-select button { border: 2px solid #26352f; background: #f7f1df; color: #26352f; border-radius: 4px; padding: 8px 10px; font: 700 12px Georgia, serif; cursor: pointer; }
@@ -293,7 +294,7 @@
               <button type="button" data-mission-level="1">Level 2 · Kanalstadt</button>
               <button type="button" data-mission-level="2">Level 3 · Bahnhof</button>
             </div>
-            <div class="mission-hud"><span id="mission-progress">MARKTPLATZ HAARLEM · 00:00 · 0 / 2</span><span id="mission-message" aria-live="polite">Bereit für den nächtlichen Auftrag</span></div>
+            <div class="mission-hud"><span id="mission-progress">MARKTPLATZ HAARLEM · 00:00 · 0 / 2</span><span id="mission-message" aria-live="polite">☐ FLUGBLÄTTER VERTEILEN | ☐ KABEL SABOTIEREN | ☐ Grüne Fluchtstelle</span></div>
             <div class="mission-stage" id="mission-stage" role="application" tabindex="0" aria-label="Red Hair, Black Night: durch Gassen schleichen und Sabotageaufträge ausführen">
               <div class="mission-canvas" id="mission-canvas"></div>
               <div class="mission-overlay" id="mission-overlay"><div class="mission-overlay-inner"><h2 id="mission-overlay-title">Red Hair, Black Night</h2><p id="mission-overlay-text">Erledige alle Aufgaben vor Ablauf der Zeit: Level 1 hat 90 Sekunden, Level 2 hat 75 Sekunden und Level 3 hat 60 Sekunden. Bleibe außerhalb der gelben Scheinwerfer.</p><button class="mission-action" id="mission-start" type="button">Nacht beginnen</button></div></div>
