@@ -17,6 +17,8 @@
   let scene = null;
   let engineLoading = false;
   let wantsStart = false;
+  let touchTarget = null;
+  let touchPointerId = null;
   let pauseRequested = false;
   let resumeRequested = false;
 
@@ -100,6 +102,7 @@
 
       create() {
         scene = this;
+        this.touchTarget = null;
         this.events.on('pause', () => { pauseRequested = false; });
         this.events.on('resume', () => { resumeRequested = false; });
         this.phase = 'ready';
@@ -236,6 +239,9 @@
       begin() {
         wantsStart = false;
         directions.clear();
+        touchTarget = null;
+        this.touchTarget = null;
+        if (this.touchMarker) this.touchMarker.clear();
         this.elapsed = 0;
         this.delivered = 0;
         this.lastMessage = '';
@@ -285,6 +291,8 @@
         this.phase = 'finished';
         this.player.setVelocity(0, 0);
         directions.clear();
+        touchTarget = null;
+        if (this.touchMarker) this.touchMarker.clear();
         setControls(false);
         if (success) {
           message.textContent = 'Alle Flugblätter abgegeben.';
@@ -297,6 +305,13 @@
       }
 
       update(time, delta) {
+        if (touchTarget && touchPointerId !== null && this.phase === 'playing') {
+          if (!this.touchMarker) this.touchMarker = this.add.graphics().setDepth(9);
+          this.touchMarker.clear().lineStyle(3, 0x963b3b, 0.9).strokeCircle(touchTarget.x, touchTarget.y, 18).lineStyle(2, 0xf5f1e5, 0.9).strokeCircle(touchTarget.x, touchTarget.y, 10);
+        } else if (this.touchMarker) {
+          this.touchMarker.clear();
+        }
+
         if (view.hidden || document.hidden) {
           pauseMission();
           return;
@@ -306,7 +321,20 @@
         const horizontal = Number(directions.has('right')) - Number(directions.has('left'));
         const vertical = Number(directions.has('down')) - Number(directions.has('up'));
         const vector = new Phaser.Math.Vector2(horizontal, vertical);
-        if (vector.lengthSq()) vector.normalize().scale(165);
+        if (vector.lengthSq()) {
+          vector.normalize().scale(165);
+        } else if (touchTarget) {
+          const dx = touchTarget.x - this.player.x;
+          const dy = touchTarget.y - this.player.y;
+          const distance = Math.hypot(dx, dy);
+          if (distance > 18) {
+            vector.set(dx, dy).normalize().scale(165);
+          } else {
+            vector.set(0, 0);
+            touchTarget = null;
+            this.touchTarget = null;
+          }
+        }
         this.player.setVelocity(vector.x, vector.y);
         const light = this.drawLight();
         const dx = this.player.x - light.originX;
@@ -377,6 +405,17 @@
     if (scene && scene.player) scene.player.setVelocity(0, 0);
   }
 
+  function setTouchTarget(event) {
+    if (!scene || scene.phase !== 'playing' || !scene.player) return;
+    const canvasElement = canvas.querySelector('canvas');
+    if (!canvasElement) return;
+    const rect = canvasElement.getBoundingClientRect();
+    const localX = (event.clientX - rect.left) / rect.width * 960;
+    const localY = (event.clientY - rect.top) / rect.height * 576;
+    touchTarget = { x: localX, y: localY };
+    scene.touchTarget = touchTarget;
+  }
+
   startButton.addEventListener('click', startMission);
   deliverButton.addEventListener('click', () => { if (scene) scene.deliver(); });
   document.getElementById('mission-restart').addEventListener('click', () => {
@@ -425,6 +464,30 @@
   window.addEventListener('keyup', (event) => {
     if (keyDirections[event.key]) directions.delete(keyDirections[event.key]);
   });
+  canvas.addEventListener('pointerdown', (event) => {
+    if (event.pointerType !== 'touch' && event.pointerType !== 'pen') return;
+    event.preventDefault();
+    touchPointerId = event.pointerId;
+    canvas.setPointerCapture(event.pointerId);
+    setTouchTarget(event);
+  });
+  canvas.addEventListener('pointermove', (event) => {
+    if (touchPointerId !== event.pointerId) return;
+    event.preventDefault();
+    setTouchTarget(event);
+  });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((name) => {
+    canvas.addEventListener(name, (event) => {
+      if (touchPointerId !== event.pointerId) return;
+      touchPointerId = null;
+      touchTarget = null;
+      if (scene) {
+        scene.touchTarget = null;
+        if (scene.touchMarker) scene.touchMarker.clear();
+      }
+    });
+  });
+
   window.addEventListener('blur', releaseDirections);
   document.querySelectorAll('[data-view]').forEach((button) => {
     button.addEventListener('click', () => {
