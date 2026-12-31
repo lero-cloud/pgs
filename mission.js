@@ -10,99 +10,23 @@
   const startButton = document.getElementById('mission-start');
   const progress = document.getElementById('mission-progress');
   const message = document.getElementById('mission-message');
+  const controls = document.querySelectorAll('[data-mission-direction]');
 
-  const style = document.createElement('style');
-  style.textContent = `
-    .museum-game { width:100%; height:100%; min-height:430px; display:grid; grid-template-columns:180px minmax(0,1fr) 210px; background:#ded5bf; color:#26352f; overflow:hidden; }
-    .museum-objectbank, .museum-info { min-width: 0; background: #eee7d2; border-left: 3px solid #26352f; padding: 10px; overflow-y: auto; }
-    .museum-objectbank { border-left: 0; border-right: 3px solid #26352f; }
-    .museum-objectbank h2, .museum-info h2 { font: 700 15px Georgia, serif; margin: 0 0 9px; }
-    .museum-object { min-height: 56px; margin: 0 0 8px; border: 2px solid #26352f; background: #f8f3df; border-radius: 4px; padding: 7px; cursor: grab; user-select: none; touch-action: none; }
-    .museum-object strong, .museum-object span { display: block; }
-    .museum-object strong { font-size: 12px; }
-    .museum-object span { margin-top: 3px; color: #66756d; font-size: 10px; }
-    .museum-object.selected { border-color: #963b3b; background: #f4d8aa; box-shadow: 0 0 0 2px #963b3b inset; }
-    .museum-object.placed { opacity: .38; cursor: default; }
-    .museum-main { width:100%; height:100%; min-width:0; min-height:430px; display:grid; grid-template-rows:58px minmax(318px,1fr) 54px; overflow:hidden; }
-    .museum-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-bottom: 3px solid #26352f; background: #9eac9e; }
-    .museum-toolbar strong { font: 700 14px Georgia, serif; }
-    .museum-toolbar button, .museum-info button, .museum-actions button { border: 2px solid #26352f; background: #f7f1df; color: #26352f; border-radius: 3px; padding: 7px 8px; font: 700 11px Georgia, serif; cursor: pointer; }
-    .museum-toolbar button:hover, .museum-info button:hover, .museum-actions button:hover { background: #f0c974; }
-    .museum-room { position:relative; width:100%; height:100%; min-height:318px; background:linear-gradient(180deg,#d8d7c2 0 68%,#8e927d 68% 100%); overflow:hidden; }
-    .museum-room:before { content:''; position:absolute; left:0; right:0; top:0; height:6px; background:#26352f; }
-    .museum-wallname { position:absolute; left:12px; top:10px; z-index:5; background:#f1ead8; border:2px solid #26352f; padding:5px 8px; font:700 12px Georgia,serif; }
-    .museum-window { position:absolute; right:20px; top:48px; width:86px; height:95px; background:#788d96; border:5px solid #26352f; }
-    .museum-window:before,.museum-window:after { content:''; position:absolute; background:#26352f; }
-    .museum-window:before { width:5px; top:0; bottom:0; left:38px; }
-    .museum-window:after { height:5px; left:0; right:0; top:43px; }
-    .museum-floor { position:absolute; left:0; right:0; bottom:0; height:32%; background:#777c69; border-top:4px solid #26352f; }
-    .museum-floor:before { content:''; position:absolute; inset:0; background:repeating-linear-gradient(90deg,transparent 0 45px,rgba(38,53,47,.18) 45px 48px); }
-    .museum-exhibit { position:absolute; width:22%; height:24%; min-height:96px; border:5px solid #963b3b; background:#f7f1df; box-shadow:0 8px 0 #26352f, inset 0 0 0 4px #e1c989; border-radius:3px; display:flex; align-items:center; justify-content:center; text-align:center; padding:8px; z-index:10; }
-    .museum-exhibit.correct { border-style:solid; border-color:#4f7853; background:rgba(220,236,208,.9); }
-    .museum-exhibit.wrong { border-style:solid; border-color:#963b3b; background:rgba(244,215,190,.9); }
-    .museum-exhibit strong { font:700 13px Georgia,serif; color:#26352f; }
-    .museum-exhibit .exhibit-hint { display:block; margin:8px -4px -4px; padding:4px; background:#963b3b; color:#fff5d6; font-size:10px; }
-    .museum-exhibit .placed-object { width:100%; height:100%; display:grid; place-items:center; border:2px solid #26352f; background:#f4eed9; font-size:11px; font-weight:700; }
-    .museum-exhibit[data-zone="1"] { left:7%; top:34%; }
-    .museum-exhibit[data-zone="2"] { left:39%; top:34%; }
-    .museum-exhibit[data-zone="3"] { left:71%; top:34%; }
-    .museum-exhibit[data-zone="4"] { left:39%; top:62%; }
-    .museum-actions { height:54px; display:flex; align-items:center; justify-content:center; gap:8px; border-top:3px solid #26352f; background:#b4bba5; }
-    .museum-info p { font-size:12px; line-height:1.45; }
-    .museum-status { border-top:2px solid #26352f; padding-top:8px; margin-top:8px; font-size:12px; }
-    @media (max-width:900px) { .museum-game { grid-template-columns:145px minmax(0,1fr) 165px; } }
-    @media (max-width:700px) { .museum-game { min-height:430px; grid-template-columns:108px minmax(0,1fr) 118px; } .museum-objectbank,.museum-info { padding:5px; } .museum-objectbank h2,.museum-info h2 { font-size:12px; } .museum-object { min-height:48px; padding:4px; } .museum-object strong { font-size:9px; } .museum-object span { display:none; } .museum-toolbar strong { font-size:10px; } .museum-toolbar button { padding:5px; font-size:9px; } .museum-exhibit { min-height:78px; width:27%; border-width:4px; } .museum-exhibit strong { font-size:9px; } .museum-exhibit .exhibit-hint { font-size:8px; } .museum-exhibit[data-zone="1"] { left:3%; top:31%; } .museum-exhibit[data-zone="2"] { left:36.5%; top:31%; } .museum-exhibit[data-zone="3"] { left:70%; top:31%; } .museum-exhibit[data-zone="4"] { left:36.5%; top:62%; } .museum-info p { font-size:10px; } }
-  `;
-  document.head.appendChild(style);
+  const TILE = 32;
+  const COLS = 30;
+  const ROWS = 18;
+  const directions = new Set();
 
-  const exhibits = [
-    {
-      id: 'portrait', title: 'Jugendportrait', subtitle: '1920er Jahre', year: '1920', zone: 1,
-      text: 'Ein Porträt steht am Anfang der Ausstellung. Es erinnert an Hannies Kindheit und Herkunft in Haarlem.'
-    },
-    {
-      id: 'loyalty', title: 'Loyalitätserklärung', subtitle: 'Besatzungszeit', year: '1943', zone: 2,
-      text: 'Die Ablehnung der Erklärung machte Hannies weitere Ausbildung unmöglich. Das Dokument steht für Zwang und Entscheidung.'
-    },
-    {
-      id: 'paper', title: 'Illegale Zeitung', subtitle: 'Widerstandsarbeit', year: '1942', zone: 2,
-      text: 'Illegale Zeitungen und Flugblätter dienten der Weitergabe verbotener Informationen.'
-    },
-    {
-      id: 'id', title: 'Gefälschter Ausweis', subtitle: 'Verkleidung', year: '1944', zone: 3,
-      text: 'Der gefälschte Ausweis und die Tarnung gehörten zu den gefährlichen Mitteln des Widerstands.'
-    },
-    {
-      id: 'photo', title: 'Familienfoto', subtitle: 'Erinnerung', year: '1938', zone: 1,
-      text: 'Familien- und Jugendbilder machen sichtbar, dass hinter der Widerstandsgeschichte ein privates Leben bestand.'
-    },
-    {
-      id: 'arrest', title: 'Festnahmebericht', subtitle: 'März 1945', year: '1945', zone: 4,
-      text: 'Der Bericht gehört in den Abschlussraum, an das Ende des chronologischen Weges.'
-    },
-    {
-      id: 'candle', title: 'Kerze aus Haarlem', subtitle: 'Fiktives Objekt', year: '1944', zone: 3,
-      text: 'Dieses Objekt ist für das Museums-Spiel erfunden und soll keine belegte historische Quelle darstellen.'
-    },
-    {
-      id: 'map', title: 'Haarlem Karte', subtitle: 'Lebensorte', year: '1944', zone: 3,
-      text: 'Eine Karte zeigt die Orte des Widerstands als räumliche Orientierung.'
-    }
-  ];
+  let game = null;
+  let scene = null;
+  let wantsStart = false;
+  let touchTarget = null;
+  let touchPointerId = null;
+  let pauseRequested = false;
+  let resumeRequested = false;
 
-  const rooms = [
-    { name: '1. Jugend & Herkunft', description: 'Zeichne die frühen Stationen mit Porträt und Familienfotos nach.' },
-    { name: '2. Widerstand 1942–44', description: 'Ordne Dokumente und Flugblätter der Besatzungszeit zu.' },
-    { name: '3. Tarnung & Alltag', description: 'Gestalte die geheimen Mittel, Ausweise und Karten.' },
-    { name: '4. Erinnerung 1945', description: 'Setze Festnahmebericht und Abschlusserinnerung in die letzte Wand.' }
-  ];
-
-  let roomIndex = 0;
-  let selectedExhibit = null;
-  let placements = {};
-
-  function zoneName(zone) {
-    return rooms[zone - 1].name;
+  function setControls(enabled) {
+    controls.forEach((control) => { control.disabled = !enabled; });
   }
 
   function setOverlay(title, text, label) {
@@ -112,189 +36,516 @@
     overlay.hidden = false;
   }
 
-  function resetMuseum() {
-    roomIndex = 0;
-    selectedExhibit = null;
-    placements = {};
+  function pauseMission() {
+    if (!scene || pauseRequested || (!scene.scene.isActive() && !resumeRequested)) return;
+    pauseRequested = true;
+    resumeRequested = false;
+    scene.scene.pause();
   }
 
-  function placedCount() {
-    return Object.keys(placements).length;
+  function resumeMission() {
+    if (!scene || resumeRequested || (!pauseRequested && !scene.scene.isPaused())) return;
+    resumeRequested = true;
+    pauseRequested = false;
+    scene.scene.resume();
   }
 
-  function allInCurrentRoom() {
-    return exhibits.filter((exhibit) => exhibit.zone - 1 === roomIndex).every((exhibit) => placements[exhibit.id]);
-  }
+  function createGame() {
+    if (game || !window.Phaser) return;
+    const Phaser = window.Phaser;
 
-  function render() {
-    const room = rooms[roomIndex];
-    const available = exhibits.filter((exhibit) => exhibit.zone - 1 === roomIndex);
+    class StealthScene extends Phaser.Scene {
+      constructor() {
+        super('red-hair-black-night');
+      }
 
-    canvas.innerHTML = `
-      <div class="museum-game">
-        <aside class="museum-objectbank">
-          <h2>Objektbank</h2>
-          ${exhibits.map((exhibit) => `
-            <div class="museum-object ${placements[exhibit.id] ? 'placed' : ''} ${selectedExhibit === exhibit.id ? 'selected' : ''}" draggable="true" data-exhibit="${exhibit.id}">
-              <strong>${exhibit.title}</strong>
-              <span>${exhibit.subtitle} · ${exhibit.year}</span>
-            </div>`).join('')}
-        </aside>
-        <main class="museum-main">
-          <div class="museum-toolbar">
-            <strong>${room.name}</strong>
-            <div>
-              <button type="button" data-nav="prev" ${roomIndex === 0 ? 'disabled' : ''}>Zurück</button>
-              <button type="button" data-nav="next" ${roomIndex === rooms.length - 1 ? 'disabled' : ''}>Weiter</button>
-            </div>
-          </div>
-          <div class="museum-room">
-            <div class="museum-wallname">${room.description}</div>
-            <div class="museum-window"></div>
-            <div class="museum-floor"></div>
-            ${[1,2,3,4].map((zone) => `
-              <div class="museum-exhibit" data-zone="${zone}" data-room="${roomIndex + 1}">
-                ${placedExhibitAt(roomIndex + 1, zone) ? `<div class="placed-object">${placedExhibitAt(roomIndex + 1, zone).title}</div>` : `<strong>Exponatplatz ${zone}<span class="exhibit-hint">hier platzieren</span></strong>`}
-              </div>`).join('')}
-          </div>
-          <div class="museum-actions">
-            <button type="button" data-action="check">Raum prüfen</button>
-            <button type="button" data-action="reset-room">Raum zurücksetzen</button>
-            <button type="button" data-action="finish">Museum prüfen</button>
-          </div>
-        </main>
-        <aside class="museum-info">
-          <h2>Kuratorentext</h2>
-          <p id="museum-description">Wähle ein Objekt und setze es in den passenden Ausstellungsplatz.</p>
-          <div class="museum-status"><strong>Fortschritt:</strong> ${placedCount()} / ${exhibits.length} Exponate</div>
-        </aside>
-      </div>`;
+      init(data) {
+        this.levelIndex = Number(data?.levelIndex || 0);
+      }
 
-    progress.textContent = `${room.name} · ${placedCount()} / ${exhibits.length} Exponate`;
-    message.textContent = selectedExhibit ? 'Exponat ausgewählt' : 'Objekte auswählen und platzieren';
+      preload() {
+        this.load.image('hannie-comic', 'images/comic.jpg');
+      }
 
-    canvas.querySelectorAll('.museum-object').forEach((object) => {
-      object.addEventListener('click', () => selectExhibit(object.dataset.exhibit));
-      object.addEventListener('dblclick', () => {
-        const id = object.dataset.exhibit;
-        if (placements[id]) return;
-        const exhibit = exhibits.find((item) => item.id === id);
-        if (!exhibit) return;
-        if (exhibit.zone !== roomIndex + 1) {
-          selectedExhibit = id;
-          const description = document.getElementById('museum-description');
-          if (description) description.textContent = `${exhibit.title} gehört in Raum ${exhibit.zone}: ${zoneName(exhibit.zone)}. Öffne diesen Raum und setze das Exponat dort ein.`;
+      createAvatar() {
+        if (this.textures.exists('hannie-stealth')) return;
+        const texture = this.textures.createCanvas('hannie-stealth', 48, 48);
+        const drawing = texture.context;
+        drawing.clearRect(0, 0, 48, 48);
+        drawing.fillStyle = '#24352f';
+        drawing.beginPath();
+        drawing.arc(24, 24, 21, 0, Math.PI * 2);
+        drawing.fill();
+        drawing.fillStyle = '#b84e43';
+        drawing.beginPath();
+        drawing.arc(24, 17, 12, 0, Math.PI * 2);
+        drawing.fill();
+        drawing.fillStyle = '#ead4bd';
+        drawing.beginPath();
+        drawing.arc(24, 23, 9, 0, Math.PI * 2);
+        drawing.fill();
+        drawing.strokeStyle = '#f1ead8';
+        drawing.lineWidth = 3;
+        drawing.beginPath();
+        drawing.arc(24, 24, 21, 0, Math.PI * 2);
+        drawing.stroke();
+        texture.refresh();
+      }
+
+      create() {
+        scene = this;
+        this.levelIndex = Number(this.levelIndex || 0);
+        this.phase = 'ready';
+        this.elapsed = 0;
+        this.doneActions = 0;
+        this.deadline = 90000;
+        this.shieldUntil = 0;
+        this.detected = false;
+        this.currentDirection = { x: 0, y: 0 };
+        this.queuedDirection = { x: 0, y: 0 };
+        this.lastMoveTime = 0;
+
+        this.levels = [
+          {
+            name: 'BRUGSTRAAT',
+            rows: [
+              '##############################',
+              '#P...#.........#.......#......#',
+              '#.#..#.#.####..#.####..#.###..#',
+              '#.#....#....#..#....#.....#...#',
+              '#.########.#.####.##.#####.#..#',
+              '#..........#....#.#......#.#..#',
+              '#.####.###.####.#.####.##.#.##',
+              '#.#......#......#......#....#.#',
+              '#.#.####.####.#####.###.####.#',
+              '#.#....#.#........#...#......#',
+              '#.####.#.#.######.###.####.#.#',
+              '#......#.#......#.....#....#.#',
+              '#.####.#.######.#####.####..#',
+              '#......#........#...........#A#',
+              '#.####.#########.######.####.#',
+              '#..........S.....#..........E#',
+              '#............................#',
+              '##############################'
+            ],
+            patrols: [
+              { points: [{x:4,y:5},{x:12,y:5},{x:12,y:9},{x:4,y:9}], speed: 1400 },
+              { points: [{x:18,y:3},{x:26,y:3},{x:26,y:11},{x:18,y:11}], speed: 1700 }
+            ],
+            actions: [
+              { col: 13, row: 13, type: 'Nachricht übergeben' },
+              { col: 24, row: 15, type: 'Kabel kappen' }
+            ]
+          },
+          {
+            name: 'KANALSTADT',
+            rows: [
+              '##############################',
+              '#P...#............#..........#',
+              '#.#..#.########.#.#.######.#.#',
+              '#.#........#....#.#......#.#.#',
+              '#.######.###.####.####.#.#...#',
+              '#......#...#......#...#.#.###',
+              '###.##.#.#.######.#.#.#.....#',
+              '#...#..#.#......#.#.#.#####.#',
+              '#.###.##.######.#.#.........#',
+              '#.....#........#.#.#########.#',
+              '#.###.########.#.#.........#',
+              '#.#........S..#.#.#########.#',
+              '#.#.############.##.......#.#',
+              '#.#....................A..#.#',
+              '#.########################.#.#',
+              '#..........................E#',
+              '#.###########################',
+              '##############################'
+            ],
+            patrols: [
+              { points: [{x:4,y:5},{x:12,y:5},{x:12,y:11},{x:4,y:11}], speed: 1200 },
+              { points: [{x:17,y:3},{x:27,y:3},{x:27,y:9},{x:17,y:9}], speed: 1500 },
+              { points: [{x:10,y:15},{x:20,y:15},{x:20,y:11},{x:10,y:11}], speed: 1300 }
+            ],
+            actions: [
+              { col: 14, row: 11, type: 'Nachricht übergeben' },
+              { col: 25, row: 13, type: 'Funksignal stören' },
+              { col: 17, row: 6, type: 'Kontakt treffen' }
+            ]
+          }
+        ];
+
+        this.level = this.levels[this.levelIndex];
+        this.map = this.level.rows.map((row) => row.padEnd(COLS, '#').slice(0, COLS).split(''));
+        this.createAvatar();
+        this.drawMap();
+        this.createEntities();
+        if (wantsStart) this.begin();
+        if (view.hidden || document.hidden) pauseMission();
+      }
+
+      tileCenter(col, row) {
+        return { x: col * TILE + TILE / 2, y: row * TILE + TILE / 2 };
+      }
+
+      isWall(col, row) {
+        return col < 0 || row < 0 || col >= COLS || row >= ROWS || this.map[row][col] === '#';
+      }
+
+      drawMap() {
+        this.mapGraphics = this.add.graphics().setDepth(1);
+        this.mapGraphics.fillStyle(0x10191e).fillRect(0, 0, COLS * TILE, ROWS * TILE);
+
+        for (let row = 0; row < ROWS; row++) {
+          for (let col = 0; col < COLS; col++) {
+            if (this.map[row][col] === '#') {
+              const x = col * TILE;
+              const y = row * TILE;
+              this.mapGraphics.fillStyle(((col + row) % 3 === 0) ? 0x263f38 : 0x314941).fillRect(x + 2, y + 2, TILE - 4, TILE - 4);
+              this.mapGraphics.lineStyle(2, 0x557065).strokeRect(x + 3, y + 3, TILE - 6, TILE - 6);
+            } else {
+              const p = this.tileCenter(col, row);
+              this.mapGraphics.fillStyle((col + row) % 5 === 0 ? 0x1d2928 : 0x172220).fillCircle(p.x, p.y, 2);
+            }
+          }
+        }
+
+        this.shadows = [];
+        const shadowPositions = [
+          {x:2,y:2,w:4,h:3},{x:7,y:7,w:5,h:3},{x:15,y:2,w:4,h:4},
+          {x:22,y:6,w:5,h:3},{x:5,y:13,w:4,h:3},{x:20,y:14,w:6,h:3}
+        ];
+        shadowPositions.forEach((shadow) => {
+          this.mapGraphics.fillStyle(0x05090b, 0.92).fillRect(shadow.x * TILE, shadow.y * TILE, shadow.w * TILE, shadow.h * TILE);
+          this.shadows.push(shadow);
+        });
+      }
+
+      createEntities() {
+        let playerPos = { col: 1, row: 1 };
+        let exitPos = { col: COLS - 2, row: ROWS - 2 };
+
+        for (let row = 0; row < ROWS; row++) {
+          for (let col = 0; col < COLS; col++) {
+            if (this.map[row][col] === 'P') playerPos = { col, row };
+            if (this.map[row][col] === 'E') exitPos = { col, row };
+          }
+        }
+
+        const playerCenter = this.tileCenter(playerPos.col, playerPos.row);
+        this.player = this.add.circle(playerCenter.x, playerCenter.y, 14, 0xb84e43).setStrokeStyle(4, 0xf1ead8).setDepth(8);
+        this.playerCol = playerPos.col;
+        this.playerRow = playerPos.row;
+
+        const exitCenter = this.tileCenter(exitPos.col, exitPos.row);
+        this.exitMarker = this.add.container(exitCenter.x, exitCenter.y);
+        const exitCircle = this.add.circle(0, 0, 20, 0x7eb77d, 0.55).setStrokeStyle(4, 0xdce8d4);
+        const exitText = this.add.text(0, 0, 'Flucht', { fontFamily: 'Georgia, serif', fontSize: '10px', fontStyle:'bold', color:'#26352f' }).setOrigin(0.5);
+        this.exitMarker.add([exitCircle, exitText]).setDepth(4);
+        this.exitPos = exitPos;
+
+        this.actionMarkers = this.level.actions.map((action) => {
+          const center = this.tileCenter(action.col, action.row);
+          const marker = this.add.container(center.x, center.y);
+          const circle = this.add.circle(0, 0, 18, 0xe4c66c).setStrokeStyle(3, 0x26352f);
+          const text = this.add.text(0, 0, '!', { fontFamily:'Georgia, serif', fontSize:'18px', fontStyle:'bold', color:'#26352f' }).setOrigin(0.5);
+          marker.add([circle, text]).setDepth(5);
+          action.done = false;
+          action.marker = marker;
+          return marker;
+        });
+
+        this.patrols = this.level.patrols.map((patrol, index) => {
+          const start = patrol.points[0];
+          const center = this.tileCenter(start.x, start.y);
+          const lamp = this.add.container(center.x, center.y);
+          const body = this.add.circle(0, 0, 13, 0x963b3b).setStrokeStyle(3, 0xf1ead8);
+          const bulb = this.add.circle(0, 0, 5, 0xffdc62);
+          lamp.add([body, bulb]).setDepth(7);
+          lamp.pointIndex = 0;
+          lamp.nextMove = 0;
+          lamp.direction = {x:1,y:0};
+          lamp.index = index;
+          lamp.speed = patrol.speed;
+          lamp.points = patrol.points;
+          lamp.beam = this.add.graphics().setDepth(6);
+          return lamp;
+        });
+      }
+
+      begin() {
+        wantsStart = false;
+        directions.clear();
+        touchTarget = null;
+        this.phase = 'playing';
+        this.elapsed = 0;
+        this.doneActions = 0;
+        this.deadline = 90000;
+        this.shieldUntil = 0;
+        this.detected = false;
+        this.currentDirection = {x:0,y:0};
+        this.queuedDirection = {x:0,y:0};
+        this.lastMoveTime = 0;
+
+        this.level.actions.forEach((action) => {
+          action.done = false;
+          action.marker.setAlpha(1);
+        });
+
+        progress.textContent = `${this.level.name} · 00:00 · 0 / ${this.level.actions.length}`;
+        message.textContent = 'Bewege dich zwischen Schatten und Gassen';
+        overlay.hidden = true;
+        setControls(true);
+        stage.focus({ preventScroll:true });
+      }
+
+      isInShadow() {
+        const p = this.tileCenter(this.playerCol, this.playerRow);
+        return this.shadows?.some((shadow) => {
+          const left = shadow.x * TILE;
+          const top = shadow.y * TILE;
+          return p.x >= left && p.x <= left + shadow.w * TILE && p.y >= top && p.y <= top + shadow.h * TILE;
+        });
+      }
+
+      canMove(direction) {
+        return !this.isWall(this.playerCol + direction.x, this.playerRow + direction.y);
+      }
+
+      movePlayer(delta) {
+        const stepTime = 105;
+        if (this.elapsed - this.lastMoveTime < stepTime) return;
+        this.lastMoveTime = this.elapsed;
+
+        if (this.canMove(this.queuedDirection)) this.currentDirection = this.queuedDirection;
+        if (!this.canMove(this.currentDirection)) return;
+
+        this.playerCol += this.currentDirection.x;
+        this.playerRow += this.currentDirection.y;
+        const center = this.tileCenter(this.playerCol, this.playerRow);
+        this.player.setPosition(center.x, center.y);
+
+        this.level.actions.forEach((action) => {
+          if (!action.done && action.col === this.playerCol && action.row === this.playerRow) {
+            action.done = true;
+            action.marker.setAlpha(0.18);
+            this.doneActions++;
+            message.textContent = `${action.type} abgeschlossen.`;
+            progress.textContent = `${this.level.name} · ${this.formatTime()} · ${this.doneActions} / ${this.level.actions.length}`;
+          }
+        });
+      }
+
+      movePatrol(patrol, delta) {
+        if (this.elapsed < patrol.nextMove) return;
+        patrol.nextMove = this.elapsed + patrol.speed;
+        const target = patrol.points[patrol.pointIndex];
+        const targetCenter = this.tileCenter(target.x, target.y);
+        const current = patrol;
+        const dx = targetCenter.x - current.x;
+        const dy = targetCenter.y - current.y;
+
+        if (Math.abs(dx) < 5 && Math.abs(dy) < 5) {
+          patrol.pointIndex = (patrol.pointIndex + 1) % patrol.points.length;
+          const next = patrol.points[patrol.pointIndex];
+          patrol.direction = {x:Math.sign(next.x - target.x), y:Math.sign(next.y - target.y)};
           return;
         }
-        placeExhibit(id, exhibit.zone);
-      });
-      object.addEventListener('dragstart', (event) => {
-        if (placements[object.dataset.exhibit]) {
-          event.preventDefault();
+
+        const step = 8;
+        if (Math.abs(dx) > Math.abs(dy)) patrol.x += Math.sign(dx) * step;
+        else patrol.y += Math.sign(dy) * step;
+      }
+
+      drawPatrolBeam(patrol) {
+        const dx = this.player.x - patrol.x;
+        const dy = this.player.y - patrol.y;
+        let direction = patrol.direction;
+        if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
+          const patrolDirection = Math.atan2(dy, dx);
+          direction = {x:Math.cos(patrolDirection), y:Math.sin(patrolDirection)};
+        }
+        const angle = Math.atan2(direction.y, direction.x);
+        const range = 170;
+        const halfAngle = 0.26;
+        const points = [{x:patrol.x,y:patrol.y}];
+        for (let i=0;i<=24;i++) {
+          const beamAngle = angle - halfAngle + (2 * halfAngle * i / 24);
+          points.push({x:patrol.x + Math.cos(beamAngle)*range,y:patrol.y + Math.sin(beamAngle)*range});
+        }
+        patrol.beam.clear();
+        patrol.beam.fillStyle(0xffd86a, 0.30).fillPoints(points, true);
+        patrol.beam.lineStyle(3, 0xffed9f, 0.9).strokePoints(points, true);
+      }
+
+      formatTime() {
+        const seconds = Math.floor(this.elapsed / 1000);
+        const minutes = Math.floor(seconds / 60);
+        const rest = seconds % 60;
+        return `${String(minutes).padStart(2,'0')}:${String(rest).padStart(2,'0')}`;
+      }
+
+      finish(success) {
+        this.phase = 'finished';
+        setControls(false);
+        if (success) {
+          setOverlay('Flucht gelungen', 'Hannie hat die Nachricht übergeben, die Sabotage abgeschlossen und den Hinterhof verlassen.', 'Noch einmal spielen');
+        } else {
+          setOverlay('Erfasst', 'Der Scheinwerfer hat Hannie entdeckt. Warte auf die Patrouille, nutze Schatten und beobachte den Lichtkegel.', 'Erneut versuchen');
+        }
+        progress.textContent = success ? 'Mission geschafft' : 'Mission verloren';
+        message.textContent = success ? 'Flucht gelungen' : 'Erfasst';
+        startButton.focus({preventScroll:true});
+      }
+
+      beginNextLevel() {
+        this.scene.restart({levelIndex:this.levelIndex < this.levels.length - 1 ? this.levelIndex + 1 : 0});
+      }
+
+      update(time, delta) {
+        if (view.hidden || document.hidden) {
+          pauseMission();
           return;
         }
-        selectedExhibit = object.dataset.exhibit;
-        event.dataTransfer.effectAllowed = 'move';
-        event.dataTransfer.setData('text/plain', object.dataset.exhibit);
-        event.dataTransfer.setData('application/x-museum-exhibit', object.dataset.exhibit);
-      });
-    });
+        if (this.phase !== 'playing') return;
+        this.elapsed += Math.min(delta, 50);
 
-    canvas.querySelectorAll('.museum-exhibit').forEach((exhibit) => {
-      exhibit.addEventListener('dragover', (event) => event.preventDefault());
-      exhibit.addEventListener('drop', (event) => {
-        event.preventDefault();
-        const id = event.dataTransfer.getData('application/x-museum-exhibit') || event.dataTransfer.getData('text/plain') || selectedExhibit;
-        placeExhibit(id, Number(exhibit.dataset.zone));
-      });
-      exhibit.addEventListener('click', () => {
-        if (selectedExhibit) placeExhibit(selectedExhibit, Number(exhibit.dataset.zone));
-      });
-    });
+        let horizontal = 0;
+        let vertical = 0;
+        if (directions.has('right')) horizontal = 1;
+        else if (directions.has('left')) horizontal = -1;
+        if (directions.has('down')) vertical = 1;
+        else if (directions.has('up')) vertical = -1;
+        if (horizontal || vertical) this.queuedDirection = {x:horizontal,y:vertical};
 
-    canvas.querySelectorAll('[data-nav]').forEach((button) => {
-      button.addEventListener('click', () => {
-        roomIndex = Math.max(0, Math.min(rooms.length - 1, roomIndex + (button.dataset.nav === 'next' ? 1 : -1)));
-        render();
-      });
-    });
+        if (touchTarget) {
+          const playerCenter = this.tileCenter(this.playerCol, this.playerRow);
+          const dx = touchTarget.x - playerCenter.x;
+          const dy = touchTarget.y - playerCenter.y;
+          if (Math.abs(dx) > Math.abs(dy)) this.queuedDirection = {x:dx > 0 ? 1 : -1,y:0};
+          else this.queuedDirection = {x:0,y:dy > 0 ? 1 : -1};
+        }
 
-    canvas.querySelector('[data-action="check"]')?.addEventListener('click', checkRoom);
-    canvas.querySelector('[data-action="reset-room"]')?.addEventListener('click', resetCurrentRoom);
-    canvas.querySelector('[data-action="finish"]')?.addEventListener('click', finishMuseum);
-  }
+        this.movePlayer(delta);
+        this.patrols.forEach((patrol) => {
+          this.movePatrol(patrol, delta);
+          this.drawPatrolBeam(patrol);
 
-  function placedExhibitAt(roomNumber, zone) {
-    return Object.values(placements).find((placement) => placement.zone === roomNumber && placement.placedZone === zone) || null;
-  }
+          if (this.elapsed >= this.shieldUntil) {
+            const inShadow = this.isInShadow();
+            const distance = Phaser.Math.Distance.Between(this.player.x, this.player.y, patrol.x, patrol.y);
+            const dx = this.player.x - patrol.x;
+            const dy = this.player.y - patrol.y;
+            const beamAngle = Math.atan2(patrol.direction.y, patrol.direction.x);
+            const playerAngle = Math.atan2(dy, dx);
+            const angleDiff = Math.abs(Phaser.Math.Angle.Wrap(playerAngle - beamAngle));
+            if (!inShadow && ((distance < 170 && angleDiff < 0.26) || distance < 28)) {
+              this.finish(false);
+            }
+          }
+        });
 
-  function selectExhibit(id) {
-    if (placements[id]) return;
-    selectedExhibit = id;
-    const exhibit = exhibits.find((item) => item.id === id);
-    render();
-    const description = document.getElementById('museum-description');
-    if (description) description.textContent = `${exhibit.title}: ${exhibit.text}`;
-  }
+        if (this.doneActions === this.level.actions.length) {
+          const exitDistance = Phaser.Math.Distance.Between(this.player.x, this.player.y, this.exitPos.x * TILE + TILE / 2, this.exitPos.y * TILE + TILE / 2);
+          if (exitDistance < 36) this.finish(true);
+        }
 
-  function placeExhibit(id, placedZone) {
-    if (!id || placements[id]) return;
-    const exhibit = exhibits.find((item) => item.id === id);
-    if (!exhibit) return;
-
-    const correct = exhibit.zone === roomIndex + 1 && exhibit.zone === placedZone;
-    placements[id] = { ...exhibit, placedZone };
-    selectedExhibit = null;
-
-    const description = document.getElementById('museum-description');
-    render();
-    const newDescription = document.getElementById('museum-description');
-    if (newDescription) newDescription.textContent = correct
-      ? `Richtig: ${exhibit.title}. ${exhibit.text}`
-      : `Prüfen: ${exhibit.title} passt nicht in diesen Platz. Das Exponat bleibt zunächst im Raum sichtbar.`;
-
-    const exhibitElement = canvas.querySelector(`.museum-exhibit[data-zone="${placedZone}"][data-room="${roomIndex + 1}"]`);
-    exhibitElement?.classList.add(correct ? 'correct' : 'wrong');
-  }
-
-  function checkRoom() {
-    const roomExhibits = exhibits.filter((exhibit) => exhibit.zone - 1 === roomIndex);
-    const correct = roomExhibits.filter((exhibit) => placements[exhibit.id]?.placedZone === exhibit.zone).length;
-    const description = document.getElementById('museum-description');
-    if (description) description.textContent = `${correct} von ${roomExhibits.length} Exponaten passen in diesen Raum.`;
-  }
-
-  function resetCurrentRoom() {
-    Object.keys(placements).forEach((id) => {
-      if (exhibits.find((exhibit) => exhibit.id === id)?.zone - 1 === roomIndex) delete placements[id];
-    });
-    selectedExhibit = null;
-    render();
-  }
-
-  function finishMuseum() {
-    const count = placedCount();
-    if (count === exhibits.length) {
-      const incorrect = exhibits.filter((exhibit) => placements[exhibit.id]?.placedZone !== exhibit.zone).length;
-      if (incorrect === 0) {
-        setOverlay('Museum eröffnet', 'Alle Exponate stehen in der richtigen Wand. Das Erinnerungs-Museum ist vollständig aufgebaut.', 'Noch einmal aufbauen');
-        return;
+        const seconds = Math.floor(this.elapsed / 1000);
+        progress.textContent = `${this.level.name} · ${this.formatTime()} · ${this.doneActions} / ${this.level.actions.length}`;
+        if (seconds >= 90) {
+          this.finish(false);
+        }
       }
     }
-    setOverlay('Museum noch nicht fertig', `${count} von ${exhibits.length} Exponaten sind platziert. Prüfe die Räume und ordne die Objekte der richtigen Station zu.`, 'Weiterbauen');
+
+    game = new Phaser.Game({
+      type: Phaser.AUTO,
+      parent: canvas,
+      width: COLS * TILE,
+      height: ROWS * TILE,
+      backgroundColor:'#10191e',
+      scene:StealthScene,
+      render:{antialias:true}
+    });
   }
 
-  resetMuseum();
-  setOverlay('Erinnerungs-Museum', 'Baue eine Ausstellung über Hannie Schafts Leben auf. Wähle Exponate und setze sie in die passende Museumswand.', 'Museum öffnen');
+  function loadEngine() {
+    if (game) {
+      if (scene) scene.begin();
+      return;
+    }
+    if (window.Phaser) {
+      createGame();
+      return;
+    }
+    startButton.disabled = true;
+    overlayText.textContent = 'Die Spielszene wird geladen.';
+    const script = document.createElement('script');
+    script.src = 'https://unpkg.com/phaser@3.90.0/dist/phaser.min.js';
+    script.onload = () => {
+      startButton.disabled = false;
+      createGame();
+    };
+    script.onerror = () => setOverlay('Spiel nicht verfügbar','Die Spielbibliothek konnte nicht geladen werden.','Erneut versuchen');
+    document.head.append(script);
+  }
 
-  startButton.addEventListener('click', () => {
-    overlay.hidden = true;
-    render();
+  function startMission() {
+    wantsStart = true;
+    loadEngine();
+  }
+
+  setOverlay('Red Hair, Black Night','Schleiche durch die nächtlichen Gassen, beobachte die Patrouillen, erledige die Aufgaben und erreiche die Fluchtstelle.','Nacht beginnen');
+
+  startButton.addEventListener('click', startMission);
+  document.getElementById('mission-restart').addEventListener('click', () => {
+    if (scene) scene.begin();
+    else startMission();
   });
 
-  document.getElementById('mission-restart').addEventListener('click', () => {
-    resetMuseum();
-    overlay.hidden = true;
-    render();
+  controls.forEach((control) => {
+    const direction = control.dataset.missionDirection;
+    control.addEventListener('pointerdown', (event) => {
+      event.preventDefault();
+      directions.add(direction);
+    });
+    ['pointerup','pointercancel','lostpointercapture'].forEach((name) => control.addEventListener(name, () => directions.delete(direction)));
+  });
+
+  const keyDirections = {ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
+  window.addEventListener('keydown', (event) => {
+    if (!keyDirections[event.key] || view.hidden || document.hidden || !scene || scene.phase !== 'playing') return;
+    event.preventDefault();
+    directions.add(keyDirections[event.key]);
+  });
+  window.addEventListener('keyup', (event) => {
+    if (keyDirections[event.key]) directions.delete(keyDirections[event.key]);
+  });
+
+  canvas.style.touchAction = 'none';
+  canvas.addEventListener('pointerdown', (event) => {
+    if (!scene || scene.phase !== 'playing') return;
+    const canvasElement = canvas.querySelector('canvas');
+    if (!canvasElement) return;
+    touchPointerId = event.pointerId;
+    const rect = canvasElement.getBoundingClientRect();
+    touchTarget = {
+      x:(event.clientX - rect.left) / rect.width * COLS * TILE,
+      y:(event.clientY - rect.top) / rect.height * ROWS * TILE
+    };
+  });
+  canvas.addEventListener('pointermove', (event) => {
+    if (touchPointerId !== event.pointerId || !scene) return;
+    const canvasElement = canvas.querySelector('canvas');
+    if (!canvasElement) return;
+    const rect = canvasElement.getBoundingClientRect();
+    touchTarget = {
+      x:(event.clientX - rect.left) / rect.width * COLS * TILE,
+      y:(event.clientY - rect.top) / rect.height * ROWS * TILE
+    };
+  });
+  ['pointerup','pointercancel','lostpointercancel'].forEach((name) => {
+    canvas.addEventListener(name, (event) => {
+      if (touchPointerId !== event.pointerId) return;
+      touchPointerId = null;
+      touchTarget = null;
+    });
   });
 })();
