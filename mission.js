@@ -120,7 +120,7 @@
               '#.####.#.######.#####.####..#',
               '#......#........#...........#A#',
               '#.####.#########.######.####.#',
-              '#..........S.....#..........E#',
+              '#..........S.....#...........E.#',
               '#............................#',
               '##############################'
             ],
@@ -543,7 +543,7 @@
             this.lastExitHint = 'active';
           }
           const exitDistance = Phaser.Math.Distance.Between(this.player.x, this.player.y, this.exitPos.x * TILE + TILE / 2, this.exitPos.y * TILE + TILE / 2);
-          if (exitDistance < 36) this.finish(true);
+          if (exitDistance < 58) this.finish(true);
         }
 
         const seconds = Math.floor(this.elapsed / 1000);
