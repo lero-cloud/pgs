@@ -182,7 +182,7 @@
         selectedExhibit = object.dataset.exhibit;
         event.dataTransfer.effectAllowed = 'move';
         event.dataTransfer.setData('text/plain', object.dataset.exhibit);
-        render();
+        event.dataTransfer.setData('application/x-museum-exhibit', object.dataset.exhibit);
       });
     });
 
@@ -190,7 +190,7 @@
       exhibit.addEventListener('dragover', (event) => event.preventDefault());
       exhibit.addEventListener('drop', (event) => {
         event.preventDefault();
-        const id = event.dataTransfer.getData('text/plain') || selectedExhibit;
+        const id = event.dataTransfer.getData('application/x-museum-exhibit') || event.dataTransfer.getData('text/plain') || selectedExhibit;
         placeExhibit(id, Number(exhibit.dataset.zone));
       });
       exhibit.addEventListener('click', () => {
