@@ -111,7 +111,6 @@
         this.events.on('resume', () => { resumeRequested = false; });
         this.phase = 'ready';
         this.elapsed = 0;
-        this.delivered = 0;
         this.lastMessage = '';
         this.feedbackUntil = 0;
         this.levelIndex = Number(this.levelIndex || 0);
@@ -120,7 +119,7 @@
             name: 'MARKTPLATZ',
             start: { x: 75, y: 500 },
             blocks: [{ x: 240, y: 300, width: 28, height: 210 }, { x: 360, y: 360, width: 220, height: 28 }, { x: 480, y: 180, width: 28, height: 240 }, { x: 650, y: 275, width: 230, height: 28 }, { x: 790, y: 430, width: 28, height: 180 }],
-            destinations: [{ x: 160, y: 420, label: 'A' }, { x: 470, y: 185, label: 'B' }, { x: 815, y: 390, label: 'C' }],
+            exit: { x: 900, y: 75, label: 'AUSGANG' },
             powerups: [{ x: 330, y: 470, kind: 'speed', label: 'FAHRRAD' }, { x: 620, y: 130, kind: 'shield', label: 'DUNKLER MANTEL' }],
             light: { x: 480, y: 76, range: 365, originX: 235, originSpeed: 4400, directionSpeed: 2300 },
             patrols: [{ waypoints: [{ x: 125, y: 500 }, { x: 125, y: 300 }, { x: 330, y: 300 }, { x: 330, y: 95 }, { x: 730, y: 95 }, { x: 730, y: 330 }, { x: 900, y: 330 }, { x: 900, y: 500 }], speed: 9000, range: 210 }]
@@ -129,7 +128,7 @@
             name: 'KANALSTADT',
             start: { x: 78, y: 510 },
             blocks: [{ x: 170, y: 95, width: 150, height: 82 }, { x: 390, y: 95, width: 130, height: 82 }, { x: 610, y: 95, width: 150, height: 82 }, { x: 830, y: 95, width: 150, height: 82 }, { x: 170, y: 310, width: 150, height: 82 }, { x: 390, y: 310, width: 130, height: 82 }, { x: 610, y: 310, width: 150, height: 82 }, { x: 830, y: 310, width: 150, height: 82 }, { x: 280, y: 500, width: 170, height: 72 }, { x: 700, y: 500, width: 170, height: 72 }],
-            destinations: [{ x: 75, y: 220, label: 'A' }, { x: 500, y: 210, label: 'B' }, { x: 885, y: 420, label: 'C' }],
+            exit: { x: 900, y: 75, label: 'AUSGANG' },
             powerups: [{ x: 280, y: 210, kind: 'speed', label: 'FAHRRAD' }, { x: 500, y: 410, kind: 'shield', label: 'DUNKLER MANTEL' }, { x: 710, y: 210, kind: 'slow', label: 'SIGNALEMPFÄNGER' }],
             light: { x: 500, y: 70, range: 310, originX: 260, originSpeed: 3000, directionSpeed: 1600 },
             patrols: [{ waypoints: [{ x: 75, y: 210 }, { x: 500, y: 210 }, { x: 885, y: 210 }, { x: 885, y: 420 }, { x: 500, y: 420 }, { x: 75, y: 420 }], speed: 8500, range: 210 }, { waypoints: [{ x: 900, y: 510 }, { x: 700, y: 510 }, { x: 500, y: 510 }, { x: 280, y: 510 }, { x: 280, y: 330 }, { x: 700, y: 330 }], speed: 7600, range: 190 }]
@@ -138,7 +137,7 @@
             name: 'BAHNHOF NACHMITTAG',
             start: { x: 70, y: 520 },
             blocks: [{ x: 180, y: 120, width: 150, height: 70 }, { x: 430, y: 120, width: 180, height: 70 }, { x: 720, y: 120, width: 150, height: 70 }, { x: 190, y: 330, width: 180, height: 58 }, { x: 470, y: 330, width: 120, height: 58 }, { x: 730, y: 330, width: 180, height: 58 }, { x: 330, y: 500, width: 160, height: 58 }, { x: 650, y: 500, width: 160, height: 58 }],
-            destinations: [{ x: 75, y: 220, label: 'A' }, { x: 480, y: 220, label: 'B' }, { x: 890, y: 430, label: 'C' }],
+            exit: { x: 900, y: 75, label: 'AUSGANG' },
             powerups: [{ x: 290, y: 230, kind: 'speed', label: 'FAHRRAD' }, { x: 470, y: 430, kind: 'shield', label: 'DUNKLER MANTEL' }, { x: 700, y: 230, kind: 'slow', label: 'SIGNALEMPFÄNGER' }],
             light: { x: 480, y: 65, range: 280, originX: 300, originSpeed: 2200, directionSpeed: 1200 },
             patrols: [{ waypoints: [{ x: 75, y: 220 }, { x: 300, y: 220 }, { x: 480, y: 220 }, { x: 480, y: 430 }, { x: 75, y: 430 }], speed: 8200, range: 190 }, { waypoints: [{ x: 300, y: 520 }, { x: 550, y: 520 }, { x: 760, y: 520 }, { x: 760, y: 400 }, { x: 550, y: 400 }], speed: 7400, range: 190 }, { waypoints: [{ x: 890, y: 120 }, { x: 720, y: 120 }, { x: 720, y: 260 }, { x: 890, y: 260 }, { x: 890, y: 430 }], speed: 6800, range: 180 }]
@@ -146,7 +145,7 @@
         ];
         const level = this.levels[this.levelIndex];
         this.blocks = level.blocks;
-        this.destinations = level.destinations.map((destination) => ({ ...destination, done: false }));
+        this.exit = level.exit;
         this.createAvatar();
         this.drawCity();
         this.beam = this.add.graphics().setDepth(2);
@@ -168,11 +167,9 @@
           container.add([circle, label]).setDepth(5);
           return container;
         });
-        this.markers = this.destinations.map((destination) => {
-          const circle = this.add.circle(destination.x, destination.y, 30, 0xf2c96f).setStrokeStyle(5, 0x963b3b);
-          const label = this.add.text(destination.x, destination.y, destination.label, { fontFamily: 'Georgia, serif', fontSize: '24px', fontStyle: 'bold', color: '#263b35' }).setOrigin(0.5);
-          return this.add.container(0, 0, [circle, label]).setDepth(5);
-        });
+        const exitGlow = this.add.circle(this.exit.x, this.exit.y, 34, 0x7eb77d, 0.55).setStrokeStyle(5, 0x263b35);
+        const exitLabel = this.add.text(this.exit.x, this.exit.y, 'AUSGANG', { fontFamily: 'Georgia, serif', fontSize: '13px', fontStyle: 'bold', color: '#263b35', backgroundColor: '#edf3df', padding: { x: 7, y: 4 } }).setOrigin(0.5);
+        this.exitMarker = this.add.container(0, 0, [exitGlow, exitLabel]).setDepth(5);
         this.guard = this.add.graphics().setDepth(6);
         this.player = this.physics.add.image(level.start.x, level.start.y, 'mission-avatar').setDisplaySize(56, 56).setDepth(7);
         this.player.setCollideWorldBounds(true);
@@ -441,7 +438,6 @@
         this.touchTarget = null;
         if (this.touchMarker) this.touchMarker.clear();
         this.elapsed = 0;
-        this.delivered = 0;
         this.lastMessage = '';
         this.feedbackUntil = 0;
         this.phase = 'playing';
@@ -457,41 +453,16 @@
           powerup.collected = false;
           this.powerMarkers[index].setAlpha(1);
         });
-        this.destinations.forEach((destination, index) => {
-          destination.done = false;
-          this.markers[index].setAlpha(1);
-        });
-        progress.textContent = `Level ${this.levelIndex + 1} · Flugblätter: 0 / 3`;
+        this.exitMarker.setAlpha(1);
+        progress.textContent = `Level ${this.levelIndex + 1} · Ausgang suchen`;
         message.textContent = 'Unterwegs';
         overlay.hidden = true;
         setControls(true);
         stage.focus({ preventScroll: true });
       }
 
-      nearestDestination() {
-        return this.destinations.findIndex((destination) => !destination.done && Phaser.Math.Distance.Between(this.player.x, this.player.y, destination.x, destination.y) < 54);
-      }
-
-      deliver() {
-        if (this.phase !== 'playing') return;
-        const index = this.nearestDestination();
-        if (index === -1) {
-          message.textContent = 'Gehe näher an einen markierten Ort.';
-          this.lastMessage = message.textContent;
-          this.feedbackUntil = this.elapsed + 2000;
-          return;
-        }
-        this.destinations[index].done = true;
-        this.markers[index].setAlpha(0.3);
-        this.delivered++;
-        progress.textContent = `Level ${this.levelIndex + 1} · Flugblätter: ${this.delivered} / 3`;
-        if (this.delivered === this.destinations.length) {
-          this.finish(true);
-        } else {
-          message.textContent = `Flugblatt ${this.destinations[index].label} abgegeben.`;
-          this.lastMessage = message.textContent;
-          this.feedbackUntil = this.elapsed + 2000;
-        }
+      reachedExit() {
+        return Phaser.Math.Distance.Between(this.player.x, this.player.y, this.exit.x, this.exit.y) < 48;
       }
 
       finish(success) {
@@ -502,7 +473,7 @@
         if (this.touchMarker) this.touchMarker.clear();
         setControls(false);
         if (success) {
-          message.textContent = 'Alle Flugblätter abgegeben.';
+          message.textContent = 'Ausgang erreicht.';
           if (this.levelIndex < this.levels.length - 1) {
             this.pendingNextLevel = true;
             const nextLevel = this.levels[this.levelIndex + 1];
@@ -512,7 +483,7 @@
             setOverlay(`Level ${this.levelIndex + 1} geschafft`, `Die Karte „${this.levels[this.levelIndex].name}“ ist abgeschlossen. ${nextText}`, 'Nächstes Level');
           } else {
             this.pendingNextLevel = false;
-            setOverlay('Alle drei Karten abgeschlossen', 'Die Flugblätter wurden in allen drei Spielleveln verteilt. Du hast die fiktive Kampagne gemeistert.', 'Noch einmal spielen');
+            setOverlay('Alle Stadtlabyrinthe gemeistert', 'Du hast alle Ausgänge erreicht und hast dich durch drei gefährliche Stadtlabyrinthe geschlagen.', 'Noch einmal spielen');
           }
         } else {
           message.textContent = 'Im Suchlicht entdeckt.';
@@ -565,10 +536,9 @@
           }
         }
         this.player.setVelocity(vector.x, vector.y);
-        const destinationIndex = this.nearestDestination();
-        if (destinationIndex !== -1) {
-          this.deliver();
-          if (this.phase !== 'playing') return;
+        if (this.reachedExit()) {
+          this.finish(true);
+          return;
         }
         const lights = [this.drawLight(), ...this.drawPatrols()];
         if (this.elapsed >= this.shieldUntil) {
@@ -616,11 +586,9 @@
         } else if (this.elapsed < this.shieldUntil) {
           message.textContent = 'Dunkler-Mantel-Bonus aktiv.';
         }
-        const near = this.nearestDestination();
-        const nextMessage = near === -1 ? 'Unterwegs' : `Ort ${this.destinations[near].label}: Flugblatt wird verteilt`;
-        if (nextMessage !== this.lastMessage) {
-          message.textContent = nextMessage;
-          this.lastMessage = nextMessage;
+        if ('Finde den Ausgang' !== this.lastMessage) {
+          message.textContent = 'Finde den Ausgang';
+          this.lastMessage = 'Finde den Ausgang';
         }
       }
     }
