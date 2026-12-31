@@ -370,19 +370,21 @@
             const distance = this.lightDistance(originX, originY, angle, range);
             points.push({ x: originX + Math.cos(angle) * distance, y: originY + Math.sin(angle) * distance });
           }
-          const pulse = 0.42 + 0.12 * Math.sin(patrolTime / 260 + index);
-          this.patrolGraphics.fillStyle(index % 2 ? 0xffc86b : 0xff7770, pulse).fillPoints(points, true);
-          this.patrolGraphics.lineStyle(5, 0xffeca8, 0.95).strokePoints(points, true);
-          this.patrolGraphics.lineStyle(3, 0x963b3b, 1).strokeCircle(originX, originY, 28);
-          this.patrolGraphics.fillStyle(0x963b3b).fillCircle(originX, originY, 19);
-          this.patrolGraphics.lineStyle(4, 0xf5f1e5).strokeCircle(originX, originY, 19);
-          this.patrolGraphics.fillStyle(0xffe7a0).fillCircle(originX, originY, 8);
-          this.patrolGraphics.fillStyle(0xf5f1e5).fillCircle(originX - 11, originY - 11, 3).fillCircle(originX + 11, originY - 11, 3);
+          const pulse = 0.48 + 0.10 * Math.sin(patrolTime / 260 + index);
+          this.patrolGraphics.fillStyle(0xffdc62, pulse).fillPoints(points, true);
+          this.patrolGraphics.lineStyle(4, 0xfff1a8, 1).strokePoints(points, true);
+          this.patrolGraphics.lineStyle(3, 0xe4b84f, 0.9).strokeCircle(originX, originY, 34);
+          this.patrolGraphics.lineStyle(2, 0xffefad, 0.8).strokeCircle(originX, originY, 26);
+          this.patrolGraphics.fillStyle(0x963b3b).fillCircle(originX, originY, 18);
+          this.patrolGraphics.lineStyle(4, 0xf5f1e5).strokeCircle(originX, originY, 18);
+          this.patrolGraphics.fillStyle(0xffdc62).fillCircle(originX, originY, 9);
+          this.patrolGraphics.lineStyle(3, 0x963b3b).strokeCircle(originX, originY, 9);
+          this.patrolGraphics.fillStyle(0xffdc62).fillCircle(originX - 12, originY - 12, 3).fillCircle(originX + 12, originY - 12, 3);
           if (!this.patrolLabels) this.patrolLabels = [];
           if (!this.patrolLabels[index]) {
-            this.patrolLabels[index] = this.add.text(0, 0, `P${index + 1}`, { fontFamily: 'Georgia, serif', fontSize: '15px', fontStyle: 'bold', color: '#963b3b', backgroundColor: '#fff1bd', padding: { x: 5, y: 2 } }).setOrigin(0.5).setDepth(7);
+            this.patrolLabels[index] = this.add.text(0, 0, `P${index + 1}`, { fontFamily: 'Georgia, serif', fontSize: '15px', fontStyle: 'bold', color: '#263b35', backgroundColor: '#ffed9f', padding: { x: 6, y: 3 } }).setOrigin(0.5).setDepth(7);
           }
-          this.patrolLabels[index].setPosition(originX, originY - 38).setVisible(true);
+          this.patrolLabels[index].setPosition(originX, originY - 48).setVisible(true);
           return { originX, originY, direction, halfAngle, range };
         });
       }
@@ -531,7 +533,9 @@
             const dy = this.player.y - light.originY;
             const distance = Math.hypot(dx, dy);
             const angle = Phaser.Math.Angle.Wrap(Math.atan2(dy, dx) - light.direction);
-            return distance < light.range && Math.abs(angle) < light.halfAngle && distance < this.lightDistance(light.originX, light.originY, Math.atan2(dy, dx), light.range);
+            const radiusHit = distance < 34;
+            const coneHit = distance < light.range && Math.abs(angle) < light.halfAngle && distance < this.lightDistance(light.originX, light.originY, Math.atan2(dy, dx), light.range);
+            return radiusHit || coneHit;
           });
           if (detected) {
             this.finish(false);
