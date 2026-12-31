@@ -344,22 +344,11 @@
           const circle = this.add.circle(0, 0, 18, 0xe4c66c).setStrokeStyle(3, 0x26352f);
           const pulseRing = this.add.circle(0, 0, 24, 0xffdc62, 0).setStrokeStyle(4, 0xffed9f, 0.95);
           const icon = this.add.graphics();
-          icon.lineStyle(2, 0x26352f);
-          if (action.icon === 'F') {
-            icon.fillStyle(0xf8f1dc).fillRect(-8, -10, 16, 20);
-            icon.lineStyle(2, 0x963b3b).strokeRect(-8, -10, 16, 20);
-            icon.lineBetween(-4, -4, 4, -4).lineBetween(-4, 1, 4, 1).lineBetween(-4, 6, 2, 6);
-          } else if (action.icon === 'S') {
-            icon.lineStyle(4, 0x26352f).lineBetween(-12, -4, -3, -4).lineBetween(3, 4, 12, 4);
-            icon.lineStyle(3, 0x963b3b).lineBetween(-3, -4, 3, 4);
-            icon.fillStyle(0xffdc62).fillCircle(2, 0, 3);
-            icon.lineStyle(2, 0x26352f).lineBetween(5, -9, 9, -13).lineBetween(8, 3, 13, 5);
-          } else {
-            icon.fillStyle(0x26352f).fillCircle(-7, -5, 6).fillCircle(7, -5, 6);
-            icon.fillStyle(0xd8c0a1).fillCircle(-7, -3, 4).fillCircle(7, -3, 4);
-            icon.lineStyle(2, 0xf1ead8).lineBetween(-10, 5, -4, 5).lineBetween(4, 5, 10, 5);
-            icon.lineStyle(2, 0x26352f).strokeCircle(-7, -3, 6).strokeCircle(7, -3, 6);
-          }
+          icon.lineStyle(3, 0x26352f);
+          icon.fillStyle(0xf8f1dc).fillCircle(-3, -3, 8);
+          icon.strokeCircle(-3, -3, 8);
+          icon.lineStyle(4, 0x963b3b).lineBetween(3, 3, 10, 10);
+          icon.fillStyle(0x26352f).fillCircle(-6, -5, 1).fillCircle(-1, -5, 1);
           marker.add([pulseRing, circle, icon]).setDepth(5);
           action.pulseRing = pulseRing;
           this.tweens.add({ targets: pulseRing, scaleX: 1.55, scaleY: 1.55, alpha: 0.15, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
@@ -470,7 +459,7 @@
       nextObjectiveText() {
         const next = this.level.actions.find((action) => !action.done);
         if (!next) return 'Alle Aufgaben erledigt – gehe zur grünen Fluchtstelle.';
-        return `Nächstes Ziel: ${next.type} · Feld ${next.col}/${next.row}`;
+        return `Nächstes Ziel: ${next.type}`;
       }
 
       beamDistance(originX, originY, beamAngle, maxDistance) {
