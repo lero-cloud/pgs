@@ -231,34 +231,48 @@
             if (this.map[row][col] === '#') {
               const x = col * TILE;
               const y = row * TILE;
-              const variant = (col * 5 + row * 3 + this.levelIndex) % 5;
-              const facadeColors = [0x263f38, 0x314941, 0x5e6b57, 0x6d5b4e, 0x5b6658];
+              const variant = (col * 7 + row * 5 + this.levelIndex * 3) % 8;
+              const facadeColors = [0x263f38, 0x314941, 0x5e6b57, 0x6d5b4e, 0x5b6658, 0x7a4f42, 0x6a7562, 0x495b62];
               this.mapGraphics.fillStyle(facadeColors[variant]).fillRect(x + 2, y + 2, TILE - 4, TILE - 4);
 
-              if (variant === 1 || variant === 4) {
-                this.mapGraphics.fillStyle(0x3e3028).fillTriangle(x + 1, y + 4, x + TILE / 2, y - 10, x + TILE - 1, y + 4);
-                this.mapGraphics.lineStyle(2, 0x1d2928).strokeTriangle(x + 1, y + 4, x + TILE / 2, y - 10, x + TILE - 1, y + 4);
+              if (variant === 0) {
+                this.mapGraphics.fillStyle(0x8d4f42).fillRect(x + 4, y + 5, TILE - 8, TILE - 7);
+                this.mapGraphics.fillStyle(0xe4c66c).fillRect(x + 7, y + 12, 7, 7).fillRect(x + 18, y + 12, 7, 7);
+                this.mapGraphics.fillStyle(0x26352f).fillRect(x + 12, y + 22, 8, 10);
+              } else if (variant === 1) {
+                this.mapGraphics.fillStyle(0x3e3028).fillTriangle(x + 1, y + 4, x + TILE / 2, y - 11, x + TILE - 1, y + 4);
+                this.mapGraphics.lineStyle(2, 0x1d2928).strokeTriangle(x + 1, y + 4, x + TILE / 2, y - 11, x + TILE - 1, y + 4);
+                this.mapGraphics.fillStyle(0xe4c66c).fillRect(x + 7, y + 12, 7, 8).fillRect(x + 18, y + 12, 7, 8);
               } else if (variant === 2) {
                 this.mapGraphics.fillStyle(0x493931).fillRect(x + 1, y - 5, TILE - 2, 10);
                 this.mapGraphics.lineStyle(2, 0x1d2928).strokeRect(x + 1, y - 5, TILE - 2, 10);
-              } else {
-                this.mapGraphics.fillStyle(0x4a3b31).fillTriangle(x + 1, y + 3, x + TILE / 2, y - 8, x + TILE - 1, y + 3);
+                this.mapGraphics.fillStyle(0xc6b66f).fillRect(x + 5, y + 10, TILE - 10, 8);
+                this.mapGraphics.fillStyle(0x26352f).fillRect(x + 11, y + 21, 10, 11);
+              } else if (variant === 3) {
+                this.mapGraphics.fillStyle(0x4a3b31).fillRect(x + 2, y - 7, TILE - 4, 12);
+                this.mapGraphics.fillStyle(0xe4c66c).fillRect(x + 6, y + 12, 8, 8).fillRect(x + 19, y + 12, 6, 8);
+                this.mapGraphics.fillStyle(0x26352f).fillRect(x + 12, y + 22, 8, 10);
+              } else if (variant === 4) {
+                this.mapGraphics.fillStyle(0x3e3028).fillTriangle(x + 1, y + 3, x + TILE / 2, y - 8, x + TILE - 1, y + 3);
                 this.mapGraphics.lineStyle(2, 0x1d2928).strokeTriangle(x + 1, y + 3, x + TILE / 2, y - 8, x + TILE - 1, y + 3);
-              }
-
-              if (variant === 3) {
-                this.mapGraphics.fillStyle(0xc6b66f).fillRect(x + 5, y + 9, TILE - 10, 7);
-                this.mapGraphics.lineStyle(1, 0x26352f).strokeRect(x + 5, y + 9, TILE - 10, 7);
+                this.mapGraphics.fillStyle(0x26352f).fillRect(x + 5, y + 12, 8, 8).fillRect(x + 19, y + 12, 8, 8);
+                this.mapGraphics.fillStyle(0xd7c78f).fillRect(x + 14, y + 24, 5, 8);
+              } else if (variant === 5) {
+                this.mapGraphics.fillStyle(0x8d4f42).fillRect(x + 3, y + 4, TILE - 6, TILE - 6);
+                this.mapGraphics.fillStyle(0xe4c66c).fillRect(x + 6, y + 11, 7, 7).fillRect(x + 20, y + 11, 5, 7);
+                this.mapGraphics.fillStyle(0x26352f).fillRect(x + 13, y + 22, 6, 10);
+              } else if (variant === 6) {
+                this.mapGraphics.fillStyle(0x6a7562).fillRect(x + 2, y + 4, TILE - 4, TILE - 6);
+                this.mapGraphics.fillStyle(0xd2bf82).fillRect(x + 5, y + 9, TILE - 10, 5);
+                this.mapGraphics.fillStyle(0x26352f).fillRect(x + 7, y + 18, 7, 14).fillRect(x + 18, y + 18, 7, 14);
               } else {
-                const windowSize = variant === 4 ? 8 : 7;
-                this.mapGraphics.fillStyle(0xe4c66c).fillRect(x + 7, y + 12, windowSize, windowSize).fillRect(x + 18, y + 12, windowSize, windowSize);
-                this.mapGraphics.lineStyle(1, 0x26352f).strokeRect(x + 7, y + 12, windowSize, windowSize).strokeRect(x + 18, y + 12, windowSize, windowSize);
+                this.mapGraphics.fillStyle(0x495b62).fillRect(x + 2, y + 3, TILE - 4, TILE - 5);
+                this.mapGraphics.fillStyle(0xbda870).fillRect(x + 5, y + 8, 8, 7).fillRect(x + 19, y + 8, 8, 7);
+                this.mapGraphics.lineStyle(2, 0x26352f).lineBetween(x + 3, y + 17, x + TILE - 3, y + 17);
+                this.mapGraphics.fillStyle(0x26352f).fillRect(x + 12, y + 21, 8, 11);
               }
 
-              if (variant === 0 && (row + col) % 4 === 0) {
-                this.mapGraphics.fillStyle(0x26352f).fillRect(x + 12, y + 22, 9, 9);
-                this.mapGraphics.fillStyle(0xd7c78f).fillRect(x + 14, y + 24, 5, 7);
-              }
+              this.mapGraphics.lineStyle(1, 0x26352f, 0.7).strokeRect(x + 2, y + 2, TILE - 4, TILE - 4);
             } else {
               const p = this.tileCenter(col, row);
               this.mapGraphics.fillStyle((col + row) % 5 === 0 ? 0x1d2928 : 0x172220).fillCircle(p.x, p.y, 2);
@@ -320,6 +334,13 @@
           lamp.beam = this.add.graphics().setDepth(6);
           return lamp;
         });
+      }
+
+      restartCurrentLevel() {
+        directions.clear();
+        touchTarget = null;
+        this.pendingNextLevel = false;
+        this.scene.restart({ levelIndex: this.levelIndex });
       }
 
       begin() {
@@ -390,6 +411,18 @@
 
         this.playerCol += this.currentDirection.x;
         this.playerRow += this.currentDirection.y;
+
+        if (touchTarget) {
+          const targetCol = Math.max(0, Math.min(COLS - 1, Math.floor(touchTarget.x / TILE)));
+          const targetRow = Math.max(0, Math.min(ROWS - 1, Math.floor(touchTarget.y / TILE)));
+          if (this.playerCol === targetCol && this.playerRow === targetRow) {
+            touchTarget = null;
+            this.queuedDirection = {x:0,y:0};
+            this.currentDirection = {x:0,y:0};
+            if (this.mouseMarker) this.mouseMarker.clear();
+          }
+        }
+
         const center = this.tileCenter(this.playerCol, this.playerRow);
         this.player.setPosition(center.x, center.y);
 
@@ -516,6 +549,7 @@
           if (dx === 0 && dy === 0) {
             touchTarget = null;
             this.queuedDirection = {x:0,y:0};
+            this.currentDirection = {x:0,y:0};
             if (this.mouseMarker) this.mouseMarker.clear();
           } else if (Math.abs(dx) > Math.abs(dy)) {
             const horizontalDirection = {x:dx > 0 ? 1 : -1,y:0};
@@ -619,7 +653,7 @@
     if (scene.pendingNextLevel) {
       scene.beginNextLevel();
     } else {
-      scene.scene.restart({ levelIndex: scene.levelIndex });
+      scene.restartCurrentLevel();
     }
   }
 
@@ -636,7 +670,7 @@
 
   startButton.addEventListener('click', startMission);
   document.getElementById('mission-restart').addEventListener('click', () => {
-    if (scene) scene.scene.restart({ levelIndex: scene.levelIndex });
+    if (scene) scene.restartCurrentLevel();
     else startMission();
   });
 
