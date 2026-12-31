@@ -37,11 +37,14 @@
     .museum-window:after { height:5px; left:0; right:0; top:43px; }
     .museum-floor { position:absolute; left:0; right:0; bottom:0; height:32%; background:#777c69; border-top:4px solid #26352f; }
     .museum-floor:before { content:''; position:absolute; inset:0; background:repeating-linear-gradient(90deg,transparent 0 45px,rgba(38,53,47,.18) 45px 48px); }
-    .museum-exhibit { position:absolute; width:22%; height:20%; min-height:78px; border:3px dashed #7b806d; background:rgba(241,234,216,.45); border-radius:4px; display:flex; align-items:center; justify-content:center; text-align:center; padding:5px; z-index:3; }
+    .museum-exhibit { position:absolute; width:22%; height:20%; min-height:78px; border:4px dashed #963b3b; background:rgba(240,201,116,.82); border-radius:4px; display:flex; align-items:center; justify-content:center; text-align:center; padding:5px; z-index:3; box-shadow:0 0 0 4px rgba(255,246,196,.65), 0 8px 12px rgba(38,53,47,.12); }
+    .museum-exhibit:before { content:'+'; position:absolute; right:-12px; top:-14px; width:28px; height:28px; display:grid; place-items:center; border:3px solid #26352f; border-radius:50%; background:#963b3b; color:#fff4d1; font:700 22px Arial,sans-serif; line-height:1; }
+    .museum-exhibit.target { border-style:solid; border-color:#26352f; background:#fff0a8; box-shadow:0 0 0 5px #963b3b,0 0 18px rgba(240,201,116,.95); animation:museum-target 1.2s ease-in-out infinite alternate; }
+    @keyframes museum-target { from { transform:scale(1); } to { transform:scale(1.035); } }
     .museum-exhibit.correct { border-style:solid; border-color:#4f7853; background:rgba(220,236,208,.9); }
     .museum-exhibit.wrong { border-style:solid; border-color:#963b3b; background:rgba(244,215,190,.9); }
-    .museum-exhibit strong { font:700 11px Georgia,serif; }
-    .museum-exhibit .exhibit-hint { display:block; margin-top:5px; font-size:9px; color:#66756d; }
+    .museum-exhibit strong { font:700 12px Georgia,serif; }
+    .museum-exhibit .exhibit-hint { display:block; margin-top:7px; padding:4px 6px; background:#963b3b; color:#fff4d1; font-size:9px; }
     .museum-exhibit .placed-object { width:100%; height:100%; display:grid; place-items:center; border:2px solid #26352f; background:#f4eed9; font-size:11px; font-weight:700; }
     .museum-exhibit[data-zone="1"] { left:7%; top:39%; }
     .museum-exhibit[data-zone="2"] { left:39%; top:39%; }
@@ -154,7 +157,7 @@
             <div class="museum-floor"></div>
             ${[1,2,3,4].map((zone) => `
               <div class="museum-exhibit" data-zone="${zone}" data-room="${roomIndex + 1}">
-                ${placedExhibitAt(roomIndex + 1, zone) ? `<div class="placed-object">${placedExhibitAt(roomIndex + 1, zone).title}</div>` : `<strong>Exponatplatz ${zone}<span class="exhibit-hint">hier platzieren</span></strong>`}
+                ${placedExhibitAt(roomIndex + 1, zone) ? `<div class="placed-object">${placedExhibitAt(roomIndex + 1, zone).title}</div>` : `<strong>Exponatplatz ${zone}<span class="exhibit-hint">EXPONAT HIERHER</span></strong>`}
               </div>`).join('')}
           </div>
           <div class="museum-actions">
@@ -201,6 +204,10 @@
     });
 
     canvas.querySelectorAll('.museum-exhibit').forEach((exhibit) => {
+      if (selectedExhibit) {
+        const selected = exhibits.find((item) => item.id === selectedExhibit);
+        if (selected && selected.zone === roomIndex + 1 && selected.zone === Number(exhibit.dataset.zone)) exhibit.classList.add('target');
+      }
       exhibit.addEventListener('dragover', (event) => event.preventDefault());
       exhibit.addEventListener('drop', (event) => {
         event.preventDefault();
@@ -234,7 +241,11 @@
     const exhibit = exhibits.find((item) => item.id === id);
     render();
     const description = document.getElementById('museum-description');
-    if (description) description.textContent = `${exhibit.title}: ${exhibit.text}`;
+    if (description) {
+      description.textContent = exhibit.zone === roomIndex + 1
+        ? `${exhibit.title}: ${exhibit.text} Der gelb markierte Platz gehört zu diesem Exponat.`
+        : `${exhibit.title}: ${exhibit.text} Dieses Exponat gehört in Raum ${exhibit.zone}: ${zoneName(exhibit.zone)}.`;
+    }
   }
 
   function placeExhibit(id, placedZone) {
