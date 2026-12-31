@@ -436,6 +436,7 @@
       }
 
       restartCurrentLevel(levelIndex) {
+        wantsStart = true;
         directions.clear();
         touchTarget = null;
         this.pendingNextLevel = false;
@@ -650,6 +651,7 @@
       }
 
       beginNextLevel() {
+        wantsStart = true;
         const nextIndex = this.levelIndex < this.levels.length - 1 ? this.levelIndex + 1 : 0;
         this.pendingNextLevel = false;
         this.scene.restart({ levelIndex: nextIndex });
@@ -806,6 +808,7 @@
       button.classList.toggle('active', Number(button.dataset.missionLevel) === levelIndex);
     });
     if (scene) {
+      wantsStart = true;
       scene.restartCurrentLevel(levelIndex);
     } else {
       wantsStart = true;
@@ -833,8 +836,10 @@
 
   startButton.addEventListener('click', startMission);
   document.getElementById('mission-restart').addEventListener('click', () => {
-    if (scene) scene.restartCurrentLevel();
-    else startMission();
+    if (scene) {
+      wantsStart = true;
+      scene.restartCurrentLevel();
+    } else startMission();
   });
 
   controls.forEach((control) => {
