@@ -309,8 +309,24 @@
           const center = this.tileCenter(action.col, action.row);
           const marker = this.add.container(center.x, center.y);
           const circle = this.add.circle(0, 0, 18, 0xe4c66c).setStrokeStyle(3, 0x26352f);
-          const text = this.add.text(0, 0, action.icon || '!', { fontFamily:'Georgia, serif', fontSize:'18px', fontStyle:'bold', color:'#26352f' }).setOrigin(0.5);
-          marker.add([circle, text]).setDepth(5);
+          const icon = this.add.graphics();
+          icon.lineStyle(2, 0x26352f);
+          if (action.icon === 'F') {
+            icon.fillStyle(0xf8f1dc).fillRect(-8, -10, 16, 20);
+            icon.lineStyle(2, 0x963b3b).strokeRect(-8, -10, 16, 20);
+            icon.lineBetween(-4, -4, 4, -4).lineBetween(-4, 1, 4, 1).lineBetween(-4, 6, 2, 6);
+          } else if (action.icon === 'S') {
+            icon.lineStyle(4, 0x26352f).lineBetween(-12, -4, -3, -4).lineBetween(3, 4, 12, 4);
+            icon.lineStyle(3, 0x963b3b).lineBetween(-3, -4, 3, 4);
+            icon.fillStyle(0xffdc62).fillCircle(2, 0, 3);
+            icon.lineStyle(2, 0x26352f).lineBetween(5, -9, 9, -13).lineBetween(8, 3, 13, 5);
+          } else {
+            icon.fillStyle(0x26352f).fillCircle(-7, -5, 6).fillCircle(7, -5, 6);
+            icon.fillStyle(0xd8c0a1).fillCircle(-7, -3, 4).fillCircle(7, -3, 4);
+            icon.lineStyle(2, 0xf1ead8).lineBetween(-10, 5, -4, 5).lineBetween(4, 5, 10, 5);
+            icon.lineStyle(2, 0x26352f).strokeCircle(-7, -3, 6).strokeCircle(7, -3, 6);
+          }
+          marker.add([circle, icon]).setDepth(5);
           action.done = false;
           action.marker = marker;
           return marker;
