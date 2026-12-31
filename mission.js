@@ -11,289 +11,97 @@
   const progress = document.getElementById('mission-progress');
   const message = document.getElementById('mission-message');
 
-  canvas.innerHTML = '';
-
   const style = document.createElement('style');
   style.textContent = `
-    .adventure-game { position: relative; width: 100%; height: 100%; margin: auto; display: grid; grid-template-columns: 1.55fr .75fr; background: #d4d8c3; color: #26352f; overflow: hidden; }
-    .adventure-scene { position: relative; min-width: 0; border-right: 3px solid #26352f; overflow: hidden; background: linear-gradient(180deg, #6d8190 0 58%, #4f5a50 58% 100%); }
-    .adventure-sky { position: absolute; inset: 0 0 42%; background: linear-gradient(180deg, #9aaeb4, #bdc7bb); }
-    .adventure-houses { position: absolute; left: 7%; right: 7%; bottom: 42%; height: 29%; display: flex; align-items: flex-end; gap: 3%; }
-    .adventure-house { flex: 1; height: 82%; background: #8b7565; border: 4px solid #26352f; position: relative; box-shadow: 8px 8px 0 rgba(38,53,47,.18); }
-    .adventure-house:nth-child(2) { height: 100%; background: #657565; }
-    .adventure-house:nth-child(3) { height: 72%; background: #7a6658; }
-    .adventure-house:before { content: ''; position: absolute; left: -9%; top: -34%; width: 118%; height: 38%; background: #4c3b31; clip-path: polygon(50% 0,100% 100%,0 100%); }
-    .adventure-window { position: absolute; width: 24%; height: 26%; left: 38%; top: 38%; background: #d8c27a; border: 3px solid #26352f; }
-    .adventure-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 42%; background: #6f7964; border-top: 5px solid #26352f; }
-    .adventure-lamp { position: absolute; left: 52%; bottom: 20%; width: 8px; height: 34%; background: #26352f; }
-    .adventure-lamp:before { content: ''; position: absolute; left: -10px; top: -18px; width: 28px; height: 24px; border: 4px solid #26352f; background: #d8c27a; border-radius: 50% 50% 35% 35%; }
-    .adventure-hannie { position: absolute; left: 46%; bottom: 15%; width: 54px; height: 74px; z-index: 4; }
-    .adventure-hannie:before { content: ''; position: absolute; width: 38px; height: 38px; left: 8px; top: 0; border-radius: 50%; background: #b44c43; border: 4px solid #26352f; box-shadow: inset 8px 0 #b44c43; }
-    .adventure-hannie:after { content: ''; position: absolute; width: 42px; height: 36px; left: 6px; bottom: 0; background: #e5ded0; border: 4px solid #26352f; }
-    .adventure-npc { position: absolute; z-index: 3; bottom: 17%; width: 42px; height: 62px; background: #657465; border: 3px solid #26352f; border-radius: 18px 18px 4px 4px; }
-    .adventure-npc:before { content: ''; position: absolute; width: 30px; height: 28px; left: 3px; top: -20px; border-radius: 50%; background: #d7c0a1; border: 3px solid #26352f; }
-    .adventure-location { position: absolute; left: 14px; top: 12px; z-index: 5; background: #f1ead8; border: 3px solid #26352f; padding: 6px 9px; font: 700 12px Georgia, serif; }
-    .adventure-look { position: absolute; z-index: 6; border: 0; background: #f1ead8; color: #963b3b; border: 2px solid #963b3b; padding: 5px 7px; font-weight: 700; cursor: pointer; }
-    .adventure-look:hover { background: #fff7dc; }
-    .adventure-panel { min-width: 0; height: 100%; max-height: 100%; background: #eee7d2; display: grid; grid-template-rows: 38% 42% 20%; overflow: hidden; }
-    .adventure-log { height: 100%; min-height: 0; max-height: none; padding: 12px; overflow-y: auto; font: 14px/1.35 Georgia, serif; border-bottom: 2px solid #26352f; }
-    .adventure-log p { margin: 0 0 8px; }
-    .adventure-log strong { color: #963b3b; }
-    .adventure-actions { height: 100%; min-height: 0; max-height: none; padding: 8px; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); grid-auto-rows: 54px; align-content: start; gap: 6px; overflow-y: auto; }
-    .adventure-actions button, .adventure-nav button, .adventure-inventory button { border: 2px solid #26352f; background: #f7f1df; color: #26352f; border-radius: 3px; padding: 7px 5px; font: 700 11px Georgia, serif; cursor: pointer; }
-    .adventure-actions button:hover, .adventure-nav button:hover, .adventure-inventory button:hover { background: #f0c974; }
-    .adventure-inventory { height: 100%; max-height: none; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 5px; align-items: center; padding: 7px; border-top: 2px solid #26352f; overflow-y: auto; }
-    .adventure-inventory strong { width: 100%; font-size: 11px; }
-    .adventure-nav { position: absolute; z-index: 8; right: 8px; bottom: 8px; display: flex; gap: 5px; }
-    .adventure-nav button { background: #26352f; color: #f7f1df; }
-    @media (max-width: 700px) { .adventure-game { width: 100%; height: 100%; max-height: 576px; grid-template-columns: 58% 42%; } .adventure-scene { border-right: 3px solid #26352f; } .adventure-hannie { transform: scale(.72); transform-origin: bottom center; } .adventure-panel { height: 100%; grid-template-rows: 38% 42% 20%; } .adventure-log { height: auto; min-height: 0; max-height: none; padding: 7px; font-size: 11px; } .adventure-actions { height: auto; min-height: 0; max-height: none; grid-template-columns: repeat(2,minmax(0,1fr)); grid-auto-rows: 38px; } .adventure-actions button { padding: 4px 3px; font-size: 9px; } .adventure-inventory { height: auto; max-height: none; } }
+    .museum-game { height: 100%; min-height: 430px; display: grid; grid-template-columns: 180px minmax(0,1fr) 210px; background: #ded5bf; color: #26352f; overflow: hidden; }
+    .museum-objectbank, .museum-info { min-width: 0; background: #eee7d2; border-left: 3px solid #26352f; padding: 10px; overflow-y: auto; }
+    .museum-objectbank { border-left: 0; border-right: 3px solid #26352f; }
+    .museum-objectbank h2, .museum-info h2 { font: 700 15px Georgia, serif; margin: 0 0 9px; }
+    .museum-object { min-height: 56px; margin: 0 0 8px; border: 2px solid #26352f; background: #f8f3df; border-radius: 4px; padding: 7px; cursor: grab; user-select: none; touch-action: none; }
+    .museum-object strong, .museum-object span { display: block; }
+    .museum-object strong { font-size: 12px; }
+    .museum-object span { margin-top: 3px; color: #66756d; font-size: 10px; }
+    .museum-object.selected { border-color: #963b3b; background: #f4d8aa; box-shadow: 0 0 0 2px #963b3b inset; }
+    .museum-object.placed { opacity: .38; cursor: default; }
+    .museum-main { min-width: 0; display: grid; grid-template-rows: 58px minmax(0,1fr) 54px; overflow: hidden; }
+    .museum-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-bottom: 3px solid #26352f; background: #9eac9e; }
+    .museum-toolbar strong { font: 700 14px Georgia, serif; }
+    .museum-toolbar button, .museum-info button, .museum-actions button { border: 2px solid #26352f; background: #f7f1df; color: #26352f; border-radius: 3px; padding: 7px 8px; font: 700 11px Georgia, serif; cursor: pointer; }
+    .museum-toolbar button:hover, .museum-info button:hover, .museum-actions button:hover { background: #f0c974; }
+    .museum-room { position: relative; min-height: 0; background: linear-gradient(180deg,#d8d7c2 0 68%,#8e927d 68% 100%); overflow: hidden; }
+    .museum-room:before { content:''; position:absolute; left:0; right:0; top:0; height:6px; background:#26352f; }
+    .museum-wallname { position:absolute; left:12px; top:10px; z-index:5; background:#f1ead8; border:2px solid #26352f; padding:5px 8px; font:700 12px Georgia,serif; }
+    .museum-window { position:absolute; right:20px; top:48px; width:86px; height:95px; background:#788d96; border:5px solid #26352f; }
+    .museum-window:before,.museum-window:after { content:''; position:absolute; background:#26352f; }
+    .museum-window:before { width:5px; top:0; bottom:0; left:38px; }
+    .museum-window:after { height:5px; left:0; right:0; top:43px; }
+    .museum-floor { position:absolute; left:0; right:0; bottom:0; height:32%; background:#777c69; border-top:4px solid #26352f; }
+    .museum-floor:before { content:''; position:absolute; inset:0; background:repeating-linear-gradient(90deg,transparent 0 45px,rgba(38,53,47,.18) 45px 48px); }
+    .museum-exhibit { position:absolute; width:22%; height:20%; min-height:78px; border:3px dashed #7b806d; background:rgba(241,234,216,.45); border-radius:4px; display:flex; align-items:center; justify-content:center; text-align:center; padding:5px; z-index:3; }
+    .museum-exhibit.correct { border-style:solid; border-color:#4f7853; background:rgba(220,236,208,.9); }
+    .museum-exhibit.wrong { border-style:solid; border-color:#963b3b; background:rgba(244,215,190,.9); }
+    .museum-exhibit strong { font:700 11px Georgia,serif; }
+    .museum-exhibit .placed-object { width:100%; height:100%; display:grid; place-items:center; border:2px solid #26352f; background:#f4eed9; font-size:11px; font-weight:700; }
+    .museum-exhibit[data-zone="1"] { left:7%; top:39%; }
+    .museum-exhibit[data-zone="2"] { left:39%; top:39%; }
+    .museum-exhibit[data-zone="3"] { left:71%; top:39%; }
+    .museum-exhibit[data-zone="4"] { left:39%; top:65%; }
+    .museum-actions { height:54px; display:flex; align-items:center; justify-content:center; gap:8px; border-top:3px solid #26352f; background:#b4bba5; }
+    .museum-info p { font-size:12px; line-height:1.45; }
+    .museum-status { border-top:2px solid #26352f; padding-top:8px; margin-top:8px; font-size:12px; }
+    @media (max-width:900px) { .museum-game { grid-template-columns:145px minmax(0,1fr) 165px; } }
+    @media (max-width:700px) { .museum-game { min-height:430px; grid-template-columns:108px minmax(0,1fr) 118px; } .museum-objectbank,.museum-info { padding:5px; } .museum-objectbank h2,.museum-info h2 { font-size:12px; } .museum-object { min-height:48px; padding:4px; } .museum-object strong { font-size:9px; } .museum-object span { display:none; } .museum-toolbar strong { font-size:10px; } .museum-toolbar button { padding:5px; font-size:9px; } .museum-exhibit { min-height:58px; width:27%; } .museum-exhibit[data-zone="1"] { left:3%; } .museum-exhibit[data-zone="2"] { left:36.5%; } .museum-exhibit[data-zone="3"] { left:70%; } .museum-info p { font-size:10px; } }
   `;
   document.head.appendChild(style);
 
-  const locations = {
-    achterhuis: {
-      name: 'Versteck achter de Brugstraat',
-      text: 'Hannie steht in dem engen Versteck. Die Druckmaschine ist kalt, aber der erste Stapel Flugblätter liegt bereit.',
-      exits: ['drukkerij', 'gracht'],
-      objects: ['Flugblätter', 'Dunkler Mantel'],
-      npc: null
+  const exhibits = [
+    {
+      id: 'portrait', title: 'Jugendportrait', subtitle: '1920er Jahre', year: '1920', zone: 1,
+      text: 'Ein Porträt steht am Anfang der Ausstellung. Es erinnert an Hannies Kindheit und Herkunft in Haarlem.'
     },
-    drukkerij: {
-      name: 'Geheime Druckerei',
-      text: 'In der Druckerei riecht es nach Farbe und Papier. Der Drucker deutet nervös auf die offenen Türen.',
-      exits: ['achterhuis', 'gracht'],
-      objects: ['Fahrrad', 'Persoonsbewijs'],
-      npc: 'Drucker Willem'
+    {
+      id: 'loyalty', title: 'Loyalitätserklärung', subtitle: 'Besatzungszeit', year: '1943', zone: 2,
+      text: 'Die Ablehnung der Erklärung machte Hannies weitere Ausbildung unmöglich. Das Dokument steht für Zwang und Entscheidung.'
     },
-    gracht: {
-      name: 'Gracht mit Brücke',
-      text: 'Regen zieht über die Gracht. Eine Passantin beobachtet die Straße. Zwei Stationen liegen in Richtung Norden.',
-      exits: ['achterhuis', 'drukkerij', 'marktplaats', 'controle'],
-      objects: ['Fahrradklingel'],
-      npc: 'Passantin'
+    {
+      id: 'paper', title: 'Illegale Zeitung', subtitle: 'Widerstandsarbeit', year: '1942', zone: 2,
+      text: 'Illegale Zeitungen und Flugblätter dienten der Weitergabe verbotener Informationen.'
     },
-    marktplaats: {
-      name: 'Markt an der Grote Houtstraat',
-      text: 'Leere Marktstände stehen dicht gedrängt. Die erste Flugblatt-Station wartet hinter dem Gemüsekarren.',
-      exits: ['gracht', 'station', 'controle'],
-      objects: ['Leerer Brotkorb'],
-      npc: 'Marktfrau'
+    {
+      id: 'id', title: 'Gefälschter Ausweis', subtitle: 'Verkleidung', year: '1944', zone: 3,
+      text: 'Der gefälschte Ausweis und die Tarnung gehörten zu den gefährlichen Mitteln des Widerstands.'
     },
-    station: {
-      name: 'Bahnhofsbahnsteig',
-      text: 'Züge stehen im Nebel. Ein Schaffner bewacht den Bahnsteig und hält Ausschau nach verdächtigen Reisenden.',
-      exits: ['marktplaats', 'gracht', 'controle'],
-      objects: ['Bahnkarte'],
-      npc: 'Schaffner'
+    {
+      id: 'photo', title: 'Familienfoto', subtitle: 'Erinnerung', year: '1938', zone: 1,
+      text: 'Familien- und Jugendbilder machen sichtbar, dass hinter der Widerstandsgeschichte ein privates Leben bestand.'
     },
-    controle: {
-      name: 'Kontrollpunkt',
-      text: 'Der Ausgang ist am Ende der Straße. Deutsche Kontrolleure prüfen jeden Ausweis. Ohne die richtige Tarnung kommt Hannie nicht vorbei.',
-      exits: ['gracht', 'marktplaats', 'station'],
-      objects: [],
-      npc: 'Kontrolleur'
+    {
+      id: 'arrest', title: 'Festnahmebericht', subtitle: 'März 1945', year: '1945', zone: 4,
+      text: 'Der Bericht gehört in den Abschlussraum, an das Ende des chronologischen Weges.'
+    },
+    {
+      id: 'candle', title: 'Kerze aus Haarlem', subtitle: 'Fiktives Objekt', year: '1944', zone: 3,
+      text: 'Dieses Objekt ist für das Museums-Spiel erfunden und soll keine belegte historische Quelle darstellen.'
+    },
+    {
+      id: 'map', title: 'Haarlem Karte', subtitle: 'Lebensorte', year: '1944', zone: 3,
+      text: 'Eine Karte zeigt die Orte des Widerstands als räumliche Orientierung.'
     }
-  };
+  ];
 
-  const stations = {
-    achterhuis: false,
-    marktplaats: false,
-    station: false
-  };
+  const rooms = [
+    { name: '1. Jugend & Herkunft', description: 'Zeichne die frühen Stationen mit Porträt und Familienfotos nach.' },
+    { name: '2. Widerstand 1942–44', description: 'Ordne Dokumente und Flugblätter der Besatzungszeit zu.' },
+    { name: '3. Tarnung & Alltag', description: 'Gestalte die geheimen Mittel, Ausweise und Karten.' },
+    { name: '4. Erinnerung 1945', description: 'Setze Festnahmebericht und Abschlusserinnerung in die letzte Wand.' }
+  ];
 
-  let state = null;
+  let roomIndex = 0;
+  let selectedExhibit = null;
+  let placements = {};
 
-  function reset() {
-    state = {
-      location: 'achterhuis',
-      inventory: ['Flugblätter'],
-      delivered: { achterhuis: false, marktplaats: false, station: false },
-      talkHint: false,
-      disguise: false,
-      won: false,
-      lost: false,
-      log: []
-    };
-    log('Hannie steht in ihrem Versteck. Draußen beginnt die Patrouille ihre Runde.');
-    log('<strong>Aufgabe:</strong> Verteile Flugblätter an <strong>A</strong> (Versteck), <strong>B</strong> (Marktplaats) und <strong>C</strong> (Bahnhof), ohne den Kontrollpunkt zu früh zu betreten.');
-  }
-
-  function log(text) {
-    state.log.push(text);
-    if (state.log.length > 12) state.log.shift();
-  }
-
-  function render() {
-    const location = locations[state.location];
-    const npc = location.npc ? `<div class="adventure-npc" style="left:${location.npc === 'Kontrolleur' ? '68%' : '24%'}" title="${location.npc}"></div>` : '';
-    const objects = location.objects.map((item) => `<button class="adventure-look" style="left:${20 + location.objects.indexOf(item) * 26}%;bottom:30%" data-action="nehmen" data-item="${item}">${item}</button>`).join('');
-
-    const exits = location.exits.map((exit) => {
-      return `<button data-action="gehen" data-location="${exit}" title="Nach ${locations[exit].name}">${exit === 'achterhuis' ? 'Versteck' : exit === 'drukkerij' ? 'Druckerei' : exit === 'gracht' ? 'Gracht' : exit === 'marktplaats' ? 'Marktplaats' : exit === 'station' ? 'Bahnhof' : 'Kontrolle'}</button>`;
-    }).join('');
-
-    const inventory = state.inventory.length
-      ? state.inventory.map((item) => `<button data-action="untersuchen" data-item="${item}">${item}</button>`).join('')
-      : '<span>Leer</span>';
-
-    canvas.innerHTML = `
-      <div class="adventure-game">
-        <div class="adventure-scene">
-          <div class="adventure-sky"></div>
-          <div class="adventure-houses"><div class="adventure-house"><div class="adventure-window"></div></div><div class="adventure-house"><div class="adventure-window"></div></div><div class="adventure-house"><div class="adventure-window"></div></div></div>
-          <div class="adventure-ground"></div><div class="adventure-lamp"></div>${npc}<div class="adventure-hannie"></div>
-          <div class="adventure-location">${location.name}</div>${objects}
-          <div class="adventure-nav">${exits}</div>
-        </div>
-        <div class="adventure-panel">
-          <div class="adventure-log">${state.log.map((line) => `<p>${line}</p>`).join('')}</div>
-          <div class="adventure-actions">
-            <button data-action="umschauen">Umsehen</button>
-            <button data-action="sprechen">Sprechen</button>
-            <button data-action="verteilen">Flugblatt verteilen</button>
-            <button data-action="ausweis">Ausweis prüfen</button>
-            <button data-action="mantel">Mantel nutzen</button>
-            <button data-action="fahrrad">Fahrrad nutzen</button>
-          </div>
-          <div class="adventure-inventory"><strong>Inventar</strong>${inventory}</div>
-        </div>
-      </div>`;
-
-    const completed = Object.values(state.delivered).filter(Boolean).length;
-    progress.textContent = `Stationen: ${completed} / 3 · Widerstandstage 1944`;
-    message.textContent = completed === 3 ? 'Alle Flugblätter verteilt – zum Kontrollpunkt.' : 'Suche die nächste Station';
-
-    canvas.querySelectorAll('[data-action]').forEach((button) => {
-      button.addEventListener('click', () => handleAction(button.dataset.action, button.dataset));
-    });
-  }
-
-  function handleAction(action, data) {
-    if (state.won || state.lost) return;
-    const location = locations[state.location];
-
-    if (action === 'gehen') {
-      if (data.location === 'controle') {
-        const completed = Object.values(state.delivered).filter(Boolean).length;
-        if (completed < 3) {
-          log('Der Kontrolleur hält Hannie zurück: „Zeigen Sie erst Ihre Schritte. Drei Flugblätter müssen verteilt werden.“');
-          render();
-          return;
-        }
-        if (!state.disguise) {
-          log('Der Kontrolleur verlangt einen vollständigen Ausweis. „Ohne Personalausweis darf niemand passieren.“');
-          render();
-          return;
-        }
-        state.won = true;
-        log('<strong>Erfolg:</strong> Der Kontrollpunkt wird passiert. Hannie erreicht die sichere Straße außerhalb von Haarlem.');
-        overlayTitle.textContent = 'Entkommen';
-        overlayText.textContent = 'Alle drei Flugblattstationen wurden erreicht. Die Mission ist erfolgreich beendet.';
-        startButton.textContent = 'Noch einmal spielen';
-        overlay.hidden = false;
-        render();
-        return;
-      }
-      state.location = data.location;
-      log(`Hannie geht nach: <strong>${locations[data.location].name}</strong>.`);
-      if (state.location === 'controle') log('Ein Scheinwerfer tastet langsam die Straße ab.');
-    }
-
-    if (action === 'umschauen') {
-      log(location.text);
-      if (location.npc) log(`In der Nähe steht <strong>${location.npc}</strong>.`);
-      if (location.objects.length) log(`Zu sehen: ${location.objects.join(', ')}.`);
-    }
-
-    if (action === 'sprechen') {
-      if (!location.npc) log('Niemand antwortet. Nur das entfernte Rollen eines Autos ist zu hören.');
-      else if (location.npc === 'Drucker Willem') {
-        log('Willem: „Die Stationen sind am Markt, am Bahnhof und hier im Versteck. Wenn du den Kontrolleur passieren willst, brauchst du einen vollständigen Ausweis.“');
-        state.talkHint = true;
-      } else if (location.npc === 'Marktfrau') {
-        log('Die Marktfrau: „Die Patrouille dreht gleich um. Warte hinter dem Brotkarren oder nutze das Fahrrad.“');
-      } else if (location.npc === 'Schaffner') {
-        log('Der Schaffner: „Die Bahnkarte führt dich nicht zum Ausgang. Sie hilft nur bei der Tarnung.“');
-      } else if (location.npc === 'Kontrolleur') {
-        log('Der Kontrolleur: „Personalausweis und Name. Ohne nichts gehen Sie nicht weiter.“');
-      } else {
-        log('Die Passantin: „An der Gracht sind Flugblätter verteilt worden. Gehen Sie nicht direkt zur Kontrolle.“');
-      }
-    }
-
-    if (action === 'nehmen') {
-      const item = data.item;
-      if (location.objects.includes(item) && !state.inventory.includes(item)) {
-        location.objects = location.objects.filter((object) => object !== item);
-        state.inventory.push(item);
-        log(`Hannie nimmt: <strong>${item}</strong>.`);
-      }
-    }
-
-    if (action === 'untersuchen') {
-      const item = data.item;
-      const descriptions = {
-        Flugblätter: 'Illegale Flugblätter. Sie werden automatisch abgegeben, sobald Hannie an einer Station steht.',
-        'Dunkler Mantel': 'Ein Mantel, der Hannie vorübergehend weniger auffällig macht.',
-        Fahrrad: 'Ein Fahrrad für eine schnelle, aber hörbare Flucht.',
-        Persoonsbewijs: 'Ein unvollständiger niederländischer Personalausweis.',
-        Bahnkarke: 'Eine Bahnkarte von Haarlem nach Amsterdam.',
-        Fahrradklingel: 'Eine Klingel, unnötig laut – besser nicht benutzen.',
-        'Leerer Brotkorb': 'Ein einfacher Korb, nicht direkt hilfreich.',
-        Bahnkarte: 'Eine alte Fahrkarte, die die wahre Identität nicht ersetzen kann.'
-      };
-      log(`<strong>${item}:</strong> ${descriptions[item] || 'Ein Gegenstand aus der Umgebung.'}`);
-    }
-
-    if (action === 'verteilen') {
-      const stationKeys = { achterhuis: 'A', marktplaats: 'B', station: 'C' };
-      const station = stationKeys[state.location];
-      if (!station) {
-        log('Hier gibt es keine Flugblattstation. Suche A im Versteck, B am Markt und C am Bahnhof.');
-      } else if (!state.inventory.includes('Flugblätter')) {
-        log('Hannie hat keine Flugblätter mehr.');
-      } else {
-        if (!state.delivered[state.location]) {
-          state.delivered[state.location] = true;
-          log(`<strong>Station ${station}:</strong> Flugblatt automatisch verteilt.`);
-        } else {
-          log(`Station ${station} wurde bereits versorgt.`);
-        }
-      }
-    }
-
-    if (action === 'ausweis') {
-      const hasDocument = state.inventory.includes('Persoonsbewijs') || state.inventory.includes('Bahnkarte');
-      if (state.location === 'drukkerij' && state.inventory.includes('Persoonsbewijs')) {
-        state.inventory = state.inventory.filter((item) => item !== 'Persoonsbewijs');
-        state.inventory.push('Vollständiger Personalausweis');
-        log('Der Drucker ergänzt den Personalausweis mit einem falschen Eintrag. Nun ist Hannie passierbar, aber die Situation bleibt gefährlich.');
-        state.disguise = true;
-      } else if (hasDocument && state.location === 'controle') {
-        state.disguise = true;
-        log('Der unvollständige Ausweis wird geprüft. Ohne Druckerei-Werkzeug ist das kein vollständiger Schutz.');
-      } else {
-        log('Ein Ausweis allein reicht nicht. Hannie braucht den Drucker in der Geheimdruckerei.');
-      }
-    }
-
-    if (action === 'mantel') {
-      if (state.inventory.includes('Dunkler Mantel')) {
-        log('Hannie zieht den dunklen Mantel über. Für einen kurzen Moment fällt sie weniger auf.');
-      } else {
-        log('Ein dunkler Mantel befindet sich nicht im Inventar.');
-      }
-    }
-
-    if (action === 'fahrrad') {
-      if (state.inventory.includes('Fahrrad')) {
-        log('Hannie schiebt das Fahrrad zunächst. Als Fluchtmittel ist es schneller, aber auch lauter.');
-      } else {
-        log('Hier steht kein Fahrrad. Suche die Geheimdruckerei.');
-      }
-    }
-
-    render();
+  function zoneName(zone) {
+    return rooms[zone - 1].name;
   }
 
   function setOverlay(title, text, label) {
@@ -303,22 +111,176 @@
     overlay.hidden = false;
   }
 
-  reset();
-  overlay.hidden = false;
-  setOverlay('Hannie Schaft – Textabenteuer', 'Verteile drei Flugblätter an A, B und C, erhalte einen vollständigen Ausweis und erreiche den Kontrollpunkt.', 'Abenteuer starten');
+  function resetMuseum() {
+    roomIndex = 0;
+    selectedExhibit = null;
+    placements = {};
+  }
+
+  function placedCount() {
+    return Object.keys(placements).length;
+  }
+
+  function allInCurrentRoom() {
+    return exhibits.filter((exhibit) => exhibit.zone - 1 === roomIndex).every((exhibit) => placements[exhibit.id]);
+  }
+
+  function render() {
+    const room = rooms[roomIndex];
+    const available = exhibits.filter((exhibit) => exhibit.zone - 1 === roomIndex);
+
+    canvas.innerHTML = `
+      <div class="museum-game">
+        <aside class="museum-objectbank">
+          <h2>Objektbank</h2>
+          ${exhibits.map((exhibit) => `
+            <div class="museum-object ${placements[exhibit.id] ? 'placed' : ''} ${selectedExhibit === exhibit.id ? 'selected' : ''}" draggable="true" data-exhibit="${exhibit.id}">
+              <strong>${exhibit.title}</strong>
+              <span>${exhibit.subtitle} · ${exhibit.year}</span>
+            </div>`).join('')}
+        </aside>
+        <main class="museum-main">
+          <div class="museum-toolbar">
+            <strong>${room.name}</strong>
+            <div>
+              <button type="button" data-nav="prev" ${roomIndex === 0 ? 'disabled' : ''}>Zurück</button>
+              <button type="button" data-nav="next" ${roomIndex === rooms.length - 1 ? 'disabled' : ''}>Weiter</button>
+            </div>
+          </div>
+          <div class="museum-room">
+            <div class="museum-wallname">${room.description}</div>
+            <div class="museum-window"></div>
+            <div class="museum-floor"></div>
+            ${[1,2,3,4].map((zone) => `
+              <div class="museum-exhibit" data-zone="${zone}" data-room="${roomIndex + 1}">
+                ${placedExhibitAt(roomIndex + 1, zone) ? `<div class="placed-object">${placedExhibitAt(roomIndex + 1, zone).title}</div>` : `<strong>Exponatplatz ${zone}</strong>`}
+              </div>`).join('')}
+          </div>
+          <div class="museum-actions">
+            <button type="button" data-action="check">Raum prüfen</button>
+            <button type="button" data-action="reset-room">Raum zurücksetzen</button>
+            <button type="button" data-action="finish">Museum prüfen</button>
+          </div>
+        </main>
+        <aside class="museum-info">
+          <h2>Kuratorentext</h2>
+          <p id="museum-description">Wähle ein Objekt und setze es in den passenden Ausstellungsplatz.</p>
+          <div class="museum-status"><strong>Fortschritt:</strong> ${placedCount()} / ${exhibits.length} Exponate</div>
+        </aside>
+      </div>`;
+
+    progress.textContent = `${room.name} · ${placedCount()} / ${exhibits.length} Exponate`;
+    message.textContent = selectedExhibit ? 'Exponat ausgewählt' : 'Objekte auswählen und platzieren';
+
+    canvas.querySelectorAll('.museum-object').forEach((object) => {
+      object.addEventListener('click', () => selectExhibit(object.dataset.exhibit));
+      object.addEventListener('dragstart', (event) => {
+        if (placements[object.dataset.exhibit]) {
+          event.preventDefault();
+          return;
+        }
+        selectedExhibit = object.dataset.exhibit;
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData('text/plain', object.dataset.exhibit);
+        render();
+      });
+    });
+
+    canvas.querySelectorAll('.museum-exhibit').forEach((exhibit) => {
+      exhibit.addEventListener('dragover', (event) => event.preventDefault());
+      exhibit.addEventListener('drop', (event) => {
+        event.preventDefault();
+        const id = event.dataTransfer.getData('text/plain') || selectedExhibit;
+        placeExhibit(id, Number(exhibit.dataset.zone));
+      });
+      exhibit.addEventListener('click', () => {
+        if (selectedExhibit) placeExhibit(selectedExhibit, Number(exhibit.dataset.zone));
+      });
+    });
+
+    canvas.querySelectorAll('[data-nav]').forEach((button) => {
+      button.addEventListener('click', () => {
+        roomIndex = Math.max(0, Math.min(rooms.length - 1, roomIndex + (button.dataset.nav === 'next' ? 1 : -1)));
+        render();
+      });
+    });
+
+    canvas.querySelector('[data-action="check"]')?.addEventListener('click', checkRoom);
+    canvas.querySelector('[data-action="reset-room"]')?.addEventListener('click', resetCurrentRoom);
+    canvas.querySelector('[data-action="finish"]')?.addEventListener('click', finishMuseum);
+  }
+
+  function placedExhibitAt(roomNumber, zone) {
+    return Object.values(placements).find((placement) => placement.zone === roomNumber && placement.placedZone === zone) || null;
+  }
+
+  function selectExhibit(id) {
+    if (placements[id]) return;
+    selectedExhibit = id;
+    const exhibit = exhibits.find((item) => item.id === id);
+    render();
+    const description = document.getElementById('museum-description');
+    if (description) description.textContent = `${exhibit.title}: ${exhibit.text}`;
+  }
+
+  function placeExhibit(id, placedZone) {
+    if (!id || placements[id]) return;
+    const exhibit = exhibits.find((item) => item.id === id);
+    if (!exhibit) return;
+
+    const correct = exhibit.zone === roomIndex + 1 && exhibit.zone === placedZone;
+    placements[id] = { ...exhibit, placedZone };
+    selectedExhibit = null;
+
+    const description = document.getElementById('museum-description');
+    render();
+    const newDescription = document.getElementById('museum-description');
+    if (newDescription) newDescription.textContent = correct
+      ? `Richtig: ${exhibit.title}. ${exhibit.text}`
+      : `Prüfen: ${exhibit.title} passt nicht in diesen Platz. Das Exponat bleibt zunächst im Raum sichtbar.`;
+
+    const exhibitElement = canvas.querySelector(`.museum-exhibit[data-zone="${placedZone}"][data-room="${roomIndex + 1}"]`);
+    exhibitElement?.classList.add(correct ? 'correct' : 'wrong');
+  }
+
+  function checkRoom() {
+    const roomExhibits = exhibits.filter((exhibit) => exhibit.zone - 1 === roomIndex);
+    const correct = roomExhibits.filter((exhibit) => placements[exhibit.id]?.placedZone === exhibit.zone).length;
+    const description = document.getElementById('museum-description');
+    if (description) description.textContent = `${correct} von ${roomExhibits.length} Exponaten passen in diesen Raum.`;
+  }
+
+  function resetCurrentRoom() {
+    Object.keys(placements).forEach((id) => {
+      if (exhibits.find((exhibit) => exhibit.id === id)?.zone - 1 === roomIndex) delete placements[id];
+    });
+    selectedExhibit = null;
+    render();
+  }
+
+  function finishMuseum() {
+    const count = placedCount();
+    if (count === exhibits.length) {
+      const incorrect = exhibits.filter((exhibit) => placements[exhibit.id]?.placedZone !== exhibit.zone).length;
+      if (incorrect === 0) {
+        setOverlay('Museum eröffnet', 'Alle Exponate stehen in der richtigen Wand. Das Erinnerungs-Museum ist vollständig aufgebaut.', 'Noch einmal aufbauen');
+        return;
+      }
+    }
+    setOverlay('Museum noch nicht fertig', `${count} von ${exhibits.length} Exponaten sind platziert. Prüfe die Räume und ordne die Objekte der richtigen Station zu.`, 'Weiterbauen');
+  }
+
+  resetMuseum();
+  setOverlay('Erinnerungs-Museum', 'Baue eine Ausstellung über Hannie Schafts Leben auf. Wähle Exponate und setze sie in die passende Museumswand.', 'Museum öffnen');
 
   startButton.addEventListener('click', () => {
-    reset();
     overlay.hidden = true;
     render();
-    stage.focus({ preventScroll: true });
   });
 
   document.getElementById('mission-restart').addEventListener('click', () => {
-    reset();
+    resetMuseum();
     overlay.hidden = true;
     render();
   });
-
-  view?.addEventListener('focus', () => render(), { once: true });
 })();
