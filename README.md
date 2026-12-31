@@ -1,6 +1,3 @@
-# pgs
-PGS Schul-Projekt
-
 # Über das Projekt
 Diese Website ist ein Schulprojekt für die 10. Klasse am Privatgymnasium Schwetzingen. Die Herausforderung des Projekts ist es, ernste und wichtige Themen interaktiv aufzubereiten und dazu einzuladen, sich mit Geschichte und schwierigen Entscheidungen auseinanderzusetzen.
 
