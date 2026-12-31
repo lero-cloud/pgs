@@ -26,6 +26,8 @@
     .museum-main { min-width: 0; display: grid; grid-template-rows: 58px minmax(0,1fr) 54px; overflow: hidden; }
     .museum-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-bottom: 3px solid #26352f; background: #9eac9e; }
     .museum-toolbar strong { font: 700 14px Georgia, serif; }
+    .museum-metrics { display:flex; flex-wrap:wrap; gap:5px; flex:1; justify-content:center; }
+    .museum-metrics span { border:1px solid #26352f; background:#eef1df; padding:4px 6px; font-size:10px; font-weight:700; }
     .museum-toolbar button, .museum-info button, .museum-actions button { border: 2px solid #26352f; background: #f7f1df; color: #26352f; border-radius: 3px; padding: 7px 8px; font: 700 11px Georgia, serif; cursor: pointer; }
     .museum-toolbar button:hover, .museum-info button:hover, .museum-actions button:hover { background: #f0c974; }
     .museum-room { position: relative; min-height: 0; background: linear-gradient(180deg,#d8d7c2 0 68%,#8e927d 68% 100%); overflow: hidden; }
@@ -50,10 +52,10 @@
     .museum-exhibit[data-zone="2"] { left:39%; top:39%; }
     .museum-exhibit[data-zone="3"] { left:71%; top:39%; }
     .museum-exhibit[data-zone="4"] { left:39%; top:65%; }
-    .museum-actions { height:54px; display:flex; align-items:center; justify-content:center; gap:8px; border-top:3px solid #26352f; background:#b4bba5; }
+    .museum-actions { min-height:54px; height:auto; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:5px; padding:4px; border-top:3px solid #26352f; background:#b4bba5; }
     .museum-info p { font-size:12px; line-height:1.45; }
     .museum-status { border-top:2px solid #26352f; padding-top:8px; margin-top:8px; font-size:12px; }
-    @media (max-width:900px) { .museum-game { grid-template-columns:145px minmax(0,1fr) 165px; } }
+    @media (max-width:900px) { .museum-game { grid-template-columns:145px minmax(0,1fr) 165px; } .museum-metrics span { font-size:8px; padding:3px 4px; } }
     @media (max-width:700px) { .museum-game { min-height:430px; grid-template-columns:108px minmax(0,1fr) 118px; } .museum-objectbank,.museum-info { padding:5px; } .museum-objectbank h2,.museum-info h2 { font-size:12px; } .museum-object { min-height:48px; padding:4px; } .museum-object strong { font-size:9px; } .museum-object span { display:none; } .museum-toolbar strong { font-size:10px; } .museum-toolbar button { padding:5px; font-size:9px; } .museum-exhibit { min-height:58px; width:27%; } .museum-exhibit[data-zone="1"] { left:3%; } .museum-exhibit[data-zone="2"] { left:36.5%; } .museum-exhibit[data-zone="3"] { left:70%; } .museum-info p { font-size:10px; } }
   `;
   document.head.appendChild(style);
@@ -103,6 +105,7 @@
   let roomIndex = 0;
   let selectedExhibit = null;
   let placements = {};
+  let museumStats = { budget: 2400, visitors: 0, reputation: 35, cleanliness: 100, staff: 1, day: 1 };
 
   function zoneName(zone) {
     return rooms[zone - 1].name;
@@ -119,6 +122,7 @@
     roomIndex = 0;
     selectedExhibit = null;
     placements = {};
+    museumStats = { budget: 2400, visitors: 0, reputation: 35, cleanliness: 100, staff: 1, day: 1 };
   }
 
   function placedCount() {
@@ -146,6 +150,7 @@
         <main class="museum-main">
           <div class="museum-toolbar">
             <strong>${room.name}</strong>
+            <div class="museum-metrics"><span>Tag ${museumStats.day}</span><span>Budget ${museumStats.budget} €</span><span>Besucher ${museumStats.visitors}</span><span>Ruf ${museumStats.reputation}%</span><span>Sauberkeit ${museumStats.cleanliness}%</span></div>
             <div>
               <button type="button" data-nav="prev" ${roomIndex === 0 ? 'disabled' : ''}>Zurück</button>
               <button type="button" data-nav="next" ${roomIndex === rooms.length - 1 ? 'disabled' : ''}>Weiter</button>
@@ -161,6 +166,9 @@
               </div>`).join('')}
           </div>
           <div class="museum-actions">
+            <button type="button" data-action="hire">Personal einstellen</button>
+            <button type="button" data-action="clean">Museum reinigen</button>
+            <button type="button" data-action="open-day">Tag eröffnen</button>
             <button type="button" data-action="check">Raum prüfen</button>
             <button type="button" data-action="reset-room">Raum zurücksetzen</button>
             <button type="button" data-action="finish">Museum prüfen</button>
@@ -226,6 +234,9 @@
       });
     });
 
+    canvas.querySelector('[data-action="hire"]')?.addEventListener('click', hireStaff);
+    canvas.querySelector('[data-action="clean"]')?.addEventListener('click', cleanMuseum);
+    canvas.querySelector('[data-action="open-day"]')?.addEventListener('click', openDay);
     canvas.querySelector('[data-action="check"]')?.addEventListener('click', checkRoom);
     canvas.querySelector('[data-action="reset-room"]')?.addEventListener('click', resetCurrentRoom);
     canvas.querySelector('[data-action="finish"]')?.addEventListener('click', finishMuseum);
@@ -266,6 +277,55 @@
 
     const exhibitElement = canvas.querySelector(`.museum-exhibit[data-zone="${placedZone}"][data-room="${roomIndex + 1}"]`);
     exhibitElement?.classList.add(correct ? 'correct' : 'wrong');
+  }
+
+  function hireStaff() {
+    if (museumStats.budget < 500) {
+      setMuseumDescription('Nicht genug Budget für neues Personal. Personal kostet 500 €.');
+      return;
+    }
+    museumStats.budget -= 500;
+    museumStats.staff++;
+    museumStats.reputation = Math.min(100, museumStats.reputation + 3);
+    setMuseumDescription(`Personal eingestellt. Es arbeiten jetzt ${museumStats.staff} Personen im Museum.`);
+    render();
+  }
+
+  function cleanMuseum() {
+    if (museumStats.budget < 100) {
+      setMuseumDescription('Die Reinigung kostet 100 €. Das Budget reicht nicht aus.');
+      return;
+    }
+    museumStats.budget -= 100;
+    museumStats.cleanliness = 100;
+    museumStats.reputation = Math.min(100, museumStats.reputation + 2);
+    setMuseumDescription('Das Museum wurde gereinigt. Sauberkeit ist wieder 100 %.');
+    render();
+  }
+
+  function openDay() {
+    museumStats.day++;
+    museumStats.cleanliness = Math.max(55, museumStats.cleanliness - (12 - museumStats.staff * 2));
+    const baseVisitors = 18 + museumStats.reputation / 3 + placedCount() * 2;
+    const visitors = Math.max(8, Math.round(baseVisitors * (museumStats.cleanliness / 100)));
+    museumStats.visitors += visitors;
+    museumStats.budget += visitors * 12;
+
+    const events = [
+      'Eine Schulklasse besucht das Museum und bleibt besonders lange bei der Widerstandsausstellung.',
+      'Die Klimaanlage wird lauter als geplant. Der Bereich braucht eine kleine Wartung.',
+      'Ein Besucher spendet für die weitere historische Recherche.',
+      'Die Zeitung berichtet über die neue Erinnerungsausstellung.'
+    ];
+    const eventText = events[(museumStats.day - 1) % events.length];
+    museumStats.reputation = Math.max(0, Math.min(100, museumStats.reputation + (museumStats.cleanliness >= 80 ? 4 : -3)));
+    setMuseumDescription(`Tag ${museumStats.day - 1} eröffnet: ${visitors} Besucher, Einnahmen ${visitors * 12} €. ${eventText}`);
+    render();
+  }
+
+  function setMuseumDescription(text) {
+    const description = document.getElementById('museum-description');
+    if (description) description.textContent = text;
   }
 
   function checkRoom() {
