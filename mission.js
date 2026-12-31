@@ -10,24 +10,290 @@
   const startButton = document.getElementById('mission-start');
   const progress = document.getElementById('mission-progress');
   const message = document.getElementById('mission-message');
-  const controls = document.querySelectorAll('[data-mission-direction]');
 
-  const TILE = 30;
-  const COLS = 32;
-  const ROWS = 18;
-  const directions = new Set();
+  canvas.innerHTML = '';
 
-  let game = null;
-  let scene = null;
-  let engineLoading = false;
-  let wantsStart = false;
-  let touchTarget = null;
-  let touchPointerId = null;
-  let pauseRequested = false;
-  let resumeRequested = false;
+  const style = document.createElement('style');
+  style.textContent = `
+    .adventure-game { position: relative; height: 100%; min-height: 330px; display: grid; grid-template-columns: 1.55fr .75fr; background: #d4d8c3; color: #26352f; overflow: hidden; }
+    .adventure-scene { position: relative; min-width: 0; border-right: 3px solid #26352f; overflow: hidden; background: linear-gradient(180deg, #6d8190 0 58%, #4f5a50 58% 100%); }
+    .adventure-sky { position: absolute; inset: 0 0 42%; background: linear-gradient(180deg, #9aaeb4, #bdc7bb); }
+    .adventure-houses { position: absolute; left: 7%; right: 7%; bottom: 42%; height: 29%; display: flex; align-items: flex-end; gap: 3%; }
+    .adventure-house { flex: 1; height: 82%; background: #8b7565; border: 4px solid #26352f; position: relative; box-shadow: 8px 8px 0 rgba(38,53,47,.18); }
+    .adventure-house:nth-child(2) { height: 100%; background: #657565; }
+    .adventure-house:nth-child(3) { height: 72%; background: #7a6658; }
+    .adventure-house:before { content: ''; position: absolute; left: -9%; top: -34%; width: 118%; height: 38%; background: #4c3b31; clip-path: polygon(50% 0,100% 100%,0 100%); }
+    .adventure-window { position: absolute; width: 24%; height: 26%; left: 38%; top: 38%; background: #d8c27a; border: 3px solid #26352f; }
+    .adventure-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 42%; background: #6f7964; border-top: 5px solid #26352f; }
+    .adventure-lamp { position: absolute; left: 52%; bottom: 20%; width: 8px; height: 34%; background: #26352f; }
+    .adventure-lamp:before { content: ''; position: absolute; left: -10px; top: -18px; width: 28px; height: 24px; border: 4px solid #26352f; background: #d8c27a; border-radius: 50% 50% 35% 35%; }
+    .adventure-hannie { position: absolute; left: 46%; bottom: 15%; width: 54px; height: 74px; z-index: 4; }
+    .adventure-hannie:before { content: ''; position: absolute; width: 38px; height: 38px; left: 8px; top: 0; border-radius: 50%; background: #b44c43; border: 4px solid #26352f; box-shadow: inset 8px 0 #b44c43; }
+    .adventure-hannie:after { content: ''; position: absolute; width: 42px; height: 36px; left: 6px; bottom: 0; background: #e5ded0; border: 4px solid #26352f; }
+    .adventure-npc { position: absolute; z-index: 3; bottom: 17%; width: 42px; height: 62px; background: #657465; border: 3px solid #26352f; border-radius: 18px 18px 4px 4px; }
+    .adventure-npc:before { content: ''; position: absolute; width: 30px; height: 28px; left: 3px; top: -20px; border-radius: 50%; background: #d7c0a1; border: 3px solid #26352f; }
+    .adventure-location { position: absolute; left: 14px; top: 12px; z-index: 5; background: #f1ead8; border: 3px solid #26352f; padding: 6px 9px; font: 700 12px Georgia, serif; }
+    .adventure-look { position: absolute; z-index: 6; border: 0; background: #f1ead8; color: #963b3b; border: 2px solid #963b3b; padding: 5px 7px; font-weight: 700; cursor: pointer; }
+    .adventure-look:hover { background: #fff7dc; }
+    .adventure-panel { min-width: 0; background: #eee7d2; display: grid; grid-template-rows: auto 1fr auto; }
+    .adventure-log { padding: 12px; overflow-y: auto; font: 16px/1.45 Georgia, serif; border-bottom: 2px solid #26352f; }
+    .adventure-log p { margin: 0 0 8px; }
+    .adventure-log strong { color: #963b3b; }
+    .adventure-actions { padding: 8px; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px; }
+    .adventure-actions button, .adventure-nav button, .adventure-inventory button { border: 2px solid #26352f; background: #f7f1df; color: #26352f; border-radius: 3px; padding: 7px 5px; font: 700 11px Georgia, serif; cursor: pointer; }
+    .adventure-actions button:hover, .adventure-nav button:hover, .adventure-inventory button:hover { background: #f0c974; }
+    .adventure-inventory { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; padding: 7px; border-top: 2px solid #26352f; min-height: 48px; }
+    .adventure-inventory strong { width: 100%; font-size: 11px; }
+    .adventure-nav { position: absolute; z-index: 8; right: 8px; bottom: 8px; display: flex; gap: 5px; }
+    .adventure-nav button { background: #26352f; color: #f7f1df; }
+    @media (max-width: 700px) { .adventure-game { grid-template-columns: 1fr; grid-template-rows: 210px 190px; min-height: 400px; } .adventure-scene { border-right: 0; border-bottom: 3px solid #26352f; } .adventure-hannie { transform: scale(.75); transform-origin: bottom center; } .adventure-log { padding: 8px; font-size: 13px; } .adventure-actions { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+  `;
+  document.head.appendChild(style);
 
-  function setControls(enabled) {
-    controls.forEach((control) => { control.disabled = !enabled; });
+  const locations = {
+    achterhuis: {
+      name: 'Versteck achter de Brugstraat',
+      text: 'Hannie steht in dem engen Versteck. Die Druckmaschine ist kalt, aber der erste Stapel Flugblätter liegt bereit.',
+      exits: ['drukkerij', 'gracht'],
+      objects: ['Flugblätter', 'Dunkler Mantel'],
+      npc: null
+    },
+    drukkerij: {
+      name: 'Geheime Druckerei',
+      text: 'In der Druckerei riecht es nach Farbe und Papier. Der Drucker deutet nervös auf die offenen Türen.',
+      exits: ['achterhuis', 'gracht'],
+      objects: ['Fahrrad', 'Persoonsbewijs'],
+      npc: 'Drucker Willem'
+    },
+    gracht: {
+      name: 'Gracht mit Brücke',
+      text: 'Regen zieht über die Gracht. Eine Passantin beobachtet die Straße. Zwei Stationen liegen in Richtung Norden.',
+      exits: ['achterhuis', 'drukkerij', 'marktplaats', 'controle'],
+      objects: ['Fahrradklingel'],
+      npc: 'Passantin'
+    },
+    marktplaats: {
+      name: 'Markt an der Grote Houtstraat',
+      text: 'Leere Marktstände stehen dicht gedrängt. Die erste Flugblatt-Station wartet hinter dem Gemüsekarren.',
+      exits: ['gracht', 'station', 'controle'],
+      objects: ['Leerer Brotkorb'],
+      npc: 'Marktfrau'
+    },
+    station: {
+      name: 'Bahnhofsbahnsteig',
+      text: 'Züge stehen im Nebel. Ein Schaffner bewacht den Bahnsteig und hält Ausschau nach verdächtigen Reisenden.',
+      exits: ['marktplaats', 'gracht', 'controle'],
+      objects: ['Bahnkarte'],
+      npc: 'Schaffner'
+    },
+    controle: {
+      name: 'Kontrollpunkt',
+      text: 'Der Ausgang ist am Ende der Straße. Deutsche Kontrolleure prüfen jeden Ausweis. Ohne die richtige Tarnung kommt Hannie nicht vorbei.',
+      exits: ['gracht', 'marktplaats', 'station'],
+      objects: [],
+      npc: 'Kontrolleur'
+    }
+  };
+
+  const stations = {
+    achterhuis: false,
+    marktplaats: false,
+    station: false
+  };
+
+  let state = null;
+
+  function reset() {
+    state = {
+      location: 'achterhuis',
+      inventory: ['Flugblätter'],
+      delivered: { achterhuis: false, marktplaats: false, station: false },
+      talkHint: false,
+      disguise: false,
+      won: false,
+      lost: false,
+      log: []
+    };
+    log('Hannie steht in ihrem Versteck. Draußen beginnt die Patrouille ihre Runde.');
+    log('<strong>Aufgabe:</strong> Verteile Flugblätter an <strong>A</strong> (Versteck), <strong>B</strong> (Marktplaats) und <strong>C</strong> (Bahnhof), ohne den Kontrollpunkt zu früh zu betreten.');
+  }
+
+  function log(text) {
+    state.log.push(text);
+    if (state.log.length > 12) state.log.shift();
+  }
+
+  function render() {
+    const location = locations[state.location];
+    const npc = location.npc ? `<div class="adventure-npc" style="left:${location.npc === 'Kontrolleur' ? '68%' : '24%'}" title="${location.npc}"></div>` : '';
+    const objects = location.objects.map((item) => `<button class="adventure-look" style="left:${20 + location.objects.indexOf(item) * 26}%;bottom:30%" data-action="nehmen" data-item="${item}">${item}</button>`).join('');
+
+    const exits = location.exits.map((exit) => {
+      return `<button data-action="gehen" data-location="${exit}" title="Nach ${locations[exit].name}">${exit === 'achterhuis' ? 'Versteck' : exit === 'drukkerij' ? 'Druckerei' : exit === 'gracht' ? 'Gracht' : exit === 'marktplaats' ? 'Marktplaats' : exit === 'station' ? 'Bahnhof' : 'Kontrolle'}</button>`;
+    }).join('');
+
+    const inventory = state.inventory.length
+      ? state.inventory.map((item) => `<button data-action="untersuchen" data-item="${item}">${item}</button>`).join('')
+      : '<span>Leer</span>';
+
+    canvas.innerHTML = `
+      <div class="adventure-game">
+        <div class="adventure-scene">
+          <div class="adventure-sky"></div>
+          <div class="adventure-houses"><div class="adventure-house"><div class="adventure-window"></div></div><div class="adventure-house"><div class="adventure-window"></div></div><div class="adventure-house"><div class="adventure-window"></div></div></div>
+          <div class="adventure-ground"></div><div class="adventure-lamp"></div>${npc}<div class="adventure-hannie"></div>
+          <div class="adventure-location">${location.name}</div>${objects}
+          <div class="adventure-nav">${exits}</div>
+        </div>
+        <div class="adventure-panel">
+          <div class="adventure-log">${state.log.map((line) => `<p>${line}</p>`).join('')}</div>
+          <div class="adventure-actions">
+            <button data-action="umschauen">Umsehen</button>
+            <button data-action="sprechen">Sprechen</button>
+            <button data-action="verteilen">Flugblatt verteilen</button>
+            <button data-action="ausweis">Ausweis prüfen</button>
+            <button data-action="mantel">Mantel nutzen</button>
+            <button data-action="fahrrad">Fahrrad nutzen</button>
+          </div>
+          <div class="adventure-inventory"><strong>Inventar</strong>${inventory}</div>
+        </div>
+      </div>`;
+
+    const completed = Object.values(state.delivered).filter(Boolean).length;
+    progress.textContent = `Stationen: ${completed} / 3 · Widerstandstage 1944`;
+    message.textContent = completed === 3 ? 'Alle Flugblätter verteilt – zum Kontrollpunkt.' : 'Suche die nächste Station';
+
+    canvas.querySelectorAll('[data-action]').forEach((button) => {
+      button.addEventListener('click', () => handleAction(button.dataset.action, button.dataset));
+    });
+  }
+
+  function handleAction(action, data) {
+    if (state.won || state.lost) return;
+    const location = locations[state.location];
+
+    if (action === 'gehen') {
+      if (data.location === 'controle') {
+        const completed = Object.values(state.delivered).filter(Boolean).length;
+        if (completed < 3) {
+          log('Der Kontrolleur hält Hannie zurück: „Zeigen Sie erst Ihre Schritte. Drei Flugblätter müssen verteilt werden.“');
+          render();
+          return;
+        }
+        if (!state.disguise) {
+          log('Der Kontrolleur verlangt einen vollständigen Ausweis. „Ohne Personalausweis darf niemand passieren.“');
+          render();
+          return;
+        }
+        state.won = true;
+        log('<strong>Erfolg:</strong> Der Kontrollpunkt wird passiert. Hannie erreicht die sichere Straße außerhalb von Haarlem.');
+        overlayTitle.textContent = 'Entkommen';
+        overlayText.textContent = 'Alle drei Flugblattstationen wurden erreicht. Die Mission ist erfolgreich beendet.';
+        startButton.textContent = 'Noch einmal spielen';
+        overlay.hidden = false;
+        render();
+        return;
+      }
+      state.location = data.location;
+      log(`Hannie geht nach: <strong>${locations[data.location].name}</strong>.`);
+      if (state.location === 'controle') log('Ein Scheinwerfer tastet langsam die Straße ab.');
+    }
+
+    if (action === 'umschauen') {
+      log(location.text);
+      if (location.npc) log(`In der Nähe steht <strong>${location.npc}</strong>.`);
+      if (location.objects.length) log(`Zu sehen: ${location.objects.join(', ')}.`);
+    }
+
+    if (action === 'sprechen') {
+      if (!location.npc) log('Niemand antwortet. Nur das entfernte Rollen eines Autos ist zu hören.');
+      else if (location.npc === 'Drucker Willem') {
+        log('Willem: „Die Stationen sind am Markt, am Bahnhof und hier im Versteck. Wenn du den Kontrolleur passieren willst, brauchst du einen vollständigen Ausweis.“');
+        state.talkHint = true;
+      } else if (location.npc === 'Marktfrau') {
+        log('Die Marktfrau: „Die Patrouille dreht gleich um. Warte hinter dem Brotkarren oder nutze das Fahrrad.“');
+      } else if (location.npc === 'Schaffner') {
+        log('Der Schaffner: „Die Bahnkarte führt dich nicht zum Ausgang. Sie hilft nur bei der Tarnung.“');
+      } else if (location.npc === 'Kontrolleur') {
+        log('Der Kontrolleur: „Personalausweis und Name. Ohne nichts gehen Sie nicht weiter.“');
+      } else {
+        log('Die Passantin: „An der Gracht sind Flugblätter verteilt worden. Gehen Sie nicht direkt zur Kontrolle.“');
+      }
+    }
+
+    if (action === 'nehmen') {
+      const item = data.item;
+      if (location.objects.includes(item) && !state.inventory.includes(item)) {
+        location.objects = location.objects.filter((object) => object !== item);
+        state.inventory.push(item);
+        log(`Hannie nimmt: <strong>${item}</strong>.`);
+      }
+    }
+
+    if (action === 'untersuchen') {
+      const item = data.item;
+      const descriptions = {
+        Flugblätter: 'Illegale Flugblätter. Sie werden automatisch abgegeben, sobald Hannie an einer Station steht.',
+        'Dunkler Mantel': 'Ein Mantel, der Hannie vorübergehend weniger auffällig macht.',
+        Fahrrad: 'Ein Fahrrad für eine schnelle, aber hörbare Flucht.',
+        Persoonsbewijs: 'Ein unvollständiger niederländischer Personalausweis.',
+        Bahnkarke: 'Eine Bahnkarte von Haarlem nach Amsterdam.',
+        Fahrradklingel: 'Eine Klingel, unnötig laut – besser nicht benutzen.',
+        'Leerer Brotkorb': 'Ein einfacher Korb, nicht direkt hilfreich.',
+        Bahnkarte: 'Eine alte Fahrkarte, die die wahre Identität nicht ersetzen kann.'
+      };
+      log(`<strong>${item}:</strong> ${descriptions[item] || 'Ein Gegenstand aus der Umgebung.'}`);
+    }
+
+    if (action === 'verteilen') {
+      const stationKeys = { achterhuis: 'A', marktplaats: 'B', station: 'C' };
+      const station = stationKeys[state.location];
+      if (!station) {
+        log('Hier gibt es keine Flugblattstation. Suche A im Versteck, B am Markt und C am Bahnhof.');
+      } else if (!state.inventory.includes('Flugblätter')) {
+        log('Hannie hat keine Flugblätter mehr.');
+      } else {
+        if (!state.delivered[state.location]) {
+          state.delivered[state.location] = true;
+          log(`<strong>Station ${station}:</strong> Flugblatt automatisch verteilt.`);
+        } else {
+          log(`Station ${station} wurde bereits versorgt.`);
+        }
+      }
+    }
+
+    if (action === 'ausweis') {
+      const hasDocument = state.inventory.includes('Persoonsbewijs') || state.inventory.includes('Bahnkarte');
+      if (state.location === 'drukkerij' && state.inventory.includes('Persoonsbewijs')) {
+        state.inventory = state.inventory.filter((item) => item !== 'Persoonsbewijs');
+        state.inventory.push('Vollständiger Personalausweis');
+        log('Der Drucker ergänzt den Personalausweis mit einem falschen Eintrag. Nun ist Hannie passierbar, aber die Situation bleibt gefährlich.');
+        state.disguise = true;
+      } else if (hasDocument && state.location === 'controle') {
+        state.disguise = true;
+        log('Der unvollständige Ausweis wird geprüft. Ohne Druckerei-Werkzeug ist das kein vollständiger Schutz.');
+      } else {
+        log('Ein Ausweis allein reicht nicht. Hannie braucht den Drucker in der Geheimdruckerei.');
+      }
+    }
+
+    if (action === 'mantel') {
+      if (state.inventory.includes('Dunkler Mantel')) {
+        log('Hannie zieht den dunklen Mantel über. Für einen kurzen Moment fällt sie weniger auf.');
+      } else {
+        log('Ein dunkler Mantel befindet sich nicht im Inventar.');
+      }
+    }
+
+    if (action === 'fahrrad') {
+      if (state.inventory.includes('Fahrrad')) {
+        log('Hannie schiebt das Fahrrad zunächst. Als Fluchtmittel ist es schneller, aber auch lauter.');
+      } else {
+        log('Hier steht kein Fahrrad. Suche die Geheimdruckerei.');
+      }
+    }
+
+    render();
   }
 
   function setOverlay(title, text, label) {
@@ -37,546 +303,22 @@
     overlay.hidden = false;
   }
 
-  function pauseMission() {
-    if (!scene || pauseRequested || (!scene.scene.isActive() && !resumeRequested)) return;
-    pauseRequested = true;
-    resumeRequested = false;
-    scene.scene.pause();
-  }
+  reset();
+  overlay.hidden = false;
+  setOverlay('Hannie Schaft – Textabenteuer', 'Verteile drei Flugblätter an A, B und C, erhalte einen vollständigen Ausweis und erreiche den Kontrollpunkt.', 'Abenteuer starten');
 
-  function resumeMission() {
-    if (!scene || resumeRequested || (!pauseRequested && !scene.scene.isPaused())) return;
-    resumeRequested = true;
-    pauseRequested = false;
-    scene.scene.resume();
-  }
+  startButton.addEventListener('click', () => {
+    reset();
+    overlay.hidden = true;
+    render();
+    stage.focus({ preventScroll: true });
+  });
 
-  function createGame() {
-    if (game || !window.Phaser) return;
-    const Phaser = window.Phaser;
-
-    class HanniePacmanScene extends Phaser.Scene {
-      constructor() {
-        super('hannie-pacman');
-      }
-
-      init(data) {
-        this.levelIndex = Number(data?.levelIndex || 0);
-      }
-
-      preload() {
-        this.load.image('hannie-comic', 'images/comic.jpg');
-      }
-
-      createAvatar() {
-        if (this.textures.exists('hannie-avatar')) return;
-        const texture = this.textures.createCanvas('hannie-avatar', 64, 64);
-        const drawing = texture.context;
-        drawing.clearRect(0, 0, 64, 64);
-        drawing.beginPath();
-        drawing.arc(32, 32, 28, 0, Math.PI * 2);
-        drawing.fillStyle = '#f3d5b6';
-        drawing.fill();
-        drawing.clip();
-        if (this.textures.exists('hannie-comic')) {
-          drawing.drawImage(this.textures.get('hannie-comic').getSourceImage(), 275, 0, 490, 490, 0, 0, 64, 64);
-        }
-        drawing.restore?.();
-        drawing.strokeStyle = '#253a35';
-        drawing.lineWidth = 4;
-        drawing.beginPath();
-        drawing.arc(32, 32, 28, 0, Math.PI * 2);
-        drawing.stroke();
-        texture.refresh();
-      }
-
-      create() {
-        scene = this;
-        this.levelIndex = Number(this.levelIndex || 0);
-        this.phase = 'ready';
-        this.elapsed = 0;
-        this.score = 0;
-        this.speedUntil = 0;
-        this.shieldUntil = 0;
-        this.patrolSlowUntil = 0;
-        this.currentDirection = { x: 0, y: 0 };
-        this.queuedDirection = { x: 0, y: 0 };
-        this.lastMoveTime = 0;
-
-        this.levels = [
-          {
-            name: 'MARKTPLATZ',
-            rows: [
-              '################################',
-              '#P.......#...........#..........#',
-              '#.###.##.#.#########.#.######.#.#',
-              '#.....##.#.....#.....#......#...#',
-              '###.#.##.#####.#.###.######.###.#',
-              '#...#....#.....#...#......#.....#',
-              '#.#####.##.#########.####.#####.#',
-              '#.....#..#.....#.....#....#.....#',
-              '#.###.#.####.#.#.#####.##.###.#.#',
-              '#.#...#......#.#.....#.....#...#.#',
-              '#.#.########.#.###.#.###.#.###.#',
-              '#.#........#.#...#.#...#.#.....#',
-              '#.########.#.###.#.###.#.####.#',
-              '#..........#.....#.....#.......#',
-              '#.########.#######.###########.#',
-              '#.........................G....#',
-              '#............................E.#',
-              '################################'
-            ],
-            patrolCount: 3,
-            patrolSpeed: 240
-          },
-          {
-            name: 'KANALSTADT',
-            rows: [
-              '################################',
-              '#P....#........#...............#',
-              '#.###.#.######.#.#############.#',
-              '#...#.#......#.#.........#....##',
-              '###.#.######.#.######.##.#.###.#',
-              '#...#......#.#......#..#.#.....#',
-              '#.########.#.####.#.##.#.#####.#',
-              '#..........#....#.#....#.......#',
-              '#.########.####.#.######.####.##',
-              '#........#......#......#......##',
-              '#.######.########.####.#######.#',
-              '#......#........G.#............#',
-              '#.####.############.#########.#',
-              '#.####......#.........#......#.#',
-              '#.#########.#.#######.#.####.#.#',
-              '#...........#.........#......G.#',
-              '#.###########################E##',
-              '################################'
-            ],
-            patrolCount: 4,
-            patrolSpeed: 210
-          },
-          {
-            name: 'BAHNHOF',
-            rows: [
-              '################################',
-              '#P......#.........#............#',
-              '#.####.#.#.######.#.###########.#',
-              '#....#.#.#....G...#.........#..#',
-              '##.#.#.#.######.######.###.#.#.#',
-              '#..#.#.#......#......#...#.#...#',
-              '#.##.#.######.#.####.#.###.###.#',
-              '#.#..#......#.#....#.#..........',
-              '#.#.#########.####.#.###########',
-              '#.#...........#....#...........#',
-              '#.############.#.########.###.#',
-              '#..........G..#.....#.....#...#',
-              '###.####.####.#.###.#.###.#.###',
-              '#...#....#....#...#.#...#.#...#',
-              '#.###.##.######.#.#.###.#.###.#',
-              '#.....#..........#.........G.E.#',
-              '#.##########################..#',
-              '################################'
-            ],
-            patrolCount: 5,
-            patrolSpeed: 185
-          }
-        ];
-
-        this.level = this.levels[this.levelIndex];
-        this.map = this.level.rows.map((row) => row.padEnd(COLS, '#').slice(0, COLS).split(''));
-        this.createAvatar();
-        this.drawMap();
-        this.createEntities();
-
-        if (wantsStart) this.begin();
-        if (view.hidden || document.hidden) this.pause();
-      }
-
-      tileCenter(col, row) {
-        return { x: col * TILE + TILE / 2, y: row * TILE + TILE / 2 };
-      }
-
-      isWall(col, row) {
-        return col < 0 || row < 0 || col >= COLS || row >= ROWS || this.map[row][col] === '#';
-      }
-
-      drawMap() {
-        this.mapGraphics = this.add.graphics().setDepth(1);
-        this.mapGraphics.fillStyle(0x0d1716);
-        this.mapGraphics.fillRect(0, 0, COLS * TILE, ROWS * TILE);
-        for (let row = 0; row < ROWS; row++) {
-          for (let col = 0; col < COLS; col++) {
-            if (this.map[row][col] === '#') {
-              const x = col * TILE;
-              const y = row * TILE;
-              this.mapGraphics.fillStyle(0x35544b).fillRoundedRect(x + 2, y + 2, TILE - 4, TILE - 4, 5);
-              this.mapGraphics.lineStyle(2, 0x87a99c).strokeRoundedRect(x + 3, y + 3, TILE - 6, TILE - 6, 4);
-            }
-          }
-        }
-
-      }
-
-      createEntities() {
-        let playerPos = null;
-        const patrolPositions = [];
-        let exitPos = null;
-
-        for (let row = 0; row < ROWS; row++) {
-          for (let col = 0; col < COLS; col++) {
-            const symbol = this.map[row][col];
-            if (symbol === 'P') playerPos = { col, row };
-            if (symbol === 'G') patrolPositions.push({ col, row });
-            if (symbol === 'E') exitPos = { col, row };
-          }
-        }
-
-        playerPos = playerPos || { col: 1, row: 1 };
-        const playerCenter = this.tileCenter(playerPos.col, playerPos.row);
-        this.createAvatar();
-        this.player = this.add.image(playerCenter.x, playerCenter.y, 'hannie-avatar').setDisplaySize(26, 26).setDepth(5);
-        this.playerCol = playerPos.col;
-        this.playerRow = playerPos.row;
-
-        this.exitPos = exitPos || { col: COLS - 2, row: ROWS - 2 };
-        const exitCenter = this.tileCenter(this.exitPos.col, this.exitPos.row);
-        this.exitMarker = this.add.container(exitCenter.x, exitCenter.y);
-        const exitRect = this.add.rectangle(0, 0, 30, 30, 0x7eb77d, 0.75).setStrokeStyle(3, 0x263b35);
-        const exitText = this.add.text(0, 0, 'EXIT', { fontFamily: 'Georgia, serif', fontSize: '9px', fontStyle: 'bold', color: '#263b35' }).setOrigin(0.5);
-        this.exitMarker.add([exitRect, exitText]).setDepth(4);
-
-        this.patrols = patrolPositions.slice(0, this.level.patrolCount).map((pos, index) => {
-          const center = this.tileCenter(pos.col, pos.row);
-          const patrol = this.add.container(center.x, center.y);
-          const lamp = this.add.circle(0, 0, 13, 0x963b3b).setStrokeStyle(3, 0xf5f1e5);
-          const light = this.add.circle(0, 0, 5, 0xffdc62);
-          patrol.add([lamp, light]).setDepth(5);
-          patrol.col = pos.col;
-          patrol.row = pos.row;
-          patrol.nextMove = 0;
-          patrol.direction = { x: 1, y: 0 };
-          patrol.index = index;
-          patrol.targetCol = pos.col;
-          patrol.targetRow = pos.row;
-          return patrol;
-        });
-
-        this.stations = [
-          { col: 3, row: 3, label: 'A', done: false },
-          { col: 15, row: 8, label: 'B', done: false },
-          { col: 28, row: 15, label: 'C', done: false }
-        ].map((station) => {
-          if (this.isWall(station.col, station.row)) {
-            station.col = station.col === 3 ? 5 : station.col === 15 ? 14 : 27;
-          }
-          const center = this.tileCenter(station.col, station.row);
-          const container = this.add.container(center.x, center.y);
-          const circle = this.add.circle(0, 0, 16, 0xf0c974).setStrokeStyle(4, 0x963b3b);
-          const label = this.add.text(0, 0, station.label, { fontFamily: 'Georgia, serif', fontSize: '16px', fontStyle: 'bold', color: '#263b35' }).setOrigin(0.5);
-          container.add([circle, label]).setDepth(5);
-          station.marker = container;
-          return station;
-        });
-
-        this.powerups = [];
-        this.powerMarkers = [];
-        const placements = [
-          { col: 9, row: 5, kind: 'speed', label: 'FAHRRAD' },
-          { col: 22, row: 9, kind: 'shield', label: 'MANTEL' },
-          { col: 16, row: 14, kind: 'slow', label: 'SIGNAL' }
-        ];
-        placements.slice(0, this.levelIndex === 0 ? 2 : 3).forEach((item) => {
-          if (this.isWall(item.col, item.row)) return;
-          const center = this.tileCenter(item.col, item.row);
-          const container = this.add.container(center.x, center.y);
-          const color = item.kind === 'speed' ? 0xf0c974 : item.kind === 'shield' ? 0xb5d1ca : 0xffdc62;
-          const circle = this.add.circle(0, 0, 14, color).setStrokeStyle(3, 0x263b35);
-          const label = this.add.text(0, 0, item.label, { fontFamily: 'Georgia, serif', fontSize: '8px', fontStyle: 'bold', color: '#263b35' }).setOrigin(0.5);
-          container.add([circle, label]).setDepth(5);
-          item.collected = false;
-          this.powerups.push(item);
-          this.powerMarkers.push(container);
-        });
-      }
-
-      begin() {
-        wantsStart = false;
-        directions.clear();
-        touchTarget = null;
-        this.phase = 'playing';
-        this.elapsed = 0;
-        this.score = 0;
-        this.speedUntil = 0;
-        this.shieldUntil = 0;
-        this.patrolSlowUntil = 0;
-        this.currentDirection = { x: 0, y: 0 };
-        this.queuedDirection = { x: 0, y: 0 };
-        this.powerups.forEach((powerup, index) => {
-          powerup.collected = false;
-          this.powerMarkers[index].setVisible(true);
-        });
-        this.delivered = 0;
-        this.stations.forEach((station) => {
-          station.done = false;
-          station.marker.setAlpha(1);
-        });
-        progress.textContent = `Level ${this.levelIndex + 1} · Flugblätter: 0 / 3`;
-        message.textContent = 'Suche die Stationen A, B und C';
-        overlay.hidden = true;
-        setControls(true);
-        stage.focus({ preventScroll: true });
-      }
-
-      setDirection(direction) {
-        if (this.phase !== 'playing') return;
-        this.queuedDirection = direction;
-        if (directions) directions.clear();
-      }
-
-      movePlayer(delta) {
-        const stepTime = this.elapsed < this.speedUntil ? 75 : 110;
-        if (this.elapsed - this.lastMoveTime < stepTime) return;
-        this.lastMoveTime = this.elapsed;
-
-        const canMove = (direction) => !this.isWall(this.playerCol + direction.x, this.playerRow + direction.y);
-        if (canMove(this.queuedDirection)) this.currentDirection = this.queuedDirection;
-        if (!canMove(this.currentDirection)) return;
-
-        this.playerCol += this.currentDirection.x;
-        this.playerRow += this.currentDirection.y;
-        const center = this.tileCenter(this.playerCol, this.playerRow);
-        this.player.setPosition(center.x, center.y);
-
-        this.stations.forEach((station) => {
-          if (!station.done && station.col === this.playerCol && station.row === this.playerRow) {
-            station.done = true;
-            station.marker.setAlpha(0.25);
-            this.delivered++;
-            progress.textContent = `Level ${this.levelIndex + 1} · Flugblätter: ${this.delivered} / 3`;
-            message.textContent = `Flugblatt ${station.label} verteilt.`;
-          }
-        });
-
-        this.powerups.forEach((powerup, index) => {
-          if (!powerup.collected && powerup.col === this.playerCol && powerup.row === this.playerRow) {
-            powerup.collected = true;
-            this.powerMarkers[index].setVisible(false);
-            if (powerup.kind === 'speed') {
-              this.speedUntil = this.elapsed + 7000;
-              message.textContent = 'Fahrrad: 7 Sekunden schneller.';
-            } else if (powerup.kind === 'shield') {
-              this.shieldUntil = this.elapsed + 6000;
-              message.textContent = 'Mantel: 6 Sekunden unsichtbar.';
-            } else {
-              this.patrolSlowUntil = this.elapsed + 8000;
-              message.textContent = 'Signalempfänger: 8 Sekunden langsamere Patrouillen.';
-            }
-          }
-        });
-
-        if (this.delivered === this.stations.length) {
-          this.exitMarker.setAlpha(1);
-          message.textContent = 'Alle Flugblätter verteilt – Ausgang erreichen.';
-        }
-      }
-
-      movePatrol(patrol, delta) {
-        if (this.elapsed < patrol.nextMove) return;
-        patrol.nextMove = this.elapsed + (this.elapsed < this.patrolSlowUntil ? this.level.patrolSpeed * 1.7 : this.level.patrolSpeed);
-
-        const candidates = [
-          { x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }
-        ].filter((direction) => !this.isWall(patrol.targetCol + direction.x, patrol.targetRow + direction.y));
-        if (!candidates.length) return;
-
-        if (!candidates.some((direction) => direction.x === patrol.direction.x && direction.y === patrol.direction.y)) {
-          patrol.direction = candidates[Math.floor(Math.random() * candidates.length)];
-        } else if (Math.random() < 0.35) {
-          patrol.direction = candidates[Math.floor(Math.random() * candidates.length)];
-        }
-
-        patrol.targetCol += patrol.direction.x;
-        patrol.targetRow += patrol.direction.y;
-        const center = this.tileCenter(patrol.targetCol, patrol.targetRow);
-        patrol.setPosition(center.x, center.y);
-        patrol.col = patrol.targetCol;
-        patrol.row = patrol.targetRow;
-      }
-
-      finish(success) {
-        this.phase = 'finished';
-        setControls(false);
-        if (success) {
-          if (this.levelIndex < this.levels.length - 1) {
-            this.pendingNextLevel = true;
-            setOverlay(`Level ${this.levelIndex + 1} geschafft`, 'Alle drei Flugblätter wurden verteilt und der Ausgang erreicht. Bereite dich auf die nächste Karte vor.', 'Nächstes Level');
-          } else {
-            setOverlay('Alle Karten geschafft', 'Hannie hat alle historischen Stadtkarten gemeistert.', 'Noch einmal spielen');
-          }
-        } else {
-          setOverlay('Erfasst', 'Eine Patrouille hat Hannie entdeckt. Probiere die Karte erneut.', 'Erneut versuchen');
-        }
-        startButton.focus({ preventScroll: true });
-      }
-
-      beginNextLevel() {
-        this.pendingNextLevel = false;
-        this.scene.restart({ levelIndex: this.levelIndex < this.levels.length - 1 ? this.levelIndex + 1 : 0 });
-      }
-
-      update(time, delta) {
-        if (view.hidden || document.hidden) {
-          pauseMission();
-          return;
-        }
-        if (this.phase !== 'playing') return;
-        this.elapsed += Math.min(delta, 50);
-
-        let horizontal = 0;
-        let vertical = 0;
-        if (directions.has('right')) horizontal = 1;
-        else if (directions.has('left')) horizontal = -1;
-        if (directions.has('down')) vertical = 1;
-        else if (directions.has('up')) vertical = -1;
-        if (horizontal || vertical) this.queuedDirection = { x: horizontal, y: vertical };
-
-        if (touchTarget) {
-          const playerCenter = this.tileCenter(this.playerCol, this.playerRow);
-          const dx = touchTarget.x - playerCenter.x;
-          const dy = touchTarget.y - playerCenter.y;
-          if (Math.abs(dx) > Math.abs(dy)) this.queuedDirection = { x: dx > 0 ? 1 : -1, y: 0 };
-          else this.queuedDirection = { x: 0, y: dy > 0 ? 1 : -1 };
-        }
-
-        this.movePlayer(delta);
-        this.patrols.forEach((patrol) => this.movePatrol(patrol, delta));
-
-        if (this.elapsed >= this.shieldUntil) {
-          const caught = this.patrols.some((patrol) => Phaser.Math.Distance.Between(this.player.x, this.player.y, patrol.x, patrol.y) < 30);
-          if (caught) {
-            this.finish(false);
-            return;
-          }
-        }
-
-        if (this.delivered === this.stations.length) {
-          const exitDistance = Phaser.Math.Distance.Between(this.player.x, this.player.y, this.exitPos.x * TILE + TILE / 2, this.exitPos.y * TILE + TILE / 2);
-          if (exitDistance < 32) this.finish(true);
-        }
-      }
-    }
-
-    game = new Phaser.Game({
-      type: Phaser.AUTO,
-      parent: canvas,
-      width: COLS * TILE,
-      height: ROWS * TILE,
-      backgroundColor: '#0d1716',
-      scene: HanniePacmanScene,
-      render: { antialias: true }
-    });
-  }
-
-  function loadEngine() {
-    if (game) {
-      if (scene) scene.begin();
-      return;
-    }
-    if (window.Phaser) {
-      createGame();
-      return;
-    }
-    if (engineLoading) return;
-    engineLoading = true;
-    startButton.disabled = true;
-    overlayText.textContent = 'Die Spielszene wird geladen.';
-    const script = document.createElement('script');
-    script.src = 'https://unpkg.com/phaser@3.90.0/dist/phaser.min.js';
-    script.onload = () => {
-      engineLoading = false;
-      startButton.disabled = false;
-      createGame();
-    };
-    script.onerror = () => {
-      engineLoading = false;
-      wantsStart = false;
-      startButton.disabled = false;
-      setControls(false);
-      setOverlay('Spiel nicht verfügbar', 'Die Spielbibliothek konnte nicht geladen werden. Bitte prüfe deine Internetverbindung.', 'Erneut versuchen');
-    };
-    document.head.append(script);
-  }
-
-  function startMission() {
-    if (scene && scene.pendingNextLevel) {
-      scene.beginNextLevel();
-      return;
-    }
-    if (scene && scene.phase === 'finished') {
-      scene.begin();
-      return;
-    }
-    wantsStart = true;
-    loadEngine();
-  }
-
-  startButton.addEventListener('click', startMission);
   document.getElementById('mission-restart').addEventListener('click', () => {
-    if (scene) scene.begin();
-    else startMission();
+    reset();
+    overlay.hidden = true;
+    render();
   });
 
-  controls.forEach((control) => {
-    const direction = control.dataset.missionDirection;
-    control.addEventListener('pointerdown', (event) => {
-      event.preventDefault();
-      if (control.disabled) return;
-      try { control.setPointerCapture(event.pointerId); } catch (error) {}
-      directions.add(direction);
-    });
-    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((name) => {
-      control.addEventListener(name, () => directions.delete(direction));
-    });
-  });
-
-  const keyDirections = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
-  window.addEventListener('keydown', (event) => {
-    if (!keyDirections[event.key] || view.hidden || document.hidden || !scene || scene.phase !== 'playing') return;
-    if (event.target instanceof Element && (event.target.isContentEditable || event.target.closest('input, textarea, select, [contenteditable="true"]'))) return;
-    event.preventDefault();
-    directions.add(keyDirections[event.key]);
-  });
-  window.addEventListener('keyup', (event) => {
-    if (keyDirections[event.key]) directions.delete(keyDirections[event.key]);
-  });
-
-  canvas.style.touchAction = 'none';
-  canvas.addEventListener('pointerdown', (event) => {
-    if (!scene || scene.phase !== 'playing') return;
-    event.preventDefault();
-    touchPointerId = event.pointerId;
-    const canvasElement = canvas.querySelector('canvas');
-    if (!canvasElement) return;
-    const rect = canvasElement.getBoundingClientRect();
-    touchTarget = {
-      x: (event.clientX - rect.left) / rect.width * COLS * TILE,
-      y: (event.clientY - rect.top) / rect.height * ROWS * TILE
-    };
-  });
-  canvas.addEventListener('pointermove', (event) => {
-    if (touchPointerId !== event.pointerId || !scene) return;
-    const canvasElement = canvas.querySelector('canvas');
-    if (!canvasElement) return;
-    const rect = canvasElement.getBoundingClientRect();
-    touchTarget = {
-      x: (event.clientX - rect.left) / rect.width * COLS * TILE,
-      y: (event.clientY - rect.top) / rect.height * ROWS * TILE
-    };
-  });
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((name) => {
-    canvas.addEventListener(name, (event) => {
-      if (touchPointerId !== event.pointerId) return;
-      touchPointerId = null;
-      touchTarget = null;
-    });
-  });
+  view?.addEventListener('focus', () => render(), { once: true });
 })();
