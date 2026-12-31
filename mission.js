@@ -126,7 +126,7 @@
             ],
             patrols: [
               { points: [{x:4,y:5},{x:12,y:5},{x:12,y:9},{x:4,y:9}], speed: 900 },
-              { points: [{x:18,y:3},{x:26,y:3},{x:26,y:11},{x:18,y:11}], speed: 1050 }
+              { points: [{x:18,y:3},{x:25,y:3},{x:26,y:11},{x:18,y:11}], speed: 1050 }
             ],
             actions: [
               { col: 13, row: 13, type: 'FLUGBLÄTTER VERTEILEN', icon: 'F' },
@@ -425,8 +425,17 @@
         }
 
         const step = 12;
-        if (Math.abs(dx) > Math.abs(dy)) patrol.x += Math.sign(dx) * step;
-        else patrol.y += Math.sign(dy) * step;
+        const nextX = patrol.x + (Math.abs(dx) > Math.abs(dy) ? Math.sign(dx) * step : 0);
+        const nextY = patrol.y + (Math.abs(dx) > Math.abs(dy) ? 0 : Math.sign(dy) * step);
+        const nextCol = Math.floor(nextX / TILE);
+        const nextRow = Math.floor(nextY / TILE);
+        if (this.isWall(nextCol, nextRow)) {
+          patrol.pointIndex = (patrol.pointIndex + 1) % patrol.points.length;
+          patrol.direction = {x:0,y:0};
+          return;
+        }
+        patrol.x = nextX;
+        patrol.y = nextY;
       }
 
       drawPatrolBeam(patrol) {
@@ -509,9 +518,23 @@
             this.queuedDirection = {x:0,y:0};
             if (this.mouseMarker) this.mouseMarker.clear();
           } else if (Math.abs(dx) > Math.abs(dy)) {
-            this.queuedDirection = {x:dx > 0 ? 1 : -1,y:0};
+            const horizontalDirection = {x:dx > 0 ? 1 : -1,y:0};
+            if (!this.canMove(horizontalDirection)) {
+              touchTarget = null;
+              this.queuedDirection = {x:0,y:0};
+              if (this.mouseMarker) this.mouseMarker.clear();
+            } else {
+              this.queuedDirection = horizontalDirection;
+            }
           } else {
-            this.queuedDirection = {x:0,y:dy > 0 ? 1 : -1};
+            const verticalDirection = {x:0,y:dy > 0 ? 1 : -1};
+            if (!this.canMove(verticalDirection)) {
+              touchTarget = null;
+              this.queuedDirection = {x:0,y:0};
+              if (this.mouseMarker) this.mouseMarker.clear();
+            } else {
+              this.queuedDirection = verticalDirection;
+            }
           }
         }
 
