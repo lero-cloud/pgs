@@ -400,13 +400,16 @@
           const headquarters = this.level.headquarters;
           const center = this.tileCenter(headquarters.col, headquarters.row);
           this.headquartersMarker = this.add.container(center.x, center.y);
-          const building = this.add.rectangle(0, 0, 32, 32, 0x26352f).setStrokeStyle(3, 0xf1ead8);
+          const building = this.add.rectangle(0, 0, 28, 28, 0x314941).setStrokeStyle(3, 0xf1ead8);
           const roof = this.add.graphics();
-          roof.fillStyle(0x963b3b).fillTriangle(0, -44, -30, -12, 30, -12);
-          roof.lineStyle(3, 0xf1ead8).strokeTriangle(0, -44, -30, -12, 30, -12);
-          const alarm = this.add.circle(0, -4, 7, 0xffdc62).setStrokeStyle(3, 0x963b3b);
-          const label = this.add.text(0, 36, 'HAUPTQUARTIER', { fontFamily:'Georgia, serif', fontSize:'9px', fontStyle:'bold', color:'#26352f', backgroundColor:'#f1ead8', padding:{x:4,y:2} }).setOrigin(0.5);
-          this.headquartersMarker.add([building, roof, alarm, label]).setDepth(7);
+          roof.fillStyle(0x4a3b31).fillTriangle(0, -17, -18, 0, 18, 0);
+          roof.lineStyle(2, 0x26352f).strokeTriangle(0, -17, -18, 0, 18, 0);
+          roof.fillStyle(0xe4c66c).fillRect(-8, 7, 6, 6).fillRect(2, 7, 6, 6);
+          const alarm = this.add.circle(0, -8, 5, 0xffdc62).setStrokeStyle(2, 0x963b3b);
+          const pulseRing = this.add.circle(0, 0, 23, 0xffdc62, 0).setStrokeStyle(4, 0xff7770, 0.9);
+          this.tweens.add({ targets: pulseRing, scaleX: 1.55, scaleY: 1.55, alpha: 0.12, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+          const label = this.add.text(0, 24, 'HAUPTQUARTIER', { fontFamily:'Georgia, serif', fontSize:'8px', fontStyle:'bold', color:'#26352f', backgroundColor:'#f1ead8', padding:{x:3,y:2} }).setOrigin(0.5);
+          this.headquartersMarker.add([pulseRing, building, roof, alarm, label]).setDepth(7);
         }
       }
 
