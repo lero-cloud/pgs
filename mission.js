@@ -15,7 +15,7 @@
 
   const style = document.createElement('style');
   style.textContent = `
-    .adventure-game { position: relative; height: 100%; min-height: 330px; display: grid; grid-template-columns: 1.55fr .75fr; background: #d4d8c3; color: #26352f; overflow: hidden; }
+    .adventure-game { position: relative; width: 100%; height: 100%; margin: auto; display: grid; grid-template-columns: 1.55fr .75fr; background: #d4d8c3; color: #26352f; overflow: hidden; }
     .adventure-scene { position: relative; min-width: 0; border-right: 3px solid #26352f; overflow: hidden; background: linear-gradient(180deg, #6d8190 0 58%, #4f5a50 58% 100%); }
     .adventure-sky { position: absolute; inset: 0 0 42%; background: linear-gradient(180deg, #9aaeb4, #bdc7bb); }
     .adventure-houses { position: absolute; left: 7%; right: 7%; bottom: 42%; height: 29%; display: flex; align-items: flex-end; gap: 3%; }
@@ -35,18 +35,18 @@
     .adventure-location { position: absolute; left: 14px; top: 12px; z-index: 5; background: #f1ead8; border: 3px solid #26352f; padding: 6px 9px; font: 700 12px Georgia, serif; }
     .adventure-look { position: absolute; z-index: 6; border: 0; background: #f1ead8; color: #963b3b; border: 2px solid #963b3b; padding: 5px 7px; font-weight: 700; cursor: pointer; }
     .adventure-look:hover { background: #fff7dc; }
-    .adventure-panel { min-width: 0; background: #eee7d2; display: grid; grid-template-rows: auto 1fr auto; }
-    .adventure-log { padding: 12px; overflow-y: auto; font: 16px/1.45 Georgia, serif; border-bottom: 2px solid #26352f; }
+    .adventure-panel { min-width: 0; height: 100%; max-height: 100%; background: #eee7d2; display: grid; grid-template-rows: 38% 42% 20%; overflow: hidden; }
+    .adventure-log { height: 100%; min-height: 0; max-height: none; padding: 12px; overflow-y: auto; font: 14px/1.35 Georgia, serif; border-bottom: 2px solid #26352f; }
     .adventure-log p { margin: 0 0 8px; }
     .adventure-log strong { color: #963b3b; }
-    .adventure-actions { padding: 8px; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px; }
+    .adventure-actions { height: 100%; min-height: 0; max-height: none; padding: 8px; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); grid-auto-rows: 54px; align-content: start; gap: 6px; overflow-y: auto; }
     .adventure-actions button, .adventure-nav button, .adventure-inventory button { border: 2px solid #26352f; background: #f7f1df; color: #26352f; border-radius: 3px; padding: 7px 5px; font: 700 11px Georgia, serif; cursor: pointer; }
     .adventure-actions button:hover, .adventure-nav button:hover, .adventure-inventory button:hover { background: #f0c974; }
-    .adventure-inventory { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; padding: 7px; border-top: 2px solid #26352f; min-height: 48px; }
+    .adventure-inventory { height: 100%; max-height: none; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 5px; align-items: center; padding: 7px; border-top: 2px solid #26352f; overflow-y: auto; }
     .adventure-inventory strong { width: 100%; font-size: 11px; }
     .adventure-nav { position: absolute; z-index: 8; right: 8px; bottom: 8px; display: flex; gap: 5px; }
     .adventure-nav button { background: #26352f; color: #f7f1df; }
-    @media (max-width: 700px) { .adventure-game { grid-template-columns: 1fr; grid-template-rows: 210px 190px; min-height: 400px; } .adventure-scene { border-right: 0; border-bottom: 3px solid #26352f; } .adventure-hannie { transform: scale(.75); transform-origin: bottom center; } .adventure-log { padding: 8px; font-size: 13px; } .adventure-actions { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+    @media (max-width: 700px) { .adventure-game { width: 100%; height: 100%; max-height: 576px; grid-template-columns: 58% 42%; } .adventure-scene { border-right: 3px solid #26352f; } .adventure-hannie { transform: scale(.72); transform-origin: bottom center; } .adventure-panel { height: 100%; grid-template-rows: 38% 42% 20%; } .adventure-log { height: auto; min-height: 0; max-height: none; padding: 7px; font-size: 11px; } .adventure-actions { height: auto; min-height: 0; max-height: none; grid-template-columns: repeat(2,minmax(0,1fr)); grid-auto-rows: 38px; } .adventure-actions button { padding: 4px 3px; font-size: 9px; } .adventure-inventory { height: auto; max-height: none; } }
   `;
   document.head.appendChild(style);
 

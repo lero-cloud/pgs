@@ -100,9 +100,10 @@
       .escape-note a { color: var(--red); }
       #escape-view h1 { overflow-wrap: anywhere; }
       .mission-layout { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 28px; align-items: start; }
-      .mission-stage { position: relative; width: 100%; aspect-ratio: 5 / 3; overflow: hidden; background: #d7e1d7; border: 3px solid #253a35; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+      .mission-stage { position: relative; width: 100%; height: clamp(430px, 52vw, 576px); max-height: 576px; overflow: hidden; background: #d7e1d7; border: 3px solid #253a35; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
       .mission-canvas, .mission-canvas canvas { display: block; width: 100%; height: 100%; }
       #mission-view .mission-dpad { display: none; }
+      #mission-canvas { height: 100%; }
       #mission-view .mission-tools { margin-top: 10px; }
       .mission-overlay { position: absolute; inset: 0; display: grid; place-items: center; padding: 18px; background: #1d302be8; text-align: center; color: white; }
       .mission-overlay-inner { max-width: 350px; }
@@ -127,7 +128,7 @@
       .mission-side p, .mission-note { color: #52635f; font-size: 13px; line-height: 1.6; }
       .mission-side a { color: var(--red); }
       #mission-view h1 { overflow-wrap: anywhere; }
-      @media (max-width: 700px) { .mission-layout { grid-template-columns: 1fr; } .mission-side img { max-width: 180px; } .mission-overlay { padding: 8px; } .mission-overlay h2 { font-size: 18px; margin-bottom: 4px; } .mission-overlay p { font-size: 12px; line-height: 1.3; margin: 4px 0 8px; } .mission-overlay .mission-action { padding: 7px 10px; } }
+      @media (max-width: 700px) { .mission-layout { grid-template-columns: 1fr; } .mission-side img { max-width: 180px; } .mission-stage { height: 430px; max-height: 430px; } .mission-overlay { padding: 8px; } .mission-overlay h2 { font-size: 18px; margin-bottom: 4px; } .mission-overlay p { font-size: 12px; line-height: 1.3; margin: 4px 0 8px; } .mission-overlay .mission-action { padding: 7px 10px; } }
       .memory-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 0 0 20px; border-bottom: 1px solid #cdd7d3; }
       .memory-toolbar label, .memory-counter { font-size: 13px; font-weight: 700; }
       .memory-toolbar .restart { margin-left: auto; }
