@@ -140,33 +140,33 @@
             headquarters: { col: 28, row: 2, reinforcementEvery: 20000, maxPatrols: 5 },
             rows: [
               '##############################',
-              '#P...#............#..........#',
-              '#.#..#.########.#.#.######.#.#',
-              '#.#........#....#.#......#.#.#',
-              '#.######.###.#..####.#.#...#',
-              '#.....#..#..#.##...#.#.###',
-              '###.##.#.#.#..##.#.#.#.....#',
-              '#...#..#.#...#.##.#.#.#####.#',
-              '#.###.##.###.##.#.#.........#',
-              '#.....#..#.....#.#.#######.##',
-              '#.###.########.#.#.........#',
-              '#.#........S..#.#.#########.#',
-              '#.#.############.##.......#.#',
-              '#.#....................A..#.#',
+              '#P..........................#',
+              '#.##########################.#',
+              '#.#........................#.#',
+              '#.#.######################.#.#',
+              '#.#......................#.#.#',
+              '#.#.####################.#.#.#',
+              '#.#......................#.#.#',
               '#.########################.#.#',
+              '#........................#...#',
+              '#.######################.#.#.#',
+              '#........................#.#.#',
+              '#.########################.#.#',
+              '#............................#',
+              '#.##########################.#',
               '#..........................E#',
               '#.###########################',
               '##############################'
             ],
             patrols: [
-              { points: [{x:4,y:5},{x:12,y:5},{x:12,y:11},{x:4,y:11}], speed: 800 },
-              { points: [{x:17,y:3},{x:27,y:3},{x:27,y:9},{x:17,y:9}], speed: 950 },
-              { points: [{x:10,y:15},{x:20,y:15},{x:20,y:11},{x:10,y:11}], speed: 850 }
+              { points: [{x:3,y:3},{x:15,y:3},{x:15,y:5},{x:3,y:5}], speed: 800 },
+              { points: [{x:16,y:7},{x:27,y:7},{x:27,y:13},{x:16,y:13}], speed: 950 },
+              { points: [{x:3,y:11},{x:18,y:11},{x:18,y:13},{x:3,y:13}], speed: 850 }
             ],
             actions: [
-              { col: 13, row: 11, type: 'MITSTREITER TREFFEN', icon: 'M' },
-              { col: 25, row: 13, type: 'FUNKSIGNAL STÖREN', icon: 'S' },
-              { col: 17, row: 6, type: 'FLUGBLÄTTER VERTEILEN', icon: 'F' }
+              { col: 24, row: 3, type: 'MITSTREITER TREFFEN', icon: 'M' },
+              { col: 27, row: 9, type: 'FUNKSIGNAL STÖREN', icon: 'S' },
+              { col: 8, row: 13, type: 'FLUGBLÄTTER VERTEILEN', icon: 'F' }
             ]
           },
           {
@@ -342,6 +342,7 @@
           const center = this.tileCenter(action.col, action.row);
           const marker = this.add.container(center.x, center.y);
           const circle = this.add.circle(0, 0, 18, 0xe4c66c).setStrokeStyle(3, 0x26352f);
+          const pulseRing = this.add.circle(0, 0, 24, 0xffdc62, 0).setStrokeStyle(4, 0xffed9f, 0.95);
           const icon = this.add.graphics();
           icon.lineStyle(2, 0x26352f);
           if (action.icon === 'F') {
@@ -359,7 +360,10 @@
             icon.lineStyle(2, 0xf1ead8).lineBetween(-10, 5, -4, 5).lineBetween(4, 5, 10, 5);
             icon.lineStyle(2, 0x26352f).strokeCircle(-7, -3, 6).strokeCircle(7, -3, 6);
           }
-          marker.add([circle, icon]).setDepth(5);
+          marker.add([pulseRing, circle, icon]).setDepth(5);
+          action.pulseRing = pulseRing;
+          this.tweens.add({ targets: pulseRing, scaleX: 1.55, scaleY: 1.55, alpha: 0.15, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+          this.tweens.add({ targets: marker, scaleX: 1.08, scaleY: 1.08, duration: 500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
           action.done = false;
           action.marker = marker;
           return marker;
@@ -388,7 +392,7 @@
           const headquarters = this.level.headquarters;
           const center = this.tileCenter(headquarters.col, headquarters.row);
           this.headquartersMarker = this.add.container(center.x, center.y);
-          const building = this.add.rectangle(0, 0, 52, 52, 0x26352f).setStrokeStyle(4, 0xf1ead8);
+          const building = this.add.rectangle(0, 0, 32, 32, 0x26352f).setStrokeStyle(3, 0xf1ead8);
           const roof = this.add.graphics();
           roof.fillStyle(0x963b3b).fillTriangle(0, -44, -30, -12, 30, -12);
           roof.lineStyle(3, 0xf1ead8).strokeTriangle(0, -44, -30, -12, 30, -12);
@@ -411,7 +415,8 @@
         patrol.direction = {x:1,y:0};
         patrol.nextSwing = 800 + Math.random() * 2200;
         patrol.speed = Math.max(650, 900 - this.levelIndex * 100);
-        patrol.points = this.level.patrols[Math.floor(Math.random() * this.level.patrols.length)].points;
+        const reinforcementRoutes = this.level.patrols.map((patrol) => patrol.points);
+        patrol.points = reinforcementRoutes[Math.floor(Math.random() * reinforcementRoutes.length)].filter((point) => !this.isWall(point.x, point.y));
         patrol.beam = this.add.graphics().setDepth(6);
         patrol.beamSwing = 0;
         this.patrols.push(patrol);
@@ -444,6 +449,14 @@
         this.level.actions.forEach((action) => {
           action.done = false;
           action.marker.setAlpha(1);
+          action.marker.setScale(1);
+          if (action.pulseRing) {
+            action.pulseRing.setScale(1).setAlpha(1);
+            this.tweens.killTweensOf(action.marker);
+            this.tweens.killTweensOf(action.pulseRing);
+            this.tweens.add({ targets: action.pulseRing, scaleX: 1.55, scaleY: 1.55, alpha: 0.15, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+            this.tweens.add({ targets: action.marker, scaleX: 1.08, scaleY: 1.08, duration: 500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+          }
         });
 
         progress.textContent = `${this.level.name} · Rest: ${this.level.timeLimit}s · 0 / ${this.level.actions.length}`;
@@ -524,6 +537,9 @@
           if (!action.done && action.col === this.playerCol && action.row === this.playerRow) {
             action.done = true;
             action.marker.setAlpha(0.18);
+            this.tweens.killTweensOf(action.marker);
+            this.tweens.killTweensOf(action.pulseRing);
+            action.marker.setScale(1);
             this.doneActions++;
             message.textContent = `${action.type} abgeschlossen. ${this.nextObjectiveText()}`;
             progress.textContent = `${this.level.name} · Rest: ${Math.max(0, this.level.timeLimit - Math.floor(this.elapsed / 1000))}s · ${this.doneActions} / ${this.level.actions.length}`;
