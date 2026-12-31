@@ -201,7 +201,7 @@
               { points: [{x:5,y:15},{x:20,y:15},{x:20,y:8},{x:5,y:8}], speed: 760 }
             ],
             actions: [
-              { col: 16, row: 11, type: 'MITSTREITER TREFFEN', icon: 'M' },
+              { col: 15, row: 10, type: 'MITSTREITER TREFFEN', icon: 'M' },
               { col: 24, row: 13, type: 'KABEL SABOTIEREN', icon: 'S' },
               { col: 8, row: 7, type: 'FLUGBLÄTTER VERTEILEN', icon: 'F' }
             ]
@@ -841,6 +841,8 @@
     const direction = control.dataset.missionDirection;
     control.addEventListener('pointerdown', (event) => {
       event.preventDefault();
+      touchTarget = null;
+      if (scene?.mouseMarker) scene.mouseMarker.clear();
       directions.add(direction);
     });
     ['pointerup','pointercancel','lostpointercapture'].forEach((name) => control.addEventListener(name, () => directions.delete(direction)));
@@ -850,6 +852,8 @@
   window.addEventListener('keydown', (event) => {
     if (!keyDirections[event.key] || view.hidden || document.hidden || !scene || scene.phase !== 'playing') return;
     event.preventDefault();
+    touchTarget = null;
+    if (scene?.mouseMarker) scene.mouseMarker.clear();
     directions.add(keyDirections[event.key]);
   });
   window.addEventListener('keyup', (event) => {
