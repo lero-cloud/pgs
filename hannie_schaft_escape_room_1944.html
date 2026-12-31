@@ -139,7 +139,7 @@
 
       <p class="text-sm sm:text-base text-[#d5cab6] leading-relaxed mb-6 font-journal">
         Die Niederlande sind besetzt. In einer kalten Oktobernacht 1944 musst du aus dem Versteck in Haarlem
-        wichtige Unterlagen für den Widerstand sichern, einen gefälschten <em>Persoonsbewijs</em> fertigstellen
+        wichtige Unterlagen für den Widerstand sichern, einen gefälschten <em>Personalausweis</em> fertigstellen
         und den Kontrollpunkt in Richtung des sicheren Treffpunkts passieren.
       </p>
 
@@ -615,11 +615,11 @@
       battery: { name: 'Batterie', desc: 'Eine noch geladene 4,5V-Flachbatterie aus dem Koffer in Raum 1.' },
       flashlight_on: { name: 'Taschenlampe (an)', desc: 'Wähle sie im Inventar aus und klicke in den dunklen Keller (Raum 2)!' },
       raw_key: { name: 'Rohschlüssel', desc: 'Ein schwerer eiserner Schlüssel für die finale Fluchttür.' },
-      id_blank: { name: 'Ausweis-Rohling', desc: 'Ein leerer „Persoonsbewijs“ aus dem toten Briefkasten.' },
+      id_blank: { name: 'Ausweis-Rohling', desc: 'Ein leerer „Personalausweis“ aus dem toten Briefkasten.' },
       pass_photo: { name: 'Passfoto', desc: 'Ein kleines Passfoto mit dunklem Haar für den Ausweis.' },
       stamp: { name: 'Amtsstempel', desc: 'Ein erbeuteter Stempel aus dem verschlossenen Aktenschrank.' },
       fake_id_partial: { name: 'Ausweis (mit Foto)', desc: 'Der Rohling mit eingeklebtem Passfoto. Es fehlt noch der Stempel.' },
-      fake_id: { name: 'Gefälschter Ausweis', desc: 'Ein täuschend echter Persoonsbewijs auf den Namen „Johanna“.' },
+      fake_id: { name: 'Gefälschter Ausweis', desc: 'Ein täuschend echter Personalausweis auf den Namen „Johanna“.' },
     };
 
     function getItemIcon(id) {
@@ -714,7 +714,7 @@
         text: 'Worte sind im Widerstand fast so wichtig wie Verstecke. Jede Nacht drucken wir heimlich Flugblätter mit der Wahrheit – für das Wort VERZET (Widerstand).'
       },
       fake_id: {
-        title: 'Persoonsbewijs',
+        title: 'Personalausweis',
         text: 'Ohne einen glaubwürdigen Ausweis kommt man an keiner Straßenkontrolle vorbei. Das Passfoto, der Rohling und der erbeutete Stempel sind unser Ticket in die nächste Straße.'
       }
     };
@@ -896,8 +896,8 @@
         removeItem('fake_id_partial'); removeItem('stamp');
         addItem('fake_id');
         markSolved('fake_id', 'fake_id');
-        setStatus('Der gefälschte Persoonsbewijs ist fertig! Damit kommst du durch den Kontrollpunkt.');
-        openModal('Gefälschter Ausweis fertig!', `<div class="paper-card p-4 rounded-xl text-center font-typewriter"><div class="text-sm font-bold tracking-widest border-b border-[#614e36] pb-1 mb-2">PERSOONSBEWIJS</div><div class="text-lg">Name: <strong>JOHANNA</strong></div><div class="text-xs mt-2 text-[#9e2a2b] font-bold">[AMTLICH GESTEMPELT]</div></div>`);
+        setStatus('Der gefälschte Personalausweis ist fertig! Damit kommst du durch den Kontrollpunkt.');
+        openModal('Gefälschter Ausweis fertig!', `<div class="paper-card p-4 rounded-xl text-center font-typewriter"><div class="text-sm font-bold tracking-widest border-b border-[#614e36] pb-1 mb-2">PERSONALAUSWEIS</div><div class="text-lg">Name: <strong>JOHANNA</strong></div><div class="text-xs mt-2 text-[#9e2a2b] font-bold">[AMTLICH GESTEMPELT]</div></div>`);
         return;
       }
 
@@ -950,7 +950,8 @@
           setStatus('Im Bücherregal findest du: Fotohälfte A und eine leere Taschenlampe.');
           openModal('Bücherregal durchsucht', `<p>Zwischen zwei dicken Gesetzbüchern steckt eine <strong>Fotohälfte A</strong>. Ganz unten im Regal liegt zudem eine <strong>alte Taschenlampe (ohne Batterien)</strong>.</p>`);
         } else {
-          setStatus('Hier gibt es nichts Weiteres mehr zu finden.');
+          openModal('Bücherregal – Erinnerung', `<p>Gefunden: <strong>Fotohälfte A</strong> und <strong>leere Taschenlampe</strong>. Aufgabe: Suche die zweite Hälfte unter dem Teppich und kombiniere beide Hälften.</p>`);
+          setStatus('Erinnerung: Die zweite Hälfte liegt unter dem Teppich.');
         }
       }
 
@@ -964,7 +965,8 @@
           setStatus('Unter dem Teppich liegen: Fotohälfte B und Walnuss-Sud (Tinte).');
           openModal('Unter dem Teppich', `<p>Du hebst die Ecke des schweren Teppichs an und entdeckst <strong>Fotohälfte B</strong> sowie ein kleines Fläschchen mit dunklem <strong>Walnuss-Sud (Tinte)</strong>.</p>`);
         } else {
-          setStatus('Unter dem Teppich ist nichts mehr.');
+          openModal('Teppich – Erinnerung', `<p>Gefunden: <strong>Fotohälfte B</strong> und <strong>Walnuss-Sud</strong>. Kombiniere beide Fotohälften. Kombiniere danach den Sud mit der leeren Flasche.</p>`);
+          setStatus('Erinnerung: Kombiniere die Fotohälften und die Flasche mit dem Sud.');
         }
       }
 
@@ -978,13 +980,15 @@
           setStatus('Auf dem Schreibtisch: Leeres Papier und eine brennende Kerze.');
           openModal('Schreibtisch', `<p>Du nimmst das scheinbar <strong>leere Papier</strong> und die <strong>brennende Kerze</strong> an dich. Vielleicht verbirgt das Papier etwas, das durch Wärme sichtbar wird?</p>`);
         } else {
-          setStatus('Auf dem Schreibtisch liegt nichts Wichtiges mehr.');
+          openModal('Schreibtisch – Erinnerung', `<p>Gefunden: <strong>leeres Papier</strong> und <strong>Kerze</strong>. Kombiniere sie, damit durch Wärme eine geheime Botschaft sichtbar wird.</p>`);
+          setStatus('Erinnerung: Papier und Kerze gemeinsam kombinieren.');
         }
       }
 
       if (obj === 'mirror') {
         if (state.solved.hair_dye) {
-          setStatus('Die Perücke ist bereits dunkel gefärbt und das Passfoto gesichert.');
+          openModal('Spiegel & Perücke – Erinnerung', `<p>Die Perücke ist bereits dunkel gefärbt und das <strong>Passfoto</strong> ist gesichert. Ziel: Kombiniere danach <strong>Rohling + Passfoto</strong> und später <strong>Ausweis mit Foto + Amtsstempel</strong>.</p>`);
+          setStatus('Erinnerung: Perücke und Passfoto sind bereits vorbereitet.');
           return;
         }
         if (state.inventory.includes('hair_dye')) {
@@ -1002,7 +1006,8 @@
 
       if (obj === 'suitcase') {
         if (state.solved.suitcase) {
-          setStatus('Der Koffer ist bereits geöffnet und leer.');
+          openModal('Verschlossener Koffer – Erinnerung', `<p>Der Koffer wurde bereits geöffnet. Gesichert sind: <strong>Rohschlüssel</strong>, <strong>leere Flasche</strong> und <strong>Batterie</strong>. Aufgabe: Kombiniere Flasche + Walnuss-Sud und Taschenlampe + Batterie.</p>`);
+          setStatus('Erinnerung: Koffer bereits geöffnet; prüfe das Inventar.');
           return;
         }
         openModal('Verschlossener Koffer (Zahlenschloss)', `
@@ -1087,7 +1092,8 @@
 
       if (obj === 'cabinet') {
         if (state.solved.morse) {
-          setStatus('Der Aktenschrank ist bereits offen.');
+          openModal('Aktenschrank – Erinnerung', `<p>Der Schrank ist bereits geöffnet. Der Morse-Code lautete <strong>1945</strong>. Im Schrank liegt der <strong>Amtsstempel</strong> für den gefälschten Ausweis.</p>`);
+          setStatus('Erinnerung: Der Aktenschrank ist geöffnet; der Stempel gehört zum Ausweis.');
           return;
         }
         openModal('Aktenschrank (4-stellige PIN)', `
@@ -1104,7 +1110,7 @@
 
       if (obj === 'press') {
         if (state.solved.printpress) {
-          openModal('Druckpresse', `<p class="text-emerald-300">Das Flugblatt <strong>VERZET</strong> (Widerstand) wurde erfolgreich gedruckt!</p>`);
+          openModal('Druckpresse – Erinnerung', `<p class="text-emerald-300">Das Flugblatt <strong>VERZET</strong> (Widerstand) wurde erfolgreich gedruckt.</p><p class="mt-3">Aufgabe damals: Buchstaben sortieren und das Wort für Widerstand bilden.</p>`);
           return;
         }
         openPrintPressModal();
@@ -1112,11 +1118,16 @@
 
       // --- RAUM 3 ---
       if (obj === 'mailbox') {
+        if (state.inventory.includes('id_blank') || state.inventory.includes('fake_id_partial') || state.inventory.includes('fake_id')) {
+          openModal('Toter Briefkasten – Erinnerung', `<p>Der Rohling wurde bereits entnommen. Aufgabe: Kombiniere ihn mit dem <strong>Passfoto</strong>. Danach folgt die Kombination mit dem <strong>Amtsstempel</strong>.</p>`);
+          setStatus('Erinnerung: Ausweis-Rohling bereits entnommen.');
+          return;
+        }
         if (!state.foundFlags.id_blank) {
           state.foundFlags.id_blank = true;
           addItem('id_blank');
           sfx.paper();
-          setStatus('Im toten Briefkasten liegt ein Ausweis-Rohling (Persoonsbewijs)!');
+          setStatus('Im toten Briefkasten liegt ein Ausweis-Rohling (Personalausweis)!');
           openModal('Toter Briefkasten', `<p>Ein Kurier hat hier einen leeren <strong>Ausweis-Rohling</strong> hinterlegt. Kombiniere ihn mit dem <strong>Passfoto</strong> und dem <strong>Amtsstempel</strong>.</p>`);
         } else {
           setStatus('Der Briefkasten ist leer.');
@@ -1133,7 +1144,7 @@
           document.getElementById('barrier-arm').setAttribute('transform', 'rotate(-28 340 385)');
           sfx.unlock();
           setStatus('Der Posten winkt dich durch! Die Schranke öffnet sich.');
-          openModal('Kontrolle passiert!', `<p>Der Wachposten wirft einen kurzen Blick auf deinen gefälschten <em>Persoonsbewijs</em> und nickt. Du kannst nun die <strong>finale Tür zum sicheren Treffpunkt</strong> öffnen!</p>`);
+          openModal('Kontrolle passiert!', `<p>Der Wachposten wirft einen kurzen Blick auf deinen gefälschten <em>Personalausweis</em> und nickt. Du kannst nun die <strong>finale Tür zum sicheren Treffpunkt</strong> öffnen!</p>`);
         } else {
           sfx.error();
           openModal('Halt! Ausweiskontrolle!', `<p>Ohne einen vollständigen, <strong>gefälschten Ausweis</strong> kommst du hier nicht vorbei. Sammle Rohling, Passfoto und Amtsstempel und kombiniere sie im Inventar.</p>`);
