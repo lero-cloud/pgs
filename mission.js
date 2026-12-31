@@ -365,10 +365,16 @@
 
         progress.textContent = `${this.level.name} · 00:00 · 0 / ${this.level.actions.length}`;
         this.exitMarker.setAlpha(0.22);
-        message.textContent = 'Bewege dich zwischen Schatten und Gassen';
+        message.textContent = this.nextObjectiveText();
         overlay.hidden = true;
         setControls(true);
         stage.focus({ preventScroll:true });
+      }
+
+      nextObjectiveText() {
+        const next = this.level.actions.find((action) => !action.done);
+        if (!next) return 'Alle Aufgaben erledigt – gehe zur grünen Fluchtstelle.';
+        return `Nächstes Ziel: ${next.type} · Feld ${next.col}/${next.row}`;
       }
 
       beamDistance(originX, originY, beamAngle, maxDistance) {
@@ -431,7 +437,7 @@
             action.done = true;
             action.marker.setAlpha(0.18);
             this.doneActions++;
-            message.textContent = `${action.type} abgeschlossen.`;
+            message.textContent = `${action.type} abgeschlossen. ${this.nextObjectiveText()}`;
             progress.textContent = `${this.level.name} · ${this.formatTime()} · ${this.doneActions} / ${this.level.actions.length}`;
           }
         });
@@ -521,7 +527,9 @@
       }
 
       beginNextLevel() {
-        this.scene.restart({levelIndex:this.levelIndex < this.levels.length - 1 ? this.levelIndex + 1 : 0});
+        const nextIndex = this.levelIndex < this.levels.length - 1 ? this.levelIndex + 1 : 0;
+        this.pendingNextLevel = false;
+        this.scene.restart({ levelIndex: nextIndex });
       }
 
       update(time, delta) {
@@ -659,7 +667,11 @@
 
   function startMission() {
     if (scene?.phase === 'finished') {
-      restartCurrentLevel();
+      if (scene.pendingNextLevel) {
+        scene.beginNextLevel();
+      } else {
+        restartCurrentLevel();
+      }
       return;
     }
     wantsStart = true;
