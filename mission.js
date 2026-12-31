@@ -65,6 +65,10 @@
         super('leaflet-mission');
       }
 
+      init(data) {
+        this.levelIndex = Number(data?.levelIndex || 0);
+      }
+
       preload() {
         this.load.image('mission-comic', 'images/comic.jpg');
       }
@@ -110,18 +114,38 @@
         this.delivered = 0;
         this.lastMessage = '';
         this.feedbackUntil = 0;
-        this.blocks = [
-          { x: 255, y: 190, width: 150, height: 130 },
-          { x: 510, y: 80, width: 170, height: 120 },
-          { x: 735, y: 205, width: 150, height: 115 },
-          { x: 895, y: 470, width: 130, height: 82 },
-          { x: 90, y: 90, width: 115, height: 100 }
+        this.levelIndex = Number(this.levelIndex || 0);
+        this.levels = [
+          {
+            name: 'MARKTPLATZ',
+            start: { x: 75, y: 500 },
+            blocks: [{ x: 255, y: 190, width: 150, height: 130 }, { x: 510, y: 80, width: 170, height: 120 }, { x: 735, y: 205, width: 150, height: 115 }, { x: 895, y: 470, width: 130, height: 82 }, { x: 90, y: 90, width: 115, height: 100 }],
+            destinations: [{ x: 160, y: 420, label: 'A' }, { x: 470, y: 185, label: 'B' }, { x: 815, y: 390, label: 'C' }],
+            powerups: [{ x: 330, y: 470, kind: 'speed', label: 'FAHRRAD' }, { x: 620, y: 130, kind: 'shield', label: 'DUNKLER MANTEL' }, { x: 870, y: 260, kind: 'speed', label: 'FAHRRAD' }, { x: 610, y: 500, kind: 'shield', label: 'DUNKLER MANTEL' }],
+            light: { x: 480, y: 76, range: 365, originX: 235, originSpeed: 4400, directionSpeed: 2300 }
+          },
+          {
+            name: 'GRACHT-LABYRINTH',
+            start: { x: 70, y: 520 },
+            blocks: [{ x: 210, y: 150, width: 180, height: 44 }, { x: 210, y: 330, width: 44, height: 210 }, { x: 410, y: 220, width: 180, height: 44 }, { x: 410, y: 430, width: 44, height: 180 }, { x: 610, y: 145, width: 44, height: 190 }, { x: 610, y: 350, width: 180, height: 44 }, { x: 820, y: 220, width: 160, height: 44 }, { x: 820, y: 470, width: 44, height: 170 }],
+            destinations: [{ x: 85, y: 430, label: 'A' }, { x: 500, y: 310, label: 'B' }, { x: 885, y: 105, label: 'C' }],
+            powerups: [{ x: 310, y: 240, kind: 'speed', label: 'FAHRRAD' }, { x: 520, y: 140, kind: 'shield', label: 'DUNKLER MANTEL' }, { x: 720, y: 480, kind: 'slow', label: 'NEBELKAPPE' }, { x: 880, y: 330, kind: 'speed', label: 'FAHRRAD' }, { x: 135, y: 520, kind: 'shield', label: 'DUNKLER MANTEL' }],
+            light: { x: 760, y: 70, range: 330, originX: 300, originSpeed: 3600, directionSpeed: 1800 },
+            patrols: [{ baseX: 410, baseY: 130, ampX: 240, ampY: 35, speed: 2800, direction: Math.PI / 2, range: 220 }, { baseX: 720, baseY: 290, ampX: 130, ampY: 180, speed: 3300, direction: Math.PI, range: 190 }]
+          },
+          {
+            name: 'GÜTERBAHNHOF',
+            start: { x: 55, y: 525 },
+            blocks: [{ x: 150, y: 155, width: 180, height: 60 }, { x: 150, y: 360, width: 60, height: 220 }, { x: 330, y: 290, width: 220, height: 50 }, { x: 330, y: 470, width: 50, height: 130 }, { x: 500, y: 150, width: 180, height: 50 }, { x: 590, y: 330, width: 60, height: 230 }, { x: 720, y: 180, width: 190, height: 55 }, { x: 790, y: 390, width: 55, height: 190 }, { x: 880, y: 270, width: 120, height: 55 }],
+            destinations: [{ x: 55, y: 255, label: 'A' }, { x: 520, y: 520, label: 'B' }, { x: 900, y: 510, label: 'C' }],
+            powerups: [{ x: 250, y: 520, kind: 'speed', label: 'FAHRRAD' }, { x: 420, y: 80, kind: 'shield', label: 'DUNKLER MANTEL' }, { x: 690, y: 290, kind: 'slow', label: 'NEBELKAPPE' }, { x: 880, y: 120, kind: 'speed', label: 'FAHRRAD' }, { x: 520, y: 220, kind: 'shield', label: 'DUNKLER MANTEL' }, { x: 745, y: 510, kind: 'slow', label: 'NEBELKAPPE' }],
+            light: { x: 540, y: 70, range: 300, originX: 380, originSpeed: 2600, directionSpeed: 1400 },
+            patrols: [{ baseX: 250, baseY: 100, ampX: 150, ampY: 260, speed: 2300, direction: 0, range: 210 }, { baseX: 650, baseY: 240, ampX: 220, ampY: 120, speed: 2600, direction: Math.PI, range: 210 }, { baseX: 470, baseY: 520, ampX: 340, ampY: 20, speed: 1900, direction: -Math.PI / 2, range: 200 }]
+          }
         ];
-        this.destinations = [
-          { x: 160, y: 420, label: 'A', done: false },
-          { x: 470, y: 185, label: 'B', done: false },
-          { x: 815, y: 390, label: 'C', done: false }
-        ];
+        const level = this.levels[this.levelIndex];
+        this.blocks = level.blocks;
+        this.destinations = level.destinations.map((destination) => ({ ...destination, done: false }));
         this.createAvatar();
         this.drawCity();
         this.beam = this.add.graphics().setDepth(2);
@@ -133,16 +157,13 @@
           this.physics.add.existing(wall, true);
           this.walls.add(wall);
         });
-        this.powerups = [
-          { x: 330, y: 470, kind: 'speed', label: 'FAHRRAD', collected: false },
-          { x: 620, y: 130, kind: 'shield', label: 'DUNKLER MANTEL', collected: false },
-          { x: 870, y: 260, kind: 'speed', label: 'FAHRRAD', collected: false }
-        ];
+        this.powerups = level.powerups.map((powerup) => ({ ...powerup, collected: false }));
         this.powerMarkers = this.powerups.map((powerup) => {
           const color = powerup.kind === 'speed' ? 0xf0c96f : 0xb5d1ca;
           const container = this.add.container(powerup.x, powerup.y);
           const circle = this.add.circle(0, 0, 31, color).setStrokeStyle(4, 0x263b35);
-          const label = this.add.text(0, 0, powerup.kind === 'speed' ? 'FAHRRAD' : 'MANTEL', { fontFamily: 'Georgia, serif', fontSize: '10px', fontStyle: 'bold', color: '#263b35', align: 'center', wordWrap: { width: 58 } }).setOrigin(0.5);
+          const markerLabel = powerup.kind === 'speed' ? 'FAHRRAD' : powerup.kind === 'slow' ? 'NEBEL' : 'MANTEL';
+          const label = this.add.text(0, 0, markerLabel, { fontFamily: 'Georgia, serif', fontSize: '10px', fontStyle: 'bold', color: '#263b35', align: 'center', wordWrap: { width: 58 } }).setOrigin(0.5);
           container.add([circle, label]).setDepth(5);
           return container;
         });
@@ -152,11 +173,11 @@
           return this.add.container(0, 0, [circle, label]).setDepth(5);
         });
         this.guard = this.add.graphics().setDepth(6);
-        this.player = this.physics.add.image(75, 500, 'mission-avatar').setDisplaySize(56, 56).setDepth(7);
+        this.player = this.physics.add.image(level.start.x, level.start.y, 'mission-avatar').setDisplaySize(56, 56).setDepth(7);
         this.player.setCollideWorldBounds(true);
         this.player.body.setSize(60, 60).setOffset(10, 10);
         this.physics.add.collider(this.player, this.walls);
-        this.add.text(35, 22, 'HAARLEM · FIKTIVE MISSION', { fontFamily: 'Georgia, serif', fontSize: '24px', fontStyle: 'bold', color: '#253a35', backgroundColor: '#f5f4e9', padding: { x: 12, y: 7 } }).setDepth(8);
+        this.add.text(35, 22, `LEVEL ${this.levelIndex + 1} · ${level.name}`, { fontFamily: 'Georgia, serif', fontSize: '20px', fontStyle: 'bold', color: '#253a35', backgroundColor: '#f5f4e9', padding: { x: 12, y: 7 } }).setDepth(8);
         this.drawLight();
         if (wantsStart) this.begin();
         if (view.hidden || document.hidden) pauseMission();
@@ -212,7 +233,8 @@
           this.buildings.fillStyle(0xf1e7cf).fillRect(left + 16, top + 50, block.width - 32, 7);
           this.buildings.lineStyle(2, 0x263b35).strokeRect(left + 16, top + 50, block.width - 32, 7);
           this.buildings.fillStyle(colors[index]).fillCircle(left + block.width - 8, top + 24, 5);
-          this.add.text(left + block.width / 2, top - 58, ['BÄCKEREI', 'APOTHEKE', 'DRUCKEREI', 'HAUS', 'WERKSTATT'][index], { fontFamily: 'Georgia, serif', fontSize: '15px', fontStyle: 'bold', color: '#263b35', backgroundColor: '#f5f1e5', padding: { x: 7, y: 3 } }).setOrigin(0.5).setDepth(4);
+          const buildingNames = ['BÄCKEREI', 'APOTHEKE', 'DRUCKEREI', 'HAUS', 'WERKSTATT', 'WÄCHTERHAUS', 'WARENHAUS', 'MAGAZIN', 'BAHNHOF'];
+          this.add.text(left + block.width / 2, top - 58, buildingNames[index % buildingNames.length], { fontFamily: 'Georgia, serif', fontSize: '15px', fontStyle: 'bold', color: '#263b35', backgroundColor: '#f5f1e5', padding: { x: 7, y: 3 } }).setOrigin(0.5).setDepth(4);
         });
       }
 
@@ -245,11 +267,13 @@
       }
 
       drawLight() {
-        const originX = 480 + 235 * Math.sin(this.elapsed / 4400);
-        const originY = 76;
-        const direction = Math.PI / 2 + 0.72 * Math.sin(this.elapsed / 2300);
+        const config = this.levels[this.levelIndex].light;
+        const patrolTime = this.elapsed < this.patrolSlowUntil ? this.elapsed * 0.45 : this.elapsed;
+        const originX = config.x + config.originX * Math.sin(patrolTime / config.originSpeed);
+        const originY = config.y;
+        const direction = Math.PI / 2 + 0.72 * Math.sin(patrolTime / config.directionSpeed);
         const halfAngle = 0.3;
-        const range = 365;
+        const range = config.range;
         const points = [{ x: originX, y: originY }];
         for (let index = 0; index <= 36; index++) {
           const angle = direction - halfAngle + 2 * halfAngle * index / 36;
@@ -266,6 +290,31 @@
         return { originX, originY, direction, halfAngle, range };
       }
 
+      drawPatrols() {
+        if (!this.patrolGraphics) this.patrolGraphics = this.add.graphics().setDepth(6);
+        this.patrolGraphics.clear();
+        const patrolConfigs = this.levels[this.levelIndex].patrols || [];
+        const patrolTime = this.elapsed < this.patrolSlowUntil ? this.elapsed * 0.45 : this.elapsed;
+        return patrolConfigs.map((patrol, index) => {
+          const originX = patrol.baseX + patrol.ampX * Math.sin(patrolTime / patrol.speed + index);
+          const originY = patrol.baseY + patrol.ampY * Math.cos(patrolTime / patrol.speed * 0.8 + index);
+          const direction = patrol.direction + 0.55 * Math.sin(patrolTime / (patrol.speed * 0.7));
+          const halfAngle = 0.24;
+          const range = patrol.range;
+          const points = [{ x: originX, y: originY }];
+          for (let step = 0; step <= 24; step++) {
+            const angle = direction - halfAngle + 2 * halfAngle * step / 24;
+            const distance = this.lightDistance(originX, originY, angle, range);
+            points.push({ x: originX + Math.cos(angle) * distance, y: originY + Math.sin(angle) * distance });
+          }
+          this.patrolGraphics.fillStyle(index % 2 ? 0xe4a36b : 0xe35d5d, 0.34).fillPoints(points, true);
+          this.patrolGraphics.lineStyle(2, 0xf5c06d, 0.9).strokePoints(points, true);
+          this.patrolGraphics.fillStyle(0x963b3b).fillCircle(originX, originY, 16);
+          this.patrolGraphics.lineStyle(3, 0xf5f1e5).strokeCircle(originX, originY, 16);
+          return { originX, originY, direction, halfAngle, range };
+        });
+      }
+
       begin() {
         wantsStart = false;
         directions.clear();
@@ -278,10 +327,12 @@
         this.feedbackUntil = 0;
         this.phase = 'playing';
         this.physics.resume();
-        this.player.setPosition(75, 500);
+        const level = this.levels[this.levelIndex];
+        this.player.setPosition(level.start.x, level.start.y);
         this.player.setVelocity(0, 0);
         this.speedUntil = 0;
         this.shieldUntil = 0;
+        this.patrolSlowUntil = 0;
         this.powerups.forEach((powerup, index) => {
           powerup.collected = false;
           this.powerMarkers[index].setAlpha(1);
@@ -290,7 +341,7 @@
           destination.done = false;
           this.markers[index].setAlpha(1);
         });
-        progress.textContent = 'Flugblätter: 0 / 3';
+        progress.textContent = `Level ${this.levelIndex + 1} · Flugblätter: 0 / 3`;
         message.textContent = 'Unterwegs';
         overlay.hidden = true;
         setControls(true);
@@ -313,7 +364,7 @@
         this.destinations[index].done = true;
         this.markers[index].setAlpha(0.3);
         this.delivered++;
-        progress.textContent = `Flugblätter: ${this.delivered} / 3`;
+        progress.textContent = `Level ${this.levelIndex + 1} · Flugblätter: ${this.delivered} / 3`;
         if (this.delivered === this.destinations.length) {
           this.finish(true);
         } else {
@@ -332,12 +383,28 @@
         setControls(false);
         if (success) {
           message.textContent = 'Alle Flugblätter abgegeben.';
-          setOverlay('Mission abgeschlossen', 'Die drei Flugblätter sind verteilt. Die Spielszene ist eine fiktive Annäherung an den Widerstand.', 'Noch einmal spielen');
+          if (this.levelIndex < this.levels.length - 1) {
+            this.pendingNextLevel = true;
+            setOverlay(`Level ${this.levelIndex + 1} geschafft`, `Die Karte „${this.levels[this.levelIndex].name}“ ist abgeschlossen. Bereite dich auf das nächste, gefährlichere Labyrinth vor.`, 'Nächstes Level');
+          } else {
+            this.pendingNextLevel = false;
+            setOverlay('Alle drei Karten abgeschlossen', 'Die Flugblätter wurden in allen drei Spielleveln verteilt. Du hast die fiktive Kampagne gemeistert.', 'Noch einmal spielen');
+          }
         } else {
           message.textContent = 'Im Suchlicht entdeckt.';
           setOverlay('Im Suchlicht', 'Hannie wurde im Spiel entdeckt. Du kannst die fiktive Mission erneut versuchen.', 'Erneut versuchen');
         }
         startButton.focus({ preventScroll: true });
+      }
+
+      beginNextLevel() {
+        if (this.levelIndex < this.levels.length - 1) {
+          this.pendingNextLevel = false;
+          this.scene.restart({ levelIndex: this.levelIndex + 1 });
+        } else {
+          this.pendingNextLevel = false;
+          this.scene.restart({ levelIndex: 0 });
+        }
       }
 
       update(time, delta) {
@@ -379,13 +446,16 @@
           this.deliver();
           if (this.phase !== 'playing') return;
         }
-        const light = this.drawLight();
-        const dx = this.player.x - light.originX;
-        const dy = this.player.y - light.originY;
-        const distance = Math.hypot(dx, dy);
-        const angle = Phaser.Math.Angle.Wrap(Math.atan2(dy, dx) - light.direction);
+        const lights = [this.drawLight(), ...this.drawPatrols()];
         if (this.elapsed >= this.shieldUntil) {
-          if (distance < light.range && Math.abs(angle) < light.halfAngle && distance < this.lightDistance(light.originX, light.originY, Math.atan2(dy, dx), light.range)) {
+          const detected = lights.some((light) => {
+            const dx = this.player.x - light.originX;
+            const dy = this.player.y - light.originY;
+            const distance = Math.hypot(dx, dy);
+            const angle = Phaser.Math.Angle.Wrap(Math.atan2(dy, dx) - light.direction);
+            return distance < light.range && Math.abs(angle) < light.halfAngle && distance < this.lightDistance(light.originX, light.originY, Math.atan2(dy, dx), light.range);
+          });
+          if (detected) {
             this.finish(false);
             return;
           }
@@ -398,16 +468,22 @@
               this.speedUntil = this.elapsed + 7000;
               message.textContent = 'Fahrrad-Bonus: 7 Sekunden schneller.';
               this.feedbackUntil = this.elapsed + 2000;
-            } else {
+            } else if (powerup.kind === 'shield') {
               this.shieldUntil = this.elapsed + 6000;
               message.textContent = 'Dunkler-Mantel-Bonus: 6 Sekunden nicht vom Licht entdeckt.';
+              this.feedbackUntil = this.elapsed + 2000;
+            } else {
+              this.patrolSlowUntil = this.elapsed + 8000;
+              message.textContent = 'Nebelkappe: 8 Sekunden langsamere Patrouillen.';
               this.feedbackUntil = this.elapsed + 2000;
             }
           }
         });
 
         if (this.elapsed < this.feedbackUntil) return;
-        if (this.elapsed < this.speedUntil && this.elapsed < this.shieldUntil) {
+        if (this.elapsed < this.patrolSlowUntil) {
+          message.textContent = 'Nebelkappe: Patrouillen verlangsamt.';
+        } else if (this.elapsed < this.speedUntil && this.elapsed < this.shieldUntil) {
           message.textContent = 'Fahrrad- und Mantel-Bonus aktiv.';
         } else if (this.elapsed < this.speedUntil) {
           message.textContent = 'Fahrrad-Bonus aktiv.';
@@ -464,6 +540,14 @@
   }
 
   function startMission() {
+    if (scene && scene.pendingNextLevel) {
+      scene.beginNextLevel();
+      return;
+    }
+    if (scene && scene.phase === 'finished') {
+      scene.begin();
+      return;
+    }
     wantsStart = true;
     loadEngine();
   }
