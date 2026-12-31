@@ -125,22 +125,24 @@
             light: { x: 480, y: 76, range: 365, originX: 235, originSpeed: 4400, directionSpeed: 2300 }
           },
           {
-            name: 'GRACHT-LABYRINTH',
-            start: { x: 70, y: 520 },
-            blocks: [{ x: 210, y: 150, width: 155, height: 38 }, { x: 210, y: 330, width: 38, height: 180 }, { x: 410, y: 220, width: 155, height: 38 }, { x: 410, y: 430, width: 38, height: 150 }, { x: 610, y: 145, width: 38, height: 160 }, { x: 610, y: 350, width: 155, height: 38 }, { x: 820, y: 220, width: 138, height: 38 }, { x: 820, y: 470, width: 38, height: 145 }],
-            destinations: [{ x: 85, y: 430, label: 'A' }, { x: 500, y: 310, label: 'B' }, { x: 885, y: 105, label: 'C' }],
-            powerups: [{ x: 310, y: 240, kind: 'speed', label: 'FAHRRAD' }, { x: 520, y: 140, kind: 'shield', label: 'DUNKLER MANTEL' }, { x: 720, y: 480, kind: 'slow', label: 'NEBELKAPPE' }, { x: 880, y: 330, kind: 'speed', label: 'FAHRRAD' }, { x: 135, y: 520, kind: 'shield', label: 'DUNKLER MANTEL' }],
-            light: { x: 760, y: 70, range: 330, originX: 300, originSpeed: 3600, directionSpeed: 1800 },
-            patrols: [{ baseX: 410, baseY: 130, ampX: 240, ampY: 35, speed: 2800, direction: Math.PI / 2, range: 220 }, { baseX: 720, baseY: 290, ampX: 130, ampY: 180, speed: 3300, direction: Math.PI, range: 190 }]
+            name: 'KANALSTADT',
+            start: { x: 78, y: 510 },
+            blocks: [{ x: 170, y: 95, width: 150, height: 82 }, { x: 390, y: 95, width: 130, height: 82 }, { x: 610, y: 95, width: 150, height: 82 }, { x: 830, y: 95, width: 150, height: 82 }, { x: 170, y: 310, width: 150, height: 82 }, { x: 390, y: 310, width: 130, height: 82 }, { x: 610, y: 310, width: 150, height: 82 }, { x: 830, y: 310, width: 150, height: 82 }, { x: 280, y: 500, width: 170, height: 72 }, { x: 700, y: 500, width: 170, height: 72 }],
+            destinations: [{ x: 75, y: 220, label: 'A' }, { x: 500, y: 210, label: 'B' }, { x: 885, y: 420, label: 'C' }],
+            powerups: [{ x: 280, y: 210, kind: 'speed', label: 'FAHRRAD' }, { x: 500, y: 410, kind: 'shield', label: 'DUNKLER MANTEL' }, { x: 710, y: 210, kind: 'slow', label: 'NEBELKAPPE' }, { x: 885, y: 510, kind: 'speed', label: 'FAHRRAD' }],
+            secrets: [{ x: 75, y: 95, label: '1' }, { x: 500, y: 510, label: '2' }, { x: 885, y: 210, label: '3' }],
+            light: { x: 500, y: 70, range: 310, originX: 260, originSpeed: 3000, directionSpeed: 1600 },
+            patrols: [{ baseX: 300, baseY: 205, ampX: 180, ampY: 35, speed: 2400, direction: Math.PI / 2, range: 210 }, { baseX: 690, baseY: 420, ampX: 150, ampY: 90, speed: 2700, direction: Math.PI, range: 210 }]
           },
           {
-            name: 'GÜTERBAHNHOF',
-            start: { x: 55, y: 525 },
-            blocks: [{ x: 150, y: 155, width: 145, height: 52 }, { x: 150, y: 360, width: 52, height: 190 }, { x: 330, y: 290, width: 190, height: 44 }, { x: 330, y: 470, width: 44, height: 110 }, { x: 500, y: 150, width: 150, height: 44 }, { x: 590, y: 330, width: 52, height: 200 }, { x: 720, y: 180, width: 155, height: 48 }, { x: 790, y: 390, width: 48, height: 160 }, { x: 880, y: 270, width: 105, height: 48 }],
-            destinations: [{ x: 55, y: 255, label: 'A' }, { x: 520, y: 520, label: 'B' }, { x: 900, y: 510, label: 'C' }],
-            powerups: [{ x: 250, y: 520, kind: 'speed', label: 'FAHRRAD' }, { x: 420, y: 80, kind: 'shield', label: 'DUNKLER MANTEL' }, { x: 690, y: 290, kind: 'slow', label: 'NEBELKAPPE' }, { x: 880, y: 120, kind: 'speed', label: 'FAHRRAD' }, { x: 520, y: 220, kind: 'shield', label: 'DUNKLER MANTEL' }, { x: 745, y: 510, kind: 'slow', label: 'NEBELKAPPE' }],
-            light: { x: 540, y: 70, range: 300, originX: 380, originSpeed: 2600, directionSpeed: 1400 },
-            patrols: [{ baseX: 250, baseY: 100, ampX: 150, ampY: 260, speed: 2300, direction: 0, range: 210 }, { baseX: 650, baseY: 240, ampX: 220, ampY: 120, speed: 2600, direction: Math.PI, range: 210 }, { baseX: 470, baseY: 520, ampX: 340, ampY: 20, speed: 1900, direction: -Math.PI / 2, range: 200 }]
+            name: 'BAHNHOF NACHMITTAG',
+            start: { x: 70, y: 520 },
+            blocks: [{ x: 180, y: 120, width: 150, height: 70 }, { x: 430, y: 120, width: 180, height: 70 }, { x: 720, y: 120, width: 150, height: 70 }, { x: 190, y: 330, width: 180, height: 58 }, { x: 470, y: 330, width: 120, height: 58 }, { x: 730, y: 330, width: 180, height: 58 }, { x: 330, y: 500, width: 160, height: 58 }, { x: 650, y: 500, width: 160, height: 58 }],
+            destinations: [{ x: 75, y: 220, label: 'A' }, { x: 480, y: 220, label: 'B' }, { x: 890, y: 430, label: 'C' }],
+            powerups: [{ x: 290, y: 230, kind: 'speed', label: 'FAHRRAD' }, { x: 470, y: 430, kind: 'shield', label: 'DUNKLER MANTEL' }, { x: 700, y: 230, kind: 'slow', label: 'NEBELKAPPE' }, { x: 890, y: 520, kind: 'speed', label: 'FAHRRAD' }, { x: 75, y: 430, kind: 'shield', label: 'DUNKLER MANTEL' }],
+            secrets: [{ x: 180, y: 215, label: '1' }, { x: 610, y: 220, label: '2' }, { x: 890, y: 120, label: '3' }, { x: 610, y: 520, label: '4' }],
+            light: { x: 480, y: 65, range: 280, originX: 300, originSpeed: 2200, directionSpeed: 1200 },
+            patrols: [{ baseX: 220, baseY: 180, ampX: 120, ampY: 210, speed: 1900, direction: 0, range: 190 }, { baseX: 550, baseY: 260, ampX: 260, ampY: 100, speed: 2100, direction: Math.PI, range: 190 }, { baseX: 780, baseY: 430, ampX: 110, ampY: 100, speed: 1800, direction: -Math.PI / 2, range: 180 }]
           }
         ];
         const level = this.levels[this.levelIndex];
@@ -158,6 +160,15 @@
           this.walls.add(wall);
         });
         this.powerups = level.powerups.map((powerup) => ({ ...powerup, collected: false }));
+        this.secretCount = 0;
+        this.secrets = (level.secrets || []).map((secret) => ({ ...secret, collected: false }));
+        this.secretMarkers = this.secrets.map((secret) => {
+          const container = this.add.container(secret.x, secret.y);
+          const shape = this.add.star(0, 0, 5, 10, 18, 0xefe0b1).setStrokeStyle(3, 0x963b3b);
+          const label = this.add.text(0, 0, '?', { fontFamily: 'Georgia, serif', fontSize: '15px', fontStyle: 'bold', color: '#963b3b' }).setOrigin(0.5);
+          container.add([shape, label]).setDepth(5);
+          return container;
+        });
         this.powerMarkers = this.powerups.map((powerup) => {
           const color = powerup.kind === 'speed' ? 0xf0c96f : 0xb5d1ca;
           const container = this.add.container(powerup.x, powerup.y);
@@ -185,6 +196,39 @@
 
       drawCity() {
         const art = this.add.graphics().setDepth(0);
+        if (this.levelIndex === 1) {
+          art.fillStyle(0xb4c6bb).fillRect(0, 0, 960, 576);
+          art.fillStyle(0x607f82).fillRect(0, 190, 960, 64).fillRect(0, 400, 960, 64);
+          art.fillStyle(0x789799).fillRect(0, 198, 960, 48).fillRect(0, 408, 960, 48);
+          art.lineStyle(3, 0xbfd1c8, 0.8);
+          for (let y = 210; y <= 440; y += 30) art.lineBetween(0, y, 960, y);
+          art.lineStyle(7, 0x3d4e49).lineBetween(0, 188, 960, 188).lineBetween(0, 256, 960, 256).lineBetween(0, 398, 960, 398).lineBetween(0, 466, 960, 466);
+          art.lineStyle(5, 0xc3ad75);
+          [260, 500, 760].forEach((x) => {
+            art.fillStyle(0x9b8a67).fillRect(x - 32, 176, 64, 92).fillRect(x - 32, 386, 64, 92);
+            art.lineStyle(3, 0x4b4f48).strokeRect(x - 32, 176, 64, 92).strokeRect(x - 32, 386, 64, 92);
+            art.lineBetween(x - 32, 220, x + 32, 220).lineBetween(x - 32, 430, x + 32, 430);
+          });
+          art.fillStyle(0xe6dcc1).fillCircle(75, 510, 5).fillCircle(500, 510, 5).fillCircle(885, 510, 5);
+          art.lineStyle(4, 0x253a35).strokeRect(8, 8, 944, 560);
+          return;
+        }
+        if (this.levelIndex === 2) {
+          art.fillStyle(0x9eaaa2).fillRect(0, 0, 960, 576);
+          art.fillStyle(0x68766f).fillRect(0, 70, 960, 80).fillRect(0, 280, 960, 80).fillRect(0, 470, 960, 70);
+          art.lineStyle(5, 0x2d3733).lineBetween(0, 105, 960, 105).lineBetween(0, 315, 960, 315).lineBetween(0, 505, 960, 505);
+          art.lineStyle(3, 0xe2c888);
+          [105, 315, 505].forEach((railY) => {
+            for (let x = 20; x < 960; x += 42) art.lineBetween(x, railY - 10, x, railY + 10);
+          });
+          art.fillStyle(0x6f6250).fillRect(0, 150, 960, 130).fillRect(0, 360, 960, 110);
+          art.lineStyle(4, 0x3d4a44).strokeRect(8, 8, 944, 560);
+          art.fillStyle(0xe0d2ac).fillRect(330, 250, 160, 18).fillRect(610, 430, 180, 18);
+          art.lineStyle(3, 0x4c4f48).strokeRect(330, 250, 160, 18).strokeRect(610, 430, 180, 18);
+          art.fillStyle(0xd8c181);
+          [190, 430, 720].forEach((x) => art.fillCircle(x, 265, 7));
+          return;
+        }
         art.fillStyle(0xd0dcd2).fillRect(0, 0, 960, 576);
         art.fillStyle(0xb6c8c0).fillRect(0, 285, 960, 100);
         art.fillStyle(0xc3d2c8).fillRect(365, 0, 100, 576);
@@ -226,7 +270,7 @@
       drawBuildings() {
         const colors = [0x9e7569, 0x879a88, 0x8b8880, 0x9a8f7d, 0x718b83];
         this.blocks.forEach((block, index) => {
-          const compactScale = this.levelIndex === 2 ? 0.82 : 0.92;
+          const compactScale = this.levelIndex === 1 ? 0.88 : this.levelIndex === 2 ? 0.76 : 0.92;
           const compactWidth = block.width * compactScale;
           const compactHeight = block.height * compactScale;
           const left = block.x - compactWidth / 2;
@@ -248,7 +292,11 @@
           this.buildings.fillStyle(0x263b35).fillRect(block.x - 13, top + compactHeight - 32, 26, 32);
           this.buildings.fillStyle(0xe4cfa5).fillRect(block.x - 8, top + compactHeight - 26, 16, 26);
           this.buildings.fillStyle(colors[index]).fillCircle(left + compactWidth - 7, top + 20, 4);
-          const buildingNames = ['BÄCKEREI', 'APOTHEKE', 'DRUCKEREI', 'HAUS', 'WERKSTATT', 'WÄCHTERHAUS', 'WARENHAUS', 'MAGAZIN', 'BAHNHOF'];
+          const buildingNames = this.levelIndex === 1
+            ? ['KANALHAUS', 'SPEDITION', 'DRUCKEREI', 'WERKHAUS', 'LAGER', 'GARAGE', 'HAUS', 'BRÜCKENHAUS', 'ARCHIV']
+            : this.levelIndex === 2
+              ? ['Bahnmeisterei', 'GÜTERHALLE', 'WARTESAAL', 'LOKOMOTIVENDEPO', 'WARENHALLE', 'SIGNALWERK', 'TELEGRAMM', 'LAGER', 'BAHNHOF']
+              : ['BÄCKEREI', 'APOTHEKE', 'DRUCKEREI', 'HAUS', 'WERKSTATT', 'WÄCHTERHAUS', 'WARENHAUS', 'MAGAZIN', 'BAHNHOF'];
           this.add.text(block.x, top - 46, buildingNames[index % buildingNames.length], { fontFamily: 'Georgia, serif', fontSize: '13px', fontStyle: 'bold', color: '#263b35', backgroundColor: '#f5f1e5', padding: { x: 6, y: 2 } }).setOrigin(0.5).setDepth(4);
         });
       }
@@ -347,6 +395,7 @@
         if (this.touchMarker) this.touchMarker.clear();
         this.elapsed = 0;
         this.delivered = 0;
+        this.secretCount = 0;
         this.lastMessage = '';
         this.feedbackUntil = 0;
         this.phase = 'playing';
@@ -366,7 +415,11 @@
           destination.done = false;
           this.markers[index].setAlpha(1);
         });
-        progress.textContent = `Level ${this.levelIndex + 1} · Flugblätter: 0 / 3`;
+        this.secrets.forEach((secret, index) => {
+          secret.collected = false;
+          this.secretMarkers[index].setAlpha(1);
+        });
+        progress.textContent = `Level ${this.levelIndex + 1} · Flugblätter: 0 / 3` + (this.secrets.length ? ` · Hinweise: 0 / ${this.secrets.length}` : '');
         message.textContent = 'Unterwegs';
         overlay.hidden = true;
         setControls(true);
@@ -389,7 +442,7 @@
         this.destinations[index].done = true;
         this.markers[index].setAlpha(0.3);
         this.delivered++;
-        progress.textContent = `Level ${this.levelIndex + 1} · Flugblätter: ${this.delivered} / 3`;
+        progress.textContent = `Level ${this.levelIndex + 1} · Flugblätter: ${this.delivered} / 3` + (this.secrets.length ? ` · Hinweise: ${this.secretCount} / ${this.secrets.length}` : '');
         if (this.delivered === this.destinations.length) {
           this.finish(true);
         } else {
@@ -485,6 +538,17 @@
             return;
           }
         }
+        this.secrets.forEach((secret, index) => {
+          if (!secret.collected && Phaser.Math.Distance.Between(this.player.x, this.player.y, secret.x, secret.y) < 34) {
+            secret.collected = true;
+            this.secretCount++;
+            this.secretMarkers[index].setAlpha(0.15);
+            message.textContent = `Hinweis ${secret.label} gefunden!`;
+            this.feedbackUntil = this.elapsed + 1800;
+            progress.textContent = `Level ${this.levelIndex + 1} · Flugblätter: ${this.delivered} / 3 · Hinweise: ${this.secretCount} / ${this.secrets.length}`;
+          }
+        });
+
         this.powerups.forEach((powerup, index) => {
           if (!powerup.collected && Phaser.Math.Distance.Between(this.player.x, this.player.y, powerup.x, powerup.y) < 38) {
             powerup.collected = true;
