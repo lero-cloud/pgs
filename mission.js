@@ -13,7 +13,7 @@
 
   const style = document.createElement('style');
   style.textContent = `
-    .museum-game { height: 100%; min-height: 430px; display: grid; grid-template-columns: 180px minmax(0,1fr) 210px; background: #ded5bf; color: #26352f; overflow: hidden; }
+    .museum-game { width:100%; height:100%; min-height:430px; display:grid; grid-template-columns:180px minmax(0,1fr) 210px; background:#ded5bf; color:#26352f; overflow:hidden; }
     .museum-objectbank, .museum-info { min-width: 0; background: #eee7d2; border-left: 3px solid #26352f; padding: 10px; overflow-y: auto; }
     .museum-objectbank { border-left: 0; border-right: 3px solid #26352f; }
     .museum-objectbank h2, .museum-info h2 { font: 700 15px Georgia, serif; margin: 0 0 9px; }
@@ -23,12 +23,12 @@
     .museum-object span { margin-top: 3px; color: #66756d; font-size: 10px; }
     .museum-object.selected { border-color: #963b3b; background: #f4d8aa; box-shadow: 0 0 0 2px #963b3b inset; }
     .museum-object.placed { opacity: .38; cursor: default; }
-    .museum-main { min-width: 0; display: grid; grid-template-rows: 58px minmax(0,1fr) 54px; overflow: hidden; }
+    .museum-main { width:100%; height:100%; min-width:0; min-height:430px; display:grid; grid-template-rows:58px minmax(318px,1fr) 54px; overflow:hidden; }
     .museum-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-bottom: 3px solid #26352f; background: #9eac9e; }
     .museum-toolbar strong { font: 700 14px Georgia, serif; }
     .museum-toolbar button, .museum-info button, .museum-actions button { border: 2px solid #26352f; background: #f7f1df; color: #26352f; border-radius: 3px; padding: 7px 8px; font: 700 11px Georgia, serif; cursor: pointer; }
     .museum-toolbar button:hover, .museum-info button:hover, .museum-actions button:hover { background: #f0c974; }
-    .museum-room { position: relative; min-height: 0; background: linear-gradient(180deg,#d8d7c2 0 68%,#8e927d 68% 100%); overflow: hidden; }
+    .museum-room { position:relative; width:100%; height:100%; min-height:318px; background:linear-gradient(180deg,#d8d7c2 0 68%,#8e927d 68% 100%); overflow:hidden; }
     .museum-room:before { content:''; position:absolute; left:0; right:0; top:0; height:6px; background:#26352f; }
     .museum-wallname { position:absolute; left:12px; top:10px; z-index:5; background:#f1ead8; border:2px solid #26352f; padding:5px 8px; font:700 12px Georgia,serif; }
     .museum-window { position:absolute; right:20px; top:48px; width:86px; height:95px; background:#788d96; border:5px solid #26352f; }
@@ -37,24 +37,21 @@
     .museum-window:after { height:5px; left:0; right:0; top:43px; }
     .museum-floor { position:absolute; left:0; right:0; bottom:0; height:32%; background:#777c69; border-top:4px solid #26352f; }
     .museum-floor:before { content:''; position:absolute; inset:0; background:repeating-linear-gradient(90deg,transparent 0 45px,rgba(38,53,47,.18) 45px 48px); }
-    .museum-exhibit { position:absolute; width:22%; height:20%; min-height:78px; border:4px dashed #963b3b; background:rgba(240,201,116,.82); border-radius:4px; display:flex; align-items:center; justify-content:center; text-align:center; padding:5px; z-index:3; box-shadow:0 0 0 4px rgba(255,246,196,.65), 0 8px 12px rgba(38,53,47,.12); }
-    .museum-exhibit:before { content:'+'; position:absolute; right:-12px; top:-14px; width:28px; height:28px; display:grid; place-items:center; border:3px solid #26352f; border-radius:50%; background:#963b3b; color:#fff4d1; font:700 22px Arial,sans-serif; line-height:1; }
-    .museum-exhibit.target { border-style:solid; border-color:#26352f; background:#fff0a8; box-shadow:0 0 0 5px #963b3b,0 0 18px rgba(240,201,116,.95); animation:museum-target 1.2s ease-in-out infinite alternate; }
-    @keyframes museum-target { from { transform:scale(1); } to { transform:scale(1.035); } }
+    .museum-exhibit { position:absolute; width:22%; height:24%; min-height:96px; border:5px solid #963b3b; background:#f7f1df; box-shadow:0 8px 0 #26352f, inset 0 0 0 4px #e1c989; border-radius:3px; display:flex; align-items:center; justify-content:center; text-align:center; padding:8px; z-index:10; }
     .museum-exhibit.correct { border-style:solid; border-color:#4f7853; background:rgba(220,236,208,.9); }
     .museum-exhibit.wrong { border-style:solid; border-color:#963b3b; background:rgba(244,215,190,.9); }
-    .museum-exhibit strong { font:700 12px Georgia,serif; }
-    .museum-exhibit .exhibit-hint { display:block; margin-top:7px; padding:4px 6px; background:#963b3b; color:#fff4d1; font-size:9px; }
+    .museum-exhibit strong { font:700 13px Georgia,serif; color:#26352f; }
+    .museum-exhibit .exhibit-hint { display:block; margin:8px -4px -4px; padding:4px; background:#963b3b; color:#fff5d6; font-size:10px; }
     .museum-exhibit .placed-object { width:100%; height:100%; display:grid; place-items:center; border:2px solid #26352f; background:#f4eed9; font-size:11px; font-weight:700; }
-    .museum-exhibit[data-zone="1"] { left:7%; top:39%; }
-    .museum-exhibit[data-zone="2"] { left:39%; top:39%; }
-    .museum-exhibit[data-zone="3"] { left:71%; top:39%; }
-    .museum-exhibit[data-zone="4"] { left:39%; top:65%; }
+    .museum-exhibit[data-zone="1"] { left:7%; top:34%; }
+    .museum-exhibit[data-zone="2"] { left:39%; top:34%; }
+    .museum-exhibit[data-zone="3"] { left:71%; top:34%; }
+    .museum-exhibit[data-zone="4"] { left:39%; top:62%; }
     .museum-actions { height:54px; display:flex; align-items:center; justify-content:center; gap:8px; border-top:3px solid #26352f; background:#b4bba5; }
     .museum-info p { font-size:12px; line-height:1.45; }
     .museum-status { border-top:2px solid #26352f; padding-top:8px; margin-top:8px; font-size:12px; }
     @media (max-width:900px) { .museum-game { grid-template-columns:145px minmax(0,1fr) 165px; } }
-    @media (max-width:700px) { .museum-game { min-height:430px; grid-template-columns:108px minmax(0,1fr) 118px; } .museum-objectbank,.museum-info { padding:5px; } .museum-objectbank h2,.museum-info h2 { font-size:12px; } .museum-object { min-height:48px; padding:4px; } .museum-object strong { font-size:9px; } .museum-object span { display:none; } .museum-toolbar strong { font-size:10px; } .museum-toolbar button { padding:5px; font-size:9px; } .museum-exhibit { min-height:58px; width:27%; } .museum-exhibit[data-zone="1"] { left:3%; } .museum-exhibit[data-zone="2"] { left:36.5%; } .museum-exhibit[data-zone="3"] { left:70%; } .museum-info p { font-size:10px; } }
+    @media (max-width:700px) { .museum-game { min-height:430px; grid-template-columns:108px minmax(0,1fr) 118px; } .museum-objectbank,.museum-info { padding:5px; } .museum-objectbank h2,.museum-info h2 { font-size:12px; } .museum-object { min-height:48px; padding:4px; } .museum-object strong { font-size:9px; } .museum-object span { display:none; } .museum-toolbar strong { font-size:10px; } .museum-toolbar button { padding:5px; font-size:9px; } .museum-exhibit { min-height:78px; width:27%; border-width:4px; } .museum-exhibit strong { font-size:9px; } .museum-exhibit .exhibit-hint { font-size:8px; } .museum-exhibit[data-zone="1"] { left:3%; top:31%; } .museum-exhibit[data-zone="2"] { left:36.5%; top:31%; } .museum-exhibit[data-zone="3"] { left:70%; top:31%; } .museum-exhibit[data-zone="4"] { left:36.5%; top:62%; } .museum-info p { font-size:10px; } }
   `;
   document.head.appendChild(style);
 
@@ -157,7 +154,7 @@
             <div class="museum-floor"></div>
             ${[1,2,3,4].map((zone) => `
               <div class="museum-exhibit" data-zone="${zone}" data-room="${roomIndex + 1}">
-                ${placedExhibitAt(roomIndex + 1, zone) ? `<div class="placed-object">${placedExhibitAt(roomIndex + 1, zone).title}</div>` : `<strong>Exponatplatz ${zone}<span class="exhibit-hint">EXPONAT HIERHER</span></strong>`}
+                ${placedExhibitAt(roomIndex + 1, zone) ? `<div class="placed-object">${placedExhibitAt(roomIndex + 1, zone).title}</div>` : `<strong>Exponatplatz ${zone}<span class="exhibit-hint">hier platzieren</span></strong>`}
               </div>`).join('')}
           </div>
           <div class="museum-actions">
@@ -204,10 +201,6 @@
     });
 
     canvas.querySelectorAll('.museum-exhibit').forEach((exhibit) => {
-      if (selectedExhibit) {
-        const selected = exhibits.find((item) => item.id === selectedExhibit);
-        if (selected && selected.zone === roomIndex + 1 && selected.zone === Number(exhibit.dataset.zone)) exhibit.classList.add('target');
-      }
       exhibit.addEventListener('dragover', (event) => event.preventDefault());
       exhibit.addEventListener('drop', (event) => {
         event.preventDefault();
@@ -241,11 +234,7 @@
     const exhibit = exhibits.find((item) => item.id === id);
     render();
     const description = document.getElementById('museum-description');
-    if (description) {
-      description.textContent = exhibit.zone === roomIndex + 1
-        ? `${exhibit.title}: ${exhibit.text} Der gelb markierte Platz gehört zu diesem Exponat.`
-        : `${exhibit.title}: ${exhibit.text} Dieses Exponat gehört in Raum ${exhibit.zone}: ${zoneName(exhibit.zone)}.`;
-    }
+    if (description) description.textContent = `${exhibit.title}: ${exhibit.text}`;
   }
 
   function placeExhibit(id, placedZone) {
