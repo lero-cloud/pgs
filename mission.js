@@ -189,10 +189,10 @@
               '#.#.####.####.#####.#####.###',
               '#.#....#......#.....#.........',
               '#.####.########.###.#########',
-              '#......#........#...........A#',
-              '#.####.######.##.##########.#',
-              '#........S................E.#',
-              '#.###########################',
+              '#............................#',
+              '#............................#',
+              '#..........................E.#',
+              '#............................#',
               '##############################'
             ],
             patrols: [
@@ -237,15 +237,6 @@
         }
         this.level.actions.forEach((action) => protectedTiles.add(action.col + '/' + action.row));
         if (this.level.headquarters) protectedTiles.add(this.level.headquarters.col + '/' + this.level.headquarters.row);
-
-        for (let row = 0; row < ROWS; row++) {
-          for (let col = 0; col < COLS; col++) {
-            if (this.map[row][col] === 'E') {
-              protectedTiles.add(col + '/' + row);
-              this.map[row][col] = '.';
-            }
-          }
-        }
 
         for (let row = 1; row < ROWS - 1; row++) {
           for (let col = 1; col < COLS - 4; col++) {
@@ -631,7 +622,7 @@
         return `${String(minutes).padStart(2,'0')}:${String(rest).padStart(2,'0')}`;
       }
 
-      finish(success) {
+      finish(success, reason = '') {
         this.phase = 'finished';
         setControls(false);
         if (success) {
@@ -644,10 +635,17 @@
             setOverlay('Alle drei Nächte geschafft', 'Hannie hat alle Widerstandsmissionen erfolgreich abgeschlossen: Flugblätter, Sabotage und Mitstreiter-Treffen.', 'Noch einmal spielen');
           }
         } else {
-          setOverlay('Erfasst', 'Der Scheinwerfer hat Hannie entdeckt. Warte auf die Patrouille, nutze Schatten und beobachte den Lichtkegel.', 'Erneut versuchen');
+          const timedOut = reason === 'time';
+          setOverlay(
+            timedOut ? 'Erfasst (Zeit vorbei)' : 'Erfasst',
+            timedOut
+              ? 'Die verfügbare Zeit ist abgelaufen. Warte auf die Patrouille, nutze Schatten und beobachte den Lichtkegel.'
+              : 'Der Scheinwerfer hat Hannie entdeckt. Warte auf die Patrouille, nutze Schatten und beobachte den Lichtkegel.',
+            'Erneut versuchen'
+          );
         }
         progress.textContent = success ? 'Mission geschafft' : 'Mission verloren';
-        message.textContent = success ? 'Flucht gelungen' : 'Erfasst';
+        message.textContent = success ? 'Flucht gelungen' : (reason === 'time' ? 'Erfasst (Zeit vorbei)' : 'Erfasst');
         startButton.focus({preventScroll:true});
       }
 
@@ -750,7 +748,7 @@
         const seconds = Math.floor(this.elapsed / 1000);
         progress.textContent = `${this.level.name} · Rest: ${Math.max(0, this.level.timeLimit - seconds)}s · ${this.doneActions} / ${this.level.actions.length}`;
         if (seconds >= this.level.timeLimit) {
-          this.finish(false);
+          this.finish(false, 'time');
         }
       }
     }
