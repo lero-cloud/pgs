@@ -119,10 +119,11 @@
           {
             name: 'MARKTPLATZ',
             start: { x: 75, y: 500 },
-            blocks: [{ x: 255, y: 190, width: 128, height: 108 }, { x: 510, y: 80, width: 145, height: 98 }, { x: 735, y: 205, width: 128, height: 96 }, { x: 895, y: 470, width: 112, height: 72 }, { x: 90, y: 90, width: 100, height: 82 }],
+            blocks: [{ x: 240, y: 300, width: 28, height: 210 }, { x: 360, y: 360, width: 220, height: 28 }, { x: 480, y: 180, width: 28, height: 240 }, { x: 650, y: 275, width: 230, height: 28 }, { x: 790, y: 430, width: 28, height: 180 }],
             destinations: [{ x: 160, y: 420, label: 'A' }, { x: 470, y: 185, label: 'B' }, { x: 815, y: 390, label: 'C' }],
             powerups: [{ x: 330, y: 470, kind: 'speed', label: 'FAHRRAD' }, { x: 620, y: 130, kind: 'shield', label: 'DUNKLER MANTEL' }],
-            light: { x: 480, y: 76, range: 365, originX: 235, originSpeed: 4400, directionSpeed: 2300 }
+            light: { x: 480, y: 76, range: 365, originX: 235, originSpeed: 4400, directionSpeed: 2300 },
+            patrols: [{ waypoints: [{ x: 125, y: 500 }, { x: 125, y: 300 }, { x: 330, y: 300 }, { x: 330, y: 95 }, { x: 730, y: 95 }, { x: 730, y: 330 }, { x: 900, y: 330 }, { x: 900, y: 500 }], speed: 9000, range: 210 }]
           },
           {
             name: 'KANALSTADT',
@@ -131,7 +132,7 @@
             destinations: [{ x: 75, y: 220, label: 'A' }, { x: 500, y: 210, label: 'B' }, { x: 885, y: 420, label: 'C' }],
             powerups: [{ x: 280, y: 210, kind: 'speed', label: 'FAHRRAD' }, { x: 500, y: 410, kind: 'shield', label: 'DUNKLER MANTEL' }, { x: 710, y: 210, kind: 'slow', label: 'SIGNALEMPFÄNGER' }],
             light: { x: 500, y: 70, range: 310, originX: 260, originSpeed: 3000, directionSpeed: 1600 },
-            patrols: [{ baseX: 300, baseY: 205, ampX: 180, ampY: 35, speed: 2400, direction: Math.PI / 2, range: 210 }, { baseX: 690, baseY: 420, ampX: 150, ampY: 90, speed: 2700, direction: Math.PI, range: 210 }]
+            patrols: [{ waypoints: [{ x: 75, y: 210 }, { x: 500, y: 210 }, { x: 885, y: 210 }, { x: 885, y: 420 }, { x: 500, y: 420 }, { x: 75, y: 420 }], speed: 8500, range: 210 }, { waypoints: [{ x: 900, y: 510 }, { x: 700, y: 510 }, { x: 500, y: 510 }, { x: 280, y: 510 }, { x: 280, y: 330 }, { x: 700, y: 330 }], speed: 7600, range: 190 }]
           },
           {
             name: 'BAHNHOF NACHMITTAG',
@@ -140,7 +141,7 @@
             destinations: [{ x: 75, y: 220, label: 'A' }, { x: 480, y: 220, label: 'B' }, { x: 890, y: 430, label: 'C' }],
             powerups: [{ x: 290, y: 230, kind: 'speed', label: 'FAHRRAD' }, { x: 470, y: 430, kind: 'shield', label: 'DUNKLER MANTEL' }, { x: 700, y: 230, kind: 'slow', label: 'SIGNALEMPFÄNGER' }],
             light: { x: 480, y: 65, range: 280, originX: 300, originSpeed: 2200, directionSpeed: 1200 },
-            patrols: [{ baseX: 220, baseY: 180, ampX: 120, ampY: 210, speed: 1900, direction: 0, range: 190 }, { baseX: 550, baseY: 260, ampX: 260, ampY: 100, speed: 2100, direction: Math.PI, range: 190 }, { baseX: 780, baseY: 430, ampX: 110, ampY: 100, speed: 1800, direction: -Math.PI / 2, range: 180 }]
+            patrols: [{ waypoints: [{ x: 75, y: 220 }, { x: 300, y: 220 }, { x: 480, y: 220 }, { x: 480, y: 430 }, { x: 75, y: 430 }], speed: 8200, range: 190 }, { waypoints: [{ x: 300, y: 520 }, { x: 550, y: 520 }, { x: 760, y: 520 }, { x: 760, y: 400 }, { x: 550, y: 400 }], speed: 7400, range: 190 }, { waypoints: [{ x: 890, y: 120 }, { x: 720, y: 120 }, { x: 720, y: 260 }, { x: 890, y: 260 }, { x: 890, y: 430 }], speed: 6800, range: 180 }]
           }
         ];
         const level = this.levels[this.levelIndex];
@@ -185,6 +186,18 @@
 
       drawCity() {
         const art = this.add.graphics().setDepth(0);
+        if (this.levelIndex === 0) {
+          art.fillStyle(0xd0dcd2).fillRect(0, 0, 960, 576);
+          art.fillStyle(0xc3d2c8).fillRect(120, 0, 84, 576).fillRect(330, 0, 84, 576).fillRect(650, 0, 84, 576);
+          art.fillStyle(0xb7c7bf).fillRect(0, 300, 960, 84).fillRect(0, 470, 960, 54);
+          art.lineStyle(3, 0x557268, 0.6).lineBetween(120, 0, 120, 576).lineBetween(204, 0, 204, 576).lineBetween(330, 0, 330, 576).lineBetween(414, 0, 414, 576).lineBetween(650, 0, 650, 576).lineBetween(734, 0, 734, 576);
+          art.lineStyle(3, 0xf4eee0, 0.8).lineBetween(0, 300, 960, 300).lineBetween(0, 384, 960, 384).lineBetween(0, 470, 960, 470);
+          art.lineStyle(4, 0x253a35).strokeRect(8, 8, 944, 560);
+          art.fillStyle(0xf3d98a).fillCircle(160, 420, 13).fillCircle(470, 185, 13).fillCircle(815, 390, 13);
+          art.lineStyle(3, 0x963b3b).strokeCircle(160, 420, 22).strokeCircle(470, 185, 22).strokeCircle(815, 390, 22);
+          art.fillStyle(0x963b3b).fillTriangle(200, 420, 220, 412, 220, 428).fillTriangle(510, 185, 530, 177, 530, 193).fillTriangle(855, 390, 875, 382, 875, 398);
+          return;
+        }
         if (this.levelIndex === 1) {
           art.fillStyle(0xb4c6bb).fillRect(0, 0, 960, 576);
           art.fillStyle(0x607f82).fillRect(0, 190, 960, 64).fillRect(0, 400, 960, 64);
@@ -348,9 +361,36 @@
         const patrolConfigs = this.levels[this.levelIndex].patrols || [];
         const patrolTime = this.elapsed < this.patrolSlowUntil ? this.elapsed * 0.45 : this.elapsed;
         return patrolConfigs.map((patrol, index) => {
-          const originX = patrol.baseX + patrol.ampX * Math.sin(patrolTime / patrol.speed + index);
-          const originY = patrol.baseY + patrol.ampY * Math.cos(patrolTime / patrol.speed * 0.8 + index);
-          const direction = patrol.direction + 0.55 * Math.sin(patrolTime / (patrol.speed * 0.7));
+          let originX;
+          let originY;
+          let direction;
+          if (patrol.waypoints) {
+            const waypoints = patrol.waypoints;
+            const segmentLengths = waypoints.map((point, pointIndex) => {
+              const next = waypoints[(pointIndex + 1) % waypoints.length];
+              return Math.hypot(next.x - point.x, next.y - point.y);
+            });
+            const totalLength = segmentLengths.reduce((sum, length) => sum + length, 0);
+            const totalPhase = (patrolTime / patrol.speed * totalLength + index * 0.65) % totalLength;
+            let distanceAlongRoute = totalPhase;
+            let segmentIndex = 0;
+            while (segmentIndex < segmentLengths.length && distanceAlongRoute > segmentLengths[segmentIndex]) {
+              distanceAlongRoute -= segmentLengths[segmentIndex];
+              segmentIndex++;
+            }
+            segmentIndex %= waypoints.length;
+            const from = waypoints[segmentIndex];
+            const to = waypoints[(segmentIndex + 1) % waypoints.length];
+            const segmentLength = segmentLengths[segmentIndex] || 1;
+            const progress = Math.max(0, Math.min(1, distanceAlongRoute / segmentLength));
+            originX = from.x + (to.x - from.x) * progress;
+            originY = from.y + (to.y - from.y) * progress;
+            direction = Math.atan2(to.y - from.y, to.x - from.x);
+          } else {
+            originX = patrol.baseX;
+            originY = patrol.baseY;
+            direction = patrol.direction || 0;
+          }
           const halfAngle = 0.24;
           const range = patrol.range;
           const points = [{ x: originX, y: originY }];
@@ -365,6 +405,26 @@
           this.patrolGraphics.fillStyle(0x243b35).fillCircle(originX, originY, 20);
           this.patrolGraphics.lineStyle(4, 0xf2eee1).strokeCircle(originX, originY, 20);
           this.patrolGraphics.fillStyle(0xf5df9a).fillCircle(originX, originY, 7);
+          const pointInsideBlock = this.blocks.some((block) => {
+            const left = block.x - block.width / 2;
+            const right = block.x + block.width / 2;
+            const top = block.y - block.height / 2;
+            const bottom = block.y + block.height / 2;
+            return originX > left - 20 && originX < right + 20 && originY > top - 20 && originY < bottom + 20;
+          });
+          if (pointInsideBlock && patrol.waypoints) {
+            const safePoint = patrol.waypoints.find((point) => !this.blocks.some((block) => {
+              const left = block.x - block.width / 2;
+              const right = block.x + block.width / 2;
+              const top = block.y - block.height / 2;
+              const bottom = block.y + block.height / 2;
+              return point.x > left - 20 && point.x < right + 20 && point.y > top - 20 && point.y < bottom + 20;
+            }));
+            if (safePoint) {
+              originX = safePoint.x;
+              originY = safePoint.y;
+            }
+          }
           if (!this.patrolLabels) this.patrolLabels = [];
           if (!this.patrolLabels[index]) {
             this.patrolLabels[index] = this.add.text(0, 0, 'Patrouille', { fontFamily: 'Georgia, serif', fontSize: '13px', fontStyle: 'bold', color: '#263b35', backgroundColor: '#ffed9f', padding: { x: 5, y: 2 } }).setOrigin(0.5).setDepth(7);
