@@ -586,9 +586,23 @@
     document.head.append(script);
   }
 
-  function startMission() {
-    if (scene?.pendingNextLevel) {
+  function restartCurrentLevel() {
+    if (!scene) {
+      wantsStart = true;
+      loadEngine();
+      return;
+    }
+    overlay.hidden = true;
+    if (scene.pendingNextLevel) {
       scene.beginNextLevel();
+    } else {
+      scene.scene.restart({ levelIndex: scene.levelIndex });
+    }
+  }
+
+  function startMission() {
+    if (scene?.phase === 'finished') {
+      restartCurrentLevel();
       return;
     }
     wantsStart = true;
@@ -599,7 +613,7 @@
 
   startButton.addEventListener('click', startMission);
   document.getElementById('mission-restart').addEventListener('click', () => {
-    if (scene) scene.begin();
+    if (scene) scene.scene.restart({ levelIndex: scene.levelIndex });
     else startMission();
   });
 
