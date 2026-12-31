@@ -72,20 +72,15 @@
         const texture = this.textures.createCanvas('hannie-stealth', 48, 48);
         const drawing = texture.context;
         drawing.clearRect(0, 0, 48, 48);
-        drawing.fillStyle = '#24352f';
         drawing.beginPath();
         drawing.arc(24, 24, 21, 0, Math.PI * 2);
-        drawing.fill();
-        drawing.fillStyle = '#b84e43';
-        drawing.beginPath();
-        drawing.arc(24, 17, 12, 0, Math.PI * 2);
-        drawing.fill();
-        drawing.fillStyle = '#ead4bd';
-        drawing.beginPath();
-        drawing.arc(24, 23, 9, 0, Math.PI * 2);
-        drawing.fill();
+        drawing.clip();
+        if (this.textures.exists('hannie-comic')) {
+          drawing.drawImage(this.textures.get('hannie-comic').getSourceImage(), 275, 0, 490, 490, 0, 0, 48, 48);
+        }
+        drawing.restore();
         drawing.strokeStyle = '#f1ead8';
-        drawing.lineWidth = 3;
+        drawing.lineWidth = 4;
         drawing.beginPath();
         drawing.arc(24, 24, 21, 0, Math.PI * 2);
         drawing.stroke();
@@ -129,8 +124,8 @@
               '##############################'
             ],
             patrols: [
-              { points: [{x:4,y:5},{x:12,y:5},{x:12,y:9},{x:4,y:9}], speed: 1400 },
-              { points: [{x:18,y:3},{x:26,y:3},{x:26,y:11},{x:18,y:11}], speed: 1700 }
+              { points: [{x:4,y:5},{x:12,y:5},{x:12,y:9},{x:4,y:9}], speed: 900 },
+              { points: [{x:18,y:3},{x:26,y:3},{x:26,y:11},{x:18,y:11}], speed: 1050 }
             ],
             actions: [
               { col: 13, row: 13, type: 'Nachricht übergeben' },
@@ -160,9 +155,9 @@
               '##############################'
             ],
             patrols: [
-              { points: [{x:4,y:5},{x:12,y:5},{x:12,y:11},{x:4,y:11}], speed: 1200 },
-              { points: [{x:17,y:3},{x:27,y:3},{x:27,y:9},{x:17,y:9}], speed: 1500 },
-              { points: [{x:10,y:15},{x:20,y:15},{x:20,y:11},{x:10,y:11}], speed: 1300 }
+              { points: [{x:4,y:5},{x:12,y:5},{x:12,y:11},{x:4,y:11}], speed: 800 },
+              { points: [{x:17,y:3},{x:27,y:3},{x:27,y:9},{x:17,y:9}], speed: 950 },
+              { points: [{x:10,y:15},{x:20,y:15},{x:20,y:11},{x:10,y:11}], speed: 850 }
             ],
             actions: [
               { col: 14, row: 11, type: 'Nachricht übergeben' },
@@ -199,23 +194,16 @@
               const x = col * TILE;
               const y = row * TILE;
               this.mapGraphics.fillStyle(((col + row) % 3 === 0) ? 0x263f38 : 0x314941).fillRect(x + 2, y + 2, TILE - 4, TILE - 4);
-              this.mapGraphics.lineStyle(2, 0x557065).strokeRect(x + 3, y + 3, TILE - 6, TILE - 6);
+              this.mapGraphics.fillStyle(0x4a3b31).fillTriangle(x + 1, y + 3, x + TILE / 2, y - 8, x + TILE - 1, y + 3);
+              this.mapGraphics.lineStyle(2, 0x1d2928).strokeTriangle(x + 1, y + 3, x + TILE / 2, y - 8, x + TILE - 1, y + 3);
+              this.mapGraphics.fillStyle(0xe4c66c).fillRect(x + 7, y + 10, 7, 7).fillRect(x + 18, y + 10, 7, 7);
+              this.mapGraphics.lineStyle(1, 0x26352f).strokeRect(x + 7, y + 10, 7, 7).strokeRect(x + 18, y + 10, 7, 7);
             } else {
               const p = this.tileCenter(col, row);
               this.mapGraphics.fillStyle((col + row) % 5 === 0 ? 0x1d2928 : 0x172220).fillCircle(p.x, p.y, 2);
             }
           }
         }
-
-        this.shadows = [];
-        const shadowPositions = [
-          {x:2,y:2,w:4,h:3},{x:7,y:7,w:5,h:3},{x:15,y:2,w:4,h:4},
-          {x:22,y:6,w:5,h:3},{x:5,y:13,w:4,h:3},{x:20,y:14,w:6,h:3}
-        ];
-        shadowPositions.forEach((shadow) => {
-          this.mapGraphics.fillStyle(0x05090b, 0.92).fillRect(shadow.x * TILE, shadow.y * TILE, shadow.w * TILE, shadow.h * TILE);
-          this.shadows.push(shadow);
-        });
       }
 
       createEntities() {
@@ -230,7 +218,7 @@
         }
 
         const playerCenter = this.tileCenter(playerPos.col, playerPos.row);
-        this.player = this.add.circle(playerCenter.x, playerCenter.y, 14, 0xb84e43).setStrokeStyle(4, 0xf1ead8).setDepth(8);
+        this.player = this.add.image(playerCenter.x, playerCenter.y, 'hannie-stealth').setDisplaySize(34, 34).setDepth(8);
         this.playerCol = playerPos.col;
         this.playerRow = playerPos.row;
 
@@ -297,12 +285,7 @@
       }
 
       isInShadow() {
-        const p = this.tileCenter(this.playerCol, this.playerRow);
-        return this.shadows?.some((shadow) => {
-          const left = shadow.x * TILE;
-          const top = shadow.y * TILE;
-          return p.x >= left && p.x <= left + shadow.w * TILE && p.y >= top && p.y <= top + shadow.h * TILE;
-        });
+        return false;
       }
 
       canMove(direction) {
@@ -343,13 +326,17 @@
         const dy = targetCenter.y - current.y;
 
         if (Math.abs(dx) < 5 && Math.abs(dy) < 5) {
-          patrol.pointIndex = (patrol.pointIndex + 1) % patrol.points.length;
+          if (Math.random() < 0.42) {
+            patrol.pointIndex = Math.floor(Math.random() * patrol.points.length);
+          } else {
+            patrol.pointIndex = (patrol.pointIndex + 1) % patrol.points.length;
+          }
           const next = patrol.points[patrol.pointIndex];
           patrol.direction = {x:Math.sign(next.x - target.x), y:Math.sign(next.y - target.y)};
           return;
         }
 
-        const step = 8;
+        const step = 12;
         if (Math.abs(dx) > Math.abs(dy)) patrol.x += Math.sign(dx) * step;
         else patrol.y += Math.sign(dy) * step;
       }
@@ -416,11 +403,20 @@
         if (horizontal || vertical) this.queuedDirection = {x:horizontal,y:vertical};
 
         if (touchTarget) {
-          const playerCenter = this.tileCenter(this.playerCol, this.playerRow);
-          const dx = touchTarget.x - playerCenter.x;
-          const dy = touchTarget.y - playerCenter.y;
-          if (Math.abs(dx) > Math.abs(dy)) this.queuedDirection = {x:dx > 0 ? 1 : -1,y:0};
-          else this.queuedDirection = {x:0,y:dy > 0 ? 1 : -1};
+          const targetCol = Math.max(0, Math.min(COLS - 1, Math.floor(touchTarget.x / TILE)));
+          const targetRow = Math.max(0, Math.min(ROWS - 1, Math.floor(touchTarget.y / TILE)));
+          const dx = targetCol - this.playerCol;
+          const dy = targetRow - this.playerRow;
+
+          if (dx === 0 && dy === 0) {
+            touchTarget = null;
+            this.queuedDirection = {x:0,y:0};
+            if (this.mouseMarker) this.mouseMarker.clear();
+          } else if (Math.abs(dx) > Math.abs(dy)) {
+            this.queuedDirection = {x:dx > 0 ? 1 : -1,y:0};
+          } else {
+            this.queuedDirection = {x:0,y:dy > 0 ? 1 : -1};
+          }
         }
 
         this.movePlayer(delta);
@@ -541,11 +537,12 @@
       y:(event.clientY - rect.top) / rect.height * ROWS * TILE
     };
   });
-  ['pointerup','pointercancel','lostpointercancel'].forEach((name) => {
+  ['pointerup','pointercancel','lostpointercapture'].forEach((name) => {
     canvas.addEventListener(name, (event) => {
       if (touchPointerId !== event.pointerId) return;
       touchPointerId = null;
       touchTarget = null;
+      if (scene?.mouseMarker) scene.mouseMarker.clear();
     });
   });
 })();
